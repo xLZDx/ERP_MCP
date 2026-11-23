@@ -91,6 +91,8 @@ old bounded tests never passed:
 
 2026-11-23 I12 diagnostic attempt: SSH reached `Ivan`; the registered connection was checked against the `818HA_p2diff` clone and its database file. A read-only COM connection attempt returned `COMException`, HResult `-2147467259` (`0x80004005`) at `connect`; no metadata fingerprint or authenticated epoch was produced, and no business rows were read or changed. This does not establish the cause or qualify I12; keep I12 `NOT_RUN` and S19-03 `PARTIAL`.
 
+2026-11-23 S19-03 runtime-matrix audit: all I1-I15 remain `NOT_RUN`. Existing S19 Python/E46 outputs cover synthetic contracts/fixtures only; `scripts/real1c/run_lane.py` is the read-only 818HA L2 story lane, not an S11 invariant scenario, and `ct14_metadata_inventory_ivan.ps1` inventories metadata only. No exact authorized runtime scenario was available to execute in this pass; no tests or database writes were performed. Keep the full matrix unadjudicated until its licensed, IdP, DB, Windows, provider, and deployment lanes are available.
+
 ## Formal-state snapshot
 
 At the source snapshot used above, G0 is `PASSED` with production authorization `NONE`. G1 is

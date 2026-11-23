@@ -3583,4 +3583,12 @@ During the diagnostic, the Ivan token-mint helper emitted its five-minute `onec:
 ## 2026-11-23 — Use the existing local ERP MCP bridge
 
 Decision: use the already registered local `erp-ivan` stdio bridge for safe ERP source access; do not install a duplicate server. The configured bridge at `C:\Users\koros\.codex\mcp\erp_ivan_stdio.py` initialized successfully, exposed 24 tools, and returned the three registered read-only source IDs from `sources_list`. A direct `source_health` request returned `{&quot;status_code&quot;:200,&quot;ok&quot;:true}` for `onec-818ha-reference`. The separate `codex_apps/erp_mcp_ivan.sources_list` wrapper still returns `-32603`; the distinct Razer connector reports its tunnel client unseen for 300 seconds. This restores a usable source-list route only: it provides no qualified S17-06 trust receipt and no S19-03 I1-I15 runtime evidence. No credentials, source configuration, or 1C data were changed.
+
+## 2026-11-23 — Correct S17-06 realistic test-data scope
+
+Correction: S11 scope §5 permits `N=30` real or realistic invoices on a test lane, with file hashes frozen before extraction. The earlier backlog phrase “do not substitute synthetic files” was too broad. Realistic generated invoices may qualify as the frozen test-lane input; code-only scorecard fixtures do not prove extraction measurement, and neither synthetic nor real files substitute for authenticated lane receipts/trust-root verification or human review. Keep S17-06 `PARTIAL` until the actual lane run, trusted receipt, and human-review evidence exist.
+
+## 2026-11-23 — Do not create an H3 dataset without a usable evaluation lane
+
+Decision: do not generate 30 realistic CSVs or mark an H3 measurement from the current local parser. S11 allows realistic invoices, but the inspected `extract_upload()` path returns only `REVIEW_REQUIRED` cells, the H3 receipt verifier is an interface with no qualified runtime implementation found, and the current local tests use a synthetic verifier. No authenticated lane receipt or real human-review result can be produced by that path. Keep S17-06 `PARTIAL`; the next useful action is to provide a real TEST-lane extraction/receipt path and assigned human evaluator, then freeze the 30 source hashes before extraction. No data or tests were created/run.
 </pre></main></body></html>
