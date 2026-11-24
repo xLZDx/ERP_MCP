@@ -78,7 +78,7 @@ def main() -> int:
         error_code = "CT14_METADATA_CREDENTIALS_UNAVAILABLE"
         user, password = admin_creds()
         error_code = "CT14_METADATA_COM_CONNECT_FAILED"
-        connection = connect(user, password)  # ct14_common enforces the exact 818HA_p2diff path.
+        connection = connect(user, password)  # ct14_common enforces the exact disposable S19 test-clone path.
         password = ""
         user = ""
         error_code = "CT14_METADATA_READ_FAILED"

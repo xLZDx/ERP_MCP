@@ -1,0 +1,42 @@
+S19-03 dependent-document unpost subcase — preflight only
+Date: 2026-11-24
+Runtime target: D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_20261124
+Disposition: NOT_RUN; no 1C records were created or changed.
+
+Scope and acceptance intent
+---------------------------
+The requested isolated scenario was to create a uniquely marked copy of a purchase receipt
+with a current open date, create and post a linked additional-expense copy, attempt to unpost
+the receipt once, then remove only those two test documents and verify markers, movements,
+cutoff baseline, and the earlier positive marker.
+
+Read-only inspection performed
+------------------------------
+1. Inspected `D:\tmp\ct14_s19_i6_20261124\runtime_positive.py`. It selects a posted August
+   `ПоступлениеТоваровУслуг`, copies it, assigns a unique `CT14ИдентификаторИзменения`, saves,
+   posts, and unposts it. It has no cleanup step.
+2. Inspected `D:\tmp\ct14_s19_i6_20261124\cleanup_final_august_draft.py`. Its deletion path
+   identifies one `ПоступлениеТоваровУслуг` by exact `CT14ИдентификаторИзменения`, requires the
+   sole match to be unposted with no movements, deletes that exact reference, then verifies the
+   marker count is zero. This proves cleanup only for an unposted purchase-receipt draft.
+3. Read-only `inspect_copy_shapes.py` output for the exact clone showed the latest posted
+   `ПоступлениеТоваровУслуг` had no `Товары` rows and one populated `Услуги` row. The latest
+   posted `ПоступлениеДопРасходов` had one populated `Товары` row; populated header and line
+   fields included organization, counterparty, contract, item, batch document, quantity,
+   amount, VAT, and accounting fields. It did not establish a source pair compatible with the
+   requested new receipt.
+4. Exact stdout from the read-only pair-count command:
+   `{"same_org_counterparty_doc_pairs": 0, "same_org_counterparty_item_pairs": 0, "target": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_20261124"}`
+
+Why the runtime scenario was not attempted
+------------------------------------------
+No exact valid source-object pair was demonstrated, and no established runtime cleanup path
+exists for a posted `ПоступлениеДопРасходов` dependency. Its metadata exposes `Комментарий` and
+`Товары.ДокументПартии`, but that is insufficient proof that a unique comment can reliably
+identify/delete the dependent document after posting and reversal. The required pre-write
+condition therefore failed. No dependent-document write or unpost attempt was made.
+
+Evidence result
+---------------
+The dependent-document refusal behavior remains NOT_RUN. This preflight does not change the
+S19-03 acceptance state and does not establish the full S19 I1-I15 matrix.

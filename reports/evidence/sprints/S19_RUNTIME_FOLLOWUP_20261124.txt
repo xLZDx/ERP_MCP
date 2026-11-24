@@ -102,3 +102,30 @@ absent; total cutoff rows returned to the original baseline of 1; the prior posi
 remains present and unposted. The period-specific post refusal is verified for this disposable
 lane. Unpost-with-dependent-documents and the remaining exact-head I1-I15 matrix remain `NOT_RUN`;
 S19-03 stays `PARTIAL` and G8 `NOT_PASSED`.
+
+Exact-current-HEAD H13 proposal/digest rerun — 2026-11-24
+---------------------------------------------------------
+Command: `\.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s17_hostile_corpus_e2e.py::test_H13_reviewed_clean_upload_reaches_test_s16_proposal_with_expected_digest`
+HEAD: `31b220f01a9d75cf896ee93eb720b2bd31688b16`.
+Output: `.` then `1 passed in 0.93s`; exit 0; stderr empty.
+Only this named case ran. Test worktree/HEAD blob: `3d6bdb58485c1f9b441532915c2d9ce49a71183e`;
+`safe_parser.py` worktree/HEAD blob: `1455f797f38cf2bdbfa661d0a4409e553fe3f3f4`.
+The test explicitly maps a synthetic clean CSV through test-fixture review into the private
+TEST `CREATE_DRAFT` proposal path and independently reconstructs canonical preview bytes and
+SHA-256. Production extraction remains review-required and proposal-disabled. This closes only
+the bounded I8 clean-twin proposal/digest assertion; it is not human H3 review or full S19/G8
+acceptance.
+
+Exact private-gateway TEST UNPOST refusal — 2026-11-24
+------------------------------------------------------
+Named case: `tests/phase2/test_s16_private_gateway_integration.py::test_private_gateway_refuses_test_unpost_before_service_or_com_apply`.
+Command: `\.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s16_private_gateway_integration.py::test_private_gateway_refuses_test_unpost_before_service_or_com_apply`
+Source HEAD: `31b220f01a9d75cf896ee93eb720b2bd31688b16`.
+Output: `.` then `1 passed in 0.92s`; exit 0; stderr empty.
+The test file's worktree blob is `58053919265161786851ca720f12ac5a65d9a773`; its HEAD blob before this
+test addition is `a7706680c1a37d4da568da2fc3d289a9d4ff6b2b`. The case submits a TEST `UNPOST`
+receipt through the private gateway and asserts `SHAPE_NOT_QUALIFIED`, with zero service apply,
+S14 COM apply-port, or COM lane calls. This proves unsupported-operation fail-closed behavior
+only. It does not prove dependency refusal for a writer that supports UNPOST, and it does not
+supersede the native-COM `NOT_PASS` outcome.
+2026-11-24 CT14 isolated test-clone preparation (this turn): copied the idle `D:\ERP_MCP_Testbed\1c\reference\working\818HA_p2diff` to `D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_guard_20261124` using robocopy `/E /COPY:DAT /DCOPY:T /R:1 /W:1 /MT:4`. Robocopy exit 1 reported 58/58 files copied, 0 mismatch, 0 failed; source and target `1Cv8.1CD` SHA-256 both equal `0FC2FA3DE16DF0EE0BCC853C60DAFB0DC914929F8BFD2D17AB67C86D94BC3C52`. The active process PID 59336 is bound to the other clone `818HA_s19_i6_20261124`; it was not closed. `ct14_common.py` is now pinned to the new exact clone path, and `no_1c_running()` remains unchanged. Compilation and runtime scenarios are `NOT_RUN` because that helper rejects any active 1C process.

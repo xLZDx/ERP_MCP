@@ -1,13 +1,14 @@
 # CT14 extension spike (disposable 1C clone only)
 
 Configuration extension `CT14Cust` (sources in `CT14Ext/`) that adds, to the document `ПоступлениеТоваровУслуг`,
-two attributes `CT14ИдентификаторИзменения` (string 36, indexed) and `CT14ХешИзменения` (string 64), and a
-least-privilege role `CT14Писатель`. The extension has no modules and no handlers; it does not change base behavior.
+two attributes `CT14ИдентификаторИзменения` (string 36, indexed) and `CT14ХешИзменения` (string 64), a
+least-privilege role `CT14Писатель`, and a test-clone-only S19 dependency guard for receipt unposting and
+additional-cost posting/editing. The S19 handler is not enabled in production or the public gateway.
 
 ## Clone-only guard
 
 `scripts/ct14_common.py` refuses to run unless the resolved full path equals the single approved
-`818HA_p2diff` clone path (`guard()`), and every script goes through it. The explicit check is not
+`D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_guard_20261124` clone path (`guard()`), and every script goes through it. The explicit check is not
 disabled by optimized Python. The Designer helper proceeds only when `tasklist` positively confirms
 that neither `1cv8.exe` nor `1cv8c.exe` is running; command failure or unrecognized output refuses.
 Caller-provided Designer arguments are snapshotted and cannot override the base/server, credentials,

@@ -61,6 +61,8 @@
 		<ChildObjects>
 			<Language>Русский</Language>
 			<Role>CT14Писатель</Role>
+			<CommonModule>CT14S19DependencyGuard</CommonModule>
+			<EventSubscription>CT14S19DependencyGuardBeforeWrite</EventSubscription>
 			<Document>ПоступлениеТоваровУслуг</Document>
 			<InformationRegister>КурсыВалют</InformationRegister>
 			<Catalog>ДоговорыКонтрагентов</Catalog>

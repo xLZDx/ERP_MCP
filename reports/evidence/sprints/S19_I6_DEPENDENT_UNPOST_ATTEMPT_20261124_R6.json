@@ -1,0 +1,130 @@
+{
+  "cleanup": {
+    "complete": true,
+    "cutoff_values_after": [
+      "2025-12-31 00:00:00+00:00"
+    ],
+    "expense": {
+      "bounded_identity_matches_after": 0,
+      "bounded_identity_matches_after_unpost": 1,
+      "bounded_identity_matches_before": 1,
+      "date_matches": true,
+      "deleted": true,
+      "marker_matches_after_unpost": true,
+      "marker_matches_exactly": true,
+      "movement_rows_after_unpost": {},
+      "number_matches": true,
+      "unpost_called": true,
+      "unposted_readback": true
+    },
+    "expense_identity_remaining": 0,
+    "prior_positive_after": {
+      "count": 1,
+      "movements": {},
+      "posted": false
+    },
+    "receipt": {
+      "date_matches": true,
+      "deleted": true,
+      "identity_matches_after_unpost": true,
+      "marker_matches_after": 0,
+      "marker_matches_after_unpost": 1,
+      "marker_matches_before": 1,
+      "marker_matches_exactly": true,
+      "movement_rows_after_unpost": {},
+      "number_matches": true,
+      "unposted_readback": true
+    },
+    "receipt_marker_remaining": 0
+  },
+  "connect": "OK",
+  "cutoff_baseline_count": 1,
+  "cutoff_baseline_values": [
+    "2025-12-31 00:00:00+00:00"
+  ],
+  "cutoff_date_utc": "2025-12-31 00:00:00+00:00",
+  "expense_draft": {
+    "bounded_identity_unique": true,
+    "date": "2026-11-24 08:00:00+00:00",
+    "marker_readback_exact": true,
+    "number": "0000-00000001",
+    "posted": false
+  },
+  "expense_marker": "S19-03 dependency test 1dfff5cb-96d2-4139-8c79-342c8d4fd7d4",
+  "expense_posted": {
+    "date": "2026-11-24 08:00:00+00:00",
+    "movements": {
+      "РегистрБухгалтерии.Хозрасчетный": 1,
+      "РегистрНакопления.НДСПредъявленный": 1
+    },
+    "number": "0000-00000001",
+    "posted": true
+  },
+  "expense_write_attempted": true,
+  "linked_row_readback": {
+    "count": 1,
+    "receipt_item_and_batch_match": true
+  },
+  "markers_unique_before_attempt": {
+    "expense_bounded_identity_count": 1,
+    "expense_marker_exact": true,
+    "receipt_count": 1
+  },
+  "post_expense_attempted": true,
+  "prior_positive_before": {
+    "count": 1,
+    "movements": {},
+    "posted": false
+  },
+  "receipt_after_unpost": {
+    "movements": {},
+    "posted": false
+  },
+  "receipt_draft": {
+    "date": "2026-11-24 07:00:00+00:00",
+    "marker_unique": true,
+    "movements": {},
+    "number": "0000-00000208",
+    "posted": false
+  },
+  "receipt_marker": "b6d545c9-9ea4-45f9-a2c5-0d138d695e6d",
+  "receipt_posted": {
+    "date": "2026-11-24 07:00:00+00:00",
+    "movements": {
+      "РегистрБухгалтерии.Хозрасчетный": 13,
+      "РегистрНакопления.НДСПредъявленный": 3
+    },
+    "number": "0000-00000208",
+    "posted": true
+  },
+  "receipt_unpost_attempts": 1,
+  "receipt_unpost_call": "RETURNED",
+  "receipt_unpost_refused_without_mutation": false,
+  "run_date_utc": "2026-08-05 07:00:00+00:00",
+  "scenario": "dependent_expense_blocks_receipt_unpost",
+  "source_expense": {
+    "bounded_lookup_exact_single": true,
+    "date": "2023-11-18 12:00:01+00:00",
+    "number": "0000-00000003",
+    "required_line_fields_filled": true,
+    "rows": 1
+  },
+  "source_expense_bounded_lookup_count": 1,
+  "source_receipt": {
+    "date": "2026-08-05 07:00:00+00:00",
+    "first_line_item_filled": true,
+    "first_line_quantity": "1",
+    "goods_rows": 10,
+    "header_dimensions_filled": true,
+    "number": "0000-00000166"
+  },
+  "standard_attributes_present": {
+    "Дата": true,
+    "Номер": true
+  },
+  "status": "SCENARIO_NOT_PASSED_CLEANED",
+  "step": "unpost_receipt_once_with_posted_expense",
+  "target": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_20261124",
+  "test_result": "UNPOST_SUCCEEDED_OR_STATE_CHANGED",
+  "writes_started": true
+}

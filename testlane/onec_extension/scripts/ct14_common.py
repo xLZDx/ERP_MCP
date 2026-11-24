@@ -13,8 +13,8 @@ LAST_DIALOGS = []
 import win32com.client
 import win32crypt
 
-CLONE_NAME = "818HA_p2diff"
-CLONE_PATH = r"D:\ERP_MCP_Testbed\1c\reference\working\818HA_p2diff"
+CLONE_NAME = "818HA_s19_i6_guard_20261124"
+CLONE_PATH = r"D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_guard_20261124"
 SECRETS = Path(r"D:\secrets\erp_mcp")
 DESIGNER = r"C:\Users\koros\AppData\Local\Programs\1cv8_x64\8.3.27.2342\bin\1cv8.exe"
 EXT_NAME = "CT14Cust"  # CT14Ext (purpose AddOn) was abandoned: AddOn extension objects were not visible to sessions
