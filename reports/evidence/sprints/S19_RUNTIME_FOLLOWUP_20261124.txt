@@ -53,8 +53,8 @@ writing. The final attempt copied a valid source receipt, but its copied draft d
 runner correctly did not post it. That unposted draft was then removed by its exact unique marker.
 Every temporary cutoff row, catalog user, and infobase user created by these failed controls was
 removed; the original cutoff row remains the only one. No existing business document was changed.
-The source clone hash remains unchanged. Closed-period refusal and unpost-with-dependent-documents
-are still NOT_RUN.
+The source clone hash remains unchanged. Post-time closed-period refusal and
+unpost-with-dependent-documents are still NOT_RUN.
 
 Disposition
 -----------
@@ -71,13 +71,16 @@ read-only COM preflight returned `connect=OK`; it observed 22 posted August rece
 one cutoff record, with the restriction enabled and cutoff `2025-12-31 00:00:00+00:00`. The
 runner prepared a unique temporary writer identity and copied a valid posted receipt to a test
 draft dated before that cutoff. Saving the copied draft failed with 1C code `1001` and
-`Failed to save: "Поступление (акт, накладная)"!`. No post call occurred, so this attempt does not
-prove closed-period refusal. The cause of the save rejection remains unresolved; the runner did
-not try another fixture or setup variant.
+`Failed to save: "Поступление (акт, накладная)"!`. No post call occurred. A read-only inspection of
+the clone registration log `1Cv8Log\20261123000000.lgp` found the matching event at
+`2026-11-24 16:04:17`: the receipt dated `2025-06-30 09:00` could not be placed in the prohibited
+period because `Admin_1C` has the general cutoff `2025-12-31`. This proves refusal while saving the
+closed-period draft; it does not prove a separate post-time refusal. The runner did not try another
+fixture or setup variant.
 
 Read-only cleanup verification found zero closed-period test documents, no test-only users, and
 the original single cutoff record still present with restriction enabled. No temporary document,
 identity, or cutoff row remained. The marker was generated in-process but was not emitted in the
 failed runner result, so no marker-specific claim is made. The existing administrator-to-cutoff
-binding diagnostic returned a COM query error and remains unqualified. Keep closed-period refusal
-and dependent-document controls `NOT_RUN`, S19-03 `PARTIAL`, and G8 `NOT_PASSED`.
+binding diagnostic returned a COM query error and remains unqualified. Keep post-time refusal and
+dependent-document controls `NOT_RUN`, S19-03 `PARTIAL`, and G8 `NOT_PASSED`.
