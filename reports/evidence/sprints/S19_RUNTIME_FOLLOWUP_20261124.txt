@@ -63,3 +63,21 @@ proposal/digest path and one real COM draft/post/read/unpost cycle in a disposab
 do not satisfy all exact-head S19 I1-I15 runtime-boundary evidence. The negative closed-period and
 dependent-document controls remain NOT_RUN; G8 remains not passed. Keep S19-03 `PARTIAL` and do
 not promote formal gates or production authorization.
+
+Additional controlled closed-period attempt after operator login — 2026-11-24
+-----------------------------------------------------------------------------
+The designated E2E runner performed one further attempt against the same disposable clone. A
+read-only COM preflight returned `connect=OK`; it observed 22 posted August receipts and exactly
+one cutoff record, with the restriction enabled and cutoff `2025-12-31 00:00:00+00:00`. The
+runner prepared a unique temporary writer identity and copied a valid posted receipt to a test
+draft dated before that cutoff. Saving the copied draft failed with 1C code `1001` and
+`Failed to save: "Поступление (акт, накладная)"!`. No post call occurred, so this attempt does not
+prove closed-period refusal. The cause of the save rejection remains unresolved; the runner did
+not try another fixture or setup variant.
+
+Read-only cleanup verification found zero closed-period test documents, no test-only users, and
+the original single cutoff record still present with restriction enabled. No temporary document,
+identity, or cutoff row remained. The marker was generated in-process but was not emitted in the
+failed runner result, so no marker-specific claim is made. The existing administrator-to-cutoff
+binding diagnostic returned a COM query error and remains unqualified. Keep closed-period refusal
+and dependent-document controls `NOT_RUN`, S19-03 `PARTIAL`, and G8 `NOT_PASSED`.
