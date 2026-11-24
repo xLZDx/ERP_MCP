@@ -116,6 +116,8 @@ lane `NOT_RUN`, preserve `PARTIAL` where criteria remain unmet, and use `owner n
 the records contain no human owner. Only update the formal manifest through its validated,
 authorized process; this residual register itself changes no gate or production state.
 
+2026-11-24 I6 metadata-only preflight follow-up: strict SSH to Ivan reached the existing disposable-clone utility, but remote PowerShell rejected the script before it started (`File D:\1c\mcp\ct14_metadata_inventory_ivan.ps1 cannot be loaded because running scripts is disabled on this system.`; exit code 1). No COM call, metadata read, or database access occurred. This is an execution-policy denial, not a license result. Keep I6 `NOT_RUN` and S19-03 `PARTIAL`; do not retry through `ExecutionPolicy Bypass`, encoded commands, or another policy workaround. Owner for an approved signed/allowlisted execution path is not assigned.
+
 ## Sources
 
 - `governance/GATE_MANIFEST.json` — formal gate/node states and production authorization.
