@@ -60,8 +60,8 @@ Disposition
 -----------
 The two requested positive paths now have bounded evidence: the synthetic clean-file to TEST
 proposal/digest path and one real COM draft/post/read/unpost cycle in a disposable 1C copy. These
-do not satisfy all exact-head S19 I1-I15 runtime-boundary evidence. The negative closed-period and
-dependent-document controls remain NOT_RUN; G8 remains not passed. Keep S19-03 `PARTIAL` and do
+do not satisfy all exact-head S19 I1-I15 runtime-boundary evidence. The post-time closed-period
+control and dependent-document control were not run at this stage; G8 remains not passed. Keep S19-03 `PARTIAL` and do
 not promote formal gates or production authorization.
 
 Additional controlled closed-period attempt after operator login — 2026-11-24
@@ -82,5 +82,23 @@ Read-only cleanup verification found zero closed-period test documents, no test-
 the original single cutoff record still present with restriction enabled. No temporary document,
 identity, or cutoff row remained. The marker was generated in-process but was not emitted in the
 failed runner result, so no marker-specific claim is made. The existing administrator-to-cutoff
-binding diagnostic returned a COM query error and remains unqualified. Keep post-time refusal and
-dependent-document controls `NOT_RUN`, S19-03 `PARTIAL`, and G8 `NOT_PASSED`.
+binding diagnostic returned a COM query error and remains unqualified.
+
+Post-time cutoff refusal after correcting the fixture — 2026-11-24
+-------------------------------------------------------------------
+A corrected one-off runner first saved a uniquely marked receipt draft with an open date
+(`2026-11-24 07:00:00+00:00`) as `Admin_1C`, then bound a unique temporary writer identity to a
+cutoff. Identity GUIDs matched and read-back returned exactly one cutoff row for that user. 1C
+normalized the requested cutoff `2026-12-24 07:00:00+00:00` to midnight
+`2026-12-24 00:00:00+00:00`; this read-back value is still after the draft date. The runner
+attempted posting once. COM returned code `1001` (`Failed to post ...`) without a period detail.
+The clone registration log `1Cv8Log\20261123000000.lgp` contains the matching event at
+`2026-11-24 16:27:34`: document `0000-00000208`, dated `2026-11-24 07:00`, could not be changed in
+the prohibited period for test user `S19I6T_9c8d9d02ab`, whose cutoff is `2026-12-24`. Read-back
+showed the unique draft remained unposted with no register movements.
+
+Cleanup passed: the test draft, user-specific cutoff, infobase user, and catalog binding are
+absent; total cutoff rows returned to the original baseline of 1; the prior positive marker
+remains present and unposted. The period-specific post refusal is verified for this disposable
+lane. Unpost-with-dependent-documents and the remaining exact-head I1-I15 matrix remain `NOT_RUN`;
+S19-03 stays `PARTIAL` and G8 `NOT_PASSED`.
