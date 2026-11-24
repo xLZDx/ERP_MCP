@@ -120,6 +120,12 @@ authorized process; this residual register itself changes no gate or production 
 
 2026-11-24 I8 current-head reconciliation: the exact current parser and named test hashes were verified at HEAD `92cf5898cb732a9a61f344529cdc47db3fd26e8a`; the hostile-corpus E2E passed 23 cases and the Windows child/job E2E passed one case. These establish bounded per-file behavior and current Job Object configuration, not the clean-twin proposal digest or host-wide token/filesystem/network sandbox. The existing S17-04 acceptance explicitly tracks host-wide process/privilege telemetry separately; the S19 I8 gap is the positive-twin/proposal assertion, not an invented sandbox prerequisite. Keep I8 and S19-03 `PARTIAL`.
 
+2026-11-24 runtime follow-up at source HEAD `627514231cfb82745be60d8cbd3662b42c27222e`: the designated E2E runner added and ran one H13 case that passes an explicit synthetic clean CSV through extraction, test-only field review, typed S16 `CREATE_DRAFT` in `InMemoryChangeStore`/TEST, and an independent canonical preview-byte/SHA-256 comparison (`1 passed in 0.98s`). Code review found no remaining issue. This does not authorize proposals in production or constitute genuine human review.
+
+On the isolated copy `D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_20261124`, operator sign-in refreshed the local 1C license and a COM preflight returned `connect=OK`. One positive cycle passed: draft was unposted with zero movements; post created two accounting and one VAT movement; unpost returned it to unposted with zero movements. The uniquely marked test draft remains unposted in the disposable clone. The source clone hash remained `0FC2FA3DE16DF0EE0BCC853C60DAFB0DC914929F8BFD2D17AB67C86D94BC3C52`.
+
+The closed-period negative control remains `NOT_RUN`: the blank-document attempt failed before creation (`0x80020009`, 1C code `1001`); an invalid COM date-constructor attempt failed before write (`0x8002000E`); and the valid-copy attempt was not posted because its actual read-back date was later than the test cutoff. All temporary test users, cutoff rows and the final failed-attempt draft were removed; the original cutoff remains. No closed-period refusal or dependent-document unpost result is claimed. See `reports/evidence/sprints/S19_RUNTIME_FOLLOWUP_20261124.txt`. Keep S19-03 `PARTIAL`; the remaining I1-I15 exact-head runtime set is not adjudicated and G8 is not passed.
+
 ## Sources
 
 - `governance/GATE_MANIFEST.json` — formal gate/node states and production authorization.

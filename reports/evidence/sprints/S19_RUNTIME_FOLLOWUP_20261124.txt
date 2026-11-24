@@ -1,0 +1,65 @@
+S19-03 bounded runtime follow-up — 2026-11-24
+==============================================
+
+Source HEAD: 627514231cfb82745be60d8cbd3662b42c27222e
+Scope: disposable local TEST clone and one synthetic clean-file proposal path.
+No production base, public write endpoint, approval/apply path, or production data was used.
+
+I8 — synthetic clean CSV to typed TEST proposal
+-----------------------------------------------
+Named command:
+`\.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s17_hostile_corpus_e2e.py::test_H13_reviewed_clean_upload_reaches_test_s16_proposal_with_expected_digest`
+
+Exact result: `1 passed in 0.98s`; exit code 0; stderr empty.
+The only changed application-test file was
+`tests/phase2/test_s17_hostile_corpus_e2e.py` (working-tree blob
+`3d6bdb58485c1f9b441532915c2d9ce49a71183e`; HEAD blob
+`bcdeeeaef4d5b0cb93cc9637d59fae2e3ba83295`). `safe_parser.py` was unchanged at blob
+`1455f797f38cf2bdbfa661d0a4409e553fe3f3f4`.
+
+The case reads an explicit synthetic CSV field mapping, confirms extraction remains
+`REVIEW_REQUIRED` and `proposal_allowed=false`, marks its 12 fields reviewed only through an
+explicit test fixture, maps only those reviewed values into typed S16 `CREATE_DRAFT`, stores the
+proposal in `InMemoryChangeStore` under the TEST lane, and independently compares canonical preview
+bytes and SHA-256 with the expected clean-twin payload. It does not assert real human review,
+authenticate an external reviewer, call a 1C writer, approve/apply a proposal, or prove production
+readiness. A read-only code review found no remaining issues in this bounded test.
+
+I6 — disposable 1C copy, positive draft/post/read/unpost
+--------------------------------------------------------
+Clone: `D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_20261124`.
+The clone was copied from `818HA_p2diff`; source and target `1Cv8.1CD` matched the pre-run
+SHA-256 `0FC2FA3DE16DF0EE0BCC853C60DAFB0DC914929F8BFD2D17AB67C86D94BC3C52` before connection.
+The operator signed into the clone UI. The workstation then had license file
+`20261124145354.lic`; COM preflight to the exact clone returned `connect=OK`.
+
+Exact bounded runner result:
+`{"actor":"clone_admin_DPAPI","connect":"OK","draft_movement_rows":{},"draft_posted":false,"marker":"4d61803d-724f-4be1-8dc0-c5b7ee7533f5","marker_readback_count":1,"ok":true,"posted":true,"posted_movement_rows":{"РегистрБухгалтерии.Хозрасчетный":2,"РегистрНакопления.НДСПредъявленный":1},"scenario":"isolated_purchase_receipt_draft_post_unpost","step":"done","target":"D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_20261124","unposted":true,"unposted_movement_rows":{}}`
+Runner exit: 0.
+
+This proves one positive cycle for a copied receipt type: draft was unposted with no movements;
+posting created two accounting-register rows and one VAT-accumulation row; unposting returned the
+same uniquely marked test document to unposted with no movements. The test document remains only
+in the disposable clone as an unposted test draft. The UI held the clone database open, so a
+post-run file hash could not be read; COM read-back confirmed its final state.
+
+Closed-period negative control remains NOT_RUN
+----------------------------------------------
+No post attempt is claimed for the negative control. The first test-only blank-document save failed
+with HRESULT `0x80020009`, 1C code `1001`, before creating a document. A follow-up supplied an
+invalid COM date-constructor arity (`0x8002000E`, `Invalid number of parameters.`), also before
+writing. The final attempt copied a valid source receipt, but its copied draft date read back as
+`2026-11-24 07:00 UTC`, later than the test-only cutoff read back as `2026-08-31 00:00 UTC`; the
+runner correctly did not post it. That unposted draft was then removed by its exact unique marker.
+Every temporary cutoff row, catalog user, and infobase user created by these failed controls was
+removed; the original cutoff row remains the only one. No existing business document was changed.
+The source clone hash remains unchanged. Closed-period refusal and unpost-with-dependent-documents
+are still NOT_RUN.
+
+Disposition
+-----------
+The two requested positive paths now have bounded evidence: the synthetic clean-file to TEST
+proposal/digest path and one real COM draft/post/read/unpost cycle in a disposable 1C copy. These
+do not satisfy all exact-head S19 I1-I15 runtime-boundary evidence. The negative closed-period and
+dependent-document controls remain NOT_RUN; G8 remains not passed. Keep S19-03 `PARTIAL` and do
+not promote formal gates or production authorization.

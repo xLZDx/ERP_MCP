@@ -5,16 +5,19 @@ Every workbook is constructed in memory; no external file, network target, or 1C
 from __future__ import annotations
 
 import io
+import json
 import multiprocessing
 import socket
 import struct
 import warnings
 import zipfile
+from hashlib import sha256
 
 import pytest
 
 from business_ai_gateway.phase2.intake_extraction import ExtractionState, UploadFormat, extract_upload
 from business_ai_gateway.phase2.safe_parser import ParseLimits, Status, parse_csv, parse_workbook, run_isolated
+from tests.phase2.s16_helpers import NOW, build_env, raw_create
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -198,3 +201,139 @@ def test_H12_external_link_does_not_reach_local_canary_or_modify_sentinel(tmp_pa
         assert sentinel.read_bytes() == original
     finally:
         listener.close()
+
+
+def test_H13_reviewed_clean_upload_reaches_test_s16_proposal_with_expected_digest():
+    """Only an explicit test reviewer fixture may map clean extraction to a TEST proposal."""
+    headers = (
+        "supplier_document_number", "supplier_document_date", "currency", "organization_ref",
+        "counterparty_ref", "contract_ref", "item_ref", "quantity", "price", "vat_rate_code",
+        "amount", "vat_amount",
+    )
+    source_fields = {
+        "supplier_document_number": "INV-S17-TEST-0001",
+        "supplier_document_date": "2026-10-01",
+        "currency": "RUB",
+        "organization_ref": "org-1",
+        "counterparty_ref": "cp-1",
+        "contract_ref": "ct-1",
+        "item_ref": "it-1",
+        "quantity": "2",
+        "price": "10.5",
+        "vat_rate_code": "VAT20",
+        "amount": "21",
+        "vat_amount": "3.5",
+    }
+    clean_csv = (
+        ",".join(headers) + "\n"
+        + ",".join(source_fields[field] for field in headers) + "\n"
+    ).encode("ascii")
+    column_labels = {index: field for index, field in enumerate(headers, start=1)}
+    extraction = extract_upload(clean_csv, UploadFormat.CSV, column_labels=column_labels)
+    assert extraction.state is ExtractionState.REVIEW_REQUIRED
+    assert extraction.proposal_allowed is False  # extraction itself never authorizes proposals
+
+    extracted_fields = {
+        value.provenance.field_key: value.text
+        for value in extraction.values
+        if value.provenance.row_number == 2
+    }
+    assert extracted_fields == source_fields
+    assert all(value.state is ExtractionState.REVIEW_REQUIRED for value in extraction.values)
+
+    material_fields = frozenset(headers)
+    # This is a test-only reviewer fixture, not an assertion of real human/UAT review.
+    reviewed_fields = frozenset(
+        field for field in material_fields
+        if extracted_fields[field] == source_fields[field]
+    )
+    required_material_fields = frozenset(headers)
+    assert required_material_fields <= reviewed_fields
+    reviewed_extracted_fields = {
+        field: extracted_fields[field]
+        for field in reviewed_fields
+    }
+    assert set(reviewed_extracted_fields) == reviewed_fields
+
+    # Explicit, test-only field mapping: the extractor never infers these business meanings.
+    expected_clean_twin_payload = {
+        "organization_ref": source_fields["organization_ref"],
+        "counterparty_ref": source_fields["counterparty_ref"],
+        "contract_ref": source_fields["contract_ref"],
+        "supplier_document_number": source_fields["supplier_document_number"],
+        "supplier_document_date": source_fields["supplier_document_date"],
+        "currency": source_fields["currency"],
+        "lines": [{
+            "item_ref": source_fields["item_ref"],
+            "quantity": source_fields["quantity"],
+            "price": source_fields["price"],
+            "vat_rate_code": source_fields["vat_rate_code"],
+            "amount": source_fields["amount"],
+            "vat_amount": source_fields["vat_amount"],
+        }],
+        "comment": "synthetic clean intake; test-only review",
+        "duplicate_override": None,
+        "expected_target_version": None,
+    }
+    env = build_env()
+    reason = "synthetic clean intake approved by test reviewer fixture"
+    reviewed_payload = {
+        "organization_ref": reviewed_extracted_fields["organization_ref"],
+        "counterparty_ref": reviewed_extracted_fields["counterparty_ref"],
+        "contract_ref": reviewed_extracted_fields["contract_ref"],
+        "supplier_document_number": reviewed_extracted_fields["supplier_document_number"],
+        "supplier_document_date": reviewed_extracted_fields["supplier_document_date"],
+        "currency": reviewed_extracted_fields["currency"],
+        "lines": [{
+            "item_ref": reviewed_extracted_fields["item_ref"],
+            "quantity": reviewed_extracted_fields["quantity"],
+            "price": reviewed_extracted_fields["price"],
+            "vat_rate_code": reviewed_extracted_fields["vat_rate_code"],
+            "amount": reviewed_extracted_fields["amount"],
+            "vat_amount": reviewed_extracted_fields["vat_amount"],
+        }],
+        "comment": "synthetic clean intake; test-only review",
+    }
+    assert reviewed_payload == {
+        key: value for key, value in expected_clean_twin_payload.items()
+        if key not in {"duplicate_override", "expected_target_version"}
+    }
+    request = raw_create(
+        request_id="s17-h3-clean-intake-test",
+        reason=reason,
+        payload=reviewed_payload,
+    )
+    result = env.change_service.propose(env.requester, request, now=NOW)
+    assert result.error is None, result.error
+    snapshot = result.value
+    stored = env.store.get(snapshot.change_id)
+    assert stored is not None
+    assert stored.proposal == snapshot.proposal
+    assert snapshot.proposal.kind.value == "CREATE_DRAFT"
+    assert env.requester.lane == "TEST"
+    assert type(env.store).__name__ == "InMemoryChangeStore"
+
+    # Independently reconstruct S16's canonical preview from the explicit clean-twin expectation.
+    expected_preview = {
+        "change_id": str(snapshot.change_id),
+        "kind": "CREATE_DRAFT",
+        "scope": {
+            "tenant": "tenant-1",
+            "company": "company-1",
+            "organization": "org-1",
+            "base_fingerprint": "base-1",
+            "target_class": "TEST",
+        },
+        "target_version": "v1",
+        "requester_person_id": "person-requester",
+        "reason": reason,
+        "payload": expected_clean_twin_payload,
+        "expires_at": snapshot.expires_at.isoformat(),
+    }
+    expected_bytes = json.dumps(
+        expected_preview, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False
+    ).encode("ascii")
+    expected_digest = sha256(expected_bytes).hexdigest()
+    assert snapshot.canonical_preview_bytes == expected_bytes
+    assert snapshot.preview_digest == expected_digest
+    assert snapshot.proposal.preview_digest == expected_digest
