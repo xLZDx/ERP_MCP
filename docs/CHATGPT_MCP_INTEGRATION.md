@@ -92,14 +92,20 @@ Use `-DownE2E` only when the dedicated synthetic dependencies should also stop.
 
 ## Install official tunnel-client
 
-The installer defaults to the verified official `openai/tunnel-client` release `v0.0.16` (current on
-2026-10-07), downloads the matching Windows archive and `SHA256SUMS.txt`, verifies the archive
-SHA-256, and stores the executable only under git-ignored `.chatgpt/bin`. Upgrade the `-Version`
-parameter deliberately when a newer release is reviewed.
+The installer remains pinned to official `openai/tunnel-client` release `v0.0.16` by default. For
+separate Cloudflare MCP and identity-provider origins, use `v0.0.21`: the v0.0.20 release added a
+separate exact-origin allowlist for OAuth forwarding. The command below verifies the selected
+Windows archive against the release's `SHA256SUMS.txt` and stores the executable only under
+git-ignored `.chatgpt/bin`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\chatgpt\install-tunnel-client.ps1
+powershell -ExecutionPolicy Bypass -File scripts\chatgpt\install-tunnel-client.ps1 -Version v0.0.21 -Force
 ```
+
+For each tunnel, add both the MCP resource origin and the identity-provider origin to
+`--mcp.oauth-trusted-origin` and `--harpoon.oauth-forward-origin`. The origins must match the
+protected-resource and authorization-server metadata exactly; forwarding approval is separate from
+discovery trust. Keep `v0.0.21` or newer on every active poller that uses these flags.
 
 No tunnel-client binary is committed to this repository.
 

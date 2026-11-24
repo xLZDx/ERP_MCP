@@ -1,0 +1,21 @@
+S19 supporting tunnel-stack reconciliation test evidence
+Date: 2026-11-24
+Base HEAD: 711e2823d205201912d8c3738bb9481ba972dee0
+Scope: uncommitted working-tree code changes; this is not an exact-head S19 I1-I15 runtime result.
+
+Exact named test command:
+$result = Invoke-Pester -Script .\tests\phase2\remote_stack_tunnel_reconciliation.Tests.ps1 -PassThru; if ($result.FailedCount -gt 0) { exit 1 }
+
+Result:
+Exit code: 0
+Tests completed in 3.09s
+Passed: 14 Failed: 0 Skipped: 0 Pending: 0 Inconclusive: 0
+
+SHA-256 inputs at the final passing run:
+scripts/remote/run-mcp-stack.ps1: 44E8B70966B0CD1609E93BA0E96BB5C53306386675156AE676D7A6B2BD328064
+scripts/remote/run-tunnel.ps1: C1658484E02981E8E0DD732446980C2C2A1DE942F611283BE5C9CDBE6D535195
+tests/phase2/remote_stack_tunnel_reconciliation.Tests.ps1: 7BE0D42AD77C4BF57F281A625BA156CC890DEAD0D4FA9B6C6CA823E7403ED0F6
+
+Covered contracts: Cloudflare primary and exact Tailscale fallback argument vectors; pinned file hash and adjacent verified rollback copy; fresh install retained through both profile attempts and removed only after both fail; pending marker recovery after simulated interruption; partial config/key refusal; exact listener identity; retained Process-handle stop before replacement; safe handling of profile process-start errors; and PowerShell syntax parsing.
+
+Limitations: the test uses extracted functions, temporary synthetic binary bytes, and stubs. The process stop is not exercised against a live service/process; no network tunnel or host stack was restarted. This evidence does not qualify authenticated OAuth, S19 I1-I15, S17 H3, or production readiness.

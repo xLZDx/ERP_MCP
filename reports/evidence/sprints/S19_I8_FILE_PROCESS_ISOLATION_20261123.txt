@@ -1,0 +1,42 @@
+S19-03 I8 — scoped Windows file-ingestion process/memory observation
+======================================================================
+
+Tested application HEAD: 711e2823d205201912d8c3738bb9481ba972dee0
+Named test: tests/phase2/test_s19_i8_file_process_isolation_e2e.py
+Named test SHA-256: 9c4bf594425e4b92ea302f29cc84e4d823da7aa6c2f993cbf703fbf845c3e36a
+Lane: local Windows disposable process; generated XLSX bytes and temporary files only.
+Not contacted: 1C, PostgreSQL, MCP, Cloudflare, production services.
+
+Command:
+.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s19_i8_file_process_isolation_e2e.py
+
+Run 1 — FAIL, classified as test defect
+---------------------------------------
+The real extraction child reached the file-byte preservation assertion. The test regenerated
+the clean XLSX to compare it; ZIP member timestamps made those bytes differ. The production
+source file was not modified. The test was corrected to compare against the original captured
+bytes and rerun once.
+
+Run 2 — PASS
+------------
+Exact output:
+
+S19_I8_WINDOWS_CHILD_OBSERVED=count=2 parent_pid=31140 child_pids=22840,36256 job_limit_flags=0x00000100 memory_limit_bytes=1073741824 clean_twin=REVIEW_REQUIRED hostile_external_ref=REFUSED canary_connections=0 sentinel=UNCHANGED surviving_children=0
+.
+1 passed in 1.99s
+
+Observed behavior: both calls went through intake_extraction.extract_upload and its real
+safe_parser.run_isolated/_child_main path. Instrumentation queried the Job Object from inside
+that child after the production memory-limit helper configured it. Each child PID differed
+from the parent; JOB_OBJECT_LIMIT_PROCESS_MEMORY (0x100) and a 1 GiB process cap were present.
+The clean twin yielded one review-only value with proposal_allowed=false. The workbook with
+an external loopback relationship was refused; the canary received no connection. Both input
+files and an outside sentinel remained unchanged, and no parser child remained after return.
+
+Acceptance boundary
+-------------------
+This is evidence for the actual parser child-process and Windows per-process memory-limit
+boundary at the extraction function. It does not establish a restricted Windows token,
+filesystem sandbox, or general network sandbox: safe_parser.py documents that the child keeps
+the caller's OS privileges and is a crash/timeout boundary, not a sandbox. Therefore this
+scenario advances S19 I8 evidence but does not by itself make I8 or S19-03 accepted.

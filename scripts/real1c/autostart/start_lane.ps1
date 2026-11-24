@@ -34,7 +34,7 @@ $Httpd     = 'D:\ERP_MCP_Testbed\apache24\bin\httpd.exe'
 $HttpdConf = "D:/ERP_MCP_Testbed/apache24/conf/httpd-erp-mcp-test-ready-$ApachePort.conf"
 $Node      = 'C:\Program Files\nodejs\node.exe'
 $Sidecar   = 'D:\ERP_MCP_Testbed\real1c_sidecar_app'
-$TunnelPs1 = 'D:\Repo\ERP_MCP-chatgpt\.chatgpt\start-real1c-tunnel.ps1'
+$TunnelPs1 = 'D:\Repo\ERP_MCP\.chatgpt\start-real1c-tunnel.ps1'
 $IdpEnvPath = Join-Path $Lane 'env.ps1'
 $Logs      = Join-Path $Lane 'logs'
 $LogFile   = Join-Path $Logs 'autostart.log'
@@ -358,9 +358,9 @@ try {
     # 7. OpenAI tunnel-client for the ChatGPT connector
     $client = Get-CimInstance Win32_Process -Filter "Name='tunnel-client.exe'" | Where-Object { $_.CommandLine -match 'erp-mcp-local' }
     if (-not $client) {
-        $out = 'D:\Repo\ERP_MCP-chatgpt\.chatgpt\logs\tunnel.out.log'
-        $err = 'D:\Repo\ERP_MCP-chatgpt\.chatgpt\logs\tunnel.err.log'
-        Start-Hidden 'powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $TunnelPs1) 'D:\Repo\ERP_MCP-chatgpt' $out $err | Out-Null
+        $out = 'D:\Repo\ERP_MCP\.chatgpt\logs\tunnel.out.log'
+        $err = 'D:\Repo\ERP_MCP\.chatgpt\logs\tunnel.err.log'
+        Start-Hidden 'powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $TunnelPs1) 'D:\Repo\ERP_MCP' $out $err | Out-Null
         Start-Sleep -Seconds 5
         Log ('tunnel-client started: ' + [bool](Get-CimInstance Win32_Process -Filter "Name='tunnel-client.exe'" | Where-Object { $_.CommandLine -match 'erp-mcp-local' }))
     }

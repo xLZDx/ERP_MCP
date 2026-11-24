@@ -7,9 +7,12 @@ and named sprint-end runs (2026-11-19). At that exact HEAD the two named Python 
 `45 passed in 1436.42s (0:23:56)` and the E46 fixture runner reported 87/87 asserted fixtures
 passed with two separate probes. The refreshed exact-head index was committed as `5f50fbe8`; it
 records committed inputs from source HEAD `be938cd008b155fc72f032a0a371e1f83157fa81`, including
-those run records and the explicit `NOT_RUN` runtime-boundary set. The fix-only code review is
-accepted; exact-head GPT-PM approval remains pending. No exact-head S19 I1-I15 runtime-boundary
-results have been adjudicated. G8/C1 are not passed by these synthetic runs.
+those run records and the explicit `NOT_RUN` runtime-boundary set. At this dated snapshot, the
+fix-only code review was accepted and exact-head GPT-PM approval was pending. The later bounded
+S19 candidate received GPT-PM `APPROVE` at exact HEAD
+`1e359e3bc6e6d86f712123b1b83590e86da72ecb` and PR #71 merged at
+`74527f821548297b66b6407437b06e7f896d6aeb`; this did not adjudicate I1-I15 runtime-boundary
+results. G8/C1 are not passed by these synthetic runs.
 
 The final S19 code review raised a MAJOR scope-clarity finding: per-invariant PASS claims could be
 read as execution coverage for all scenarios and lanes. The checker change makes the scope
@@ -20,8 +23,9 @@ working tree based on unchanged HEAD `37d094571181912bf5983170ac2e130db2a2dfd6`;
 `36 passed in 1422.09s (0:23:42)`. The output is retained at
 `reports/evidence/sprints/S19_MATRIX_FIX_TEST_ff3779f9.txt`. Fix-only code review accepted
 commit `ff3779f9c9dddad883c7e247dec76a8636f094ac` with zero findings. This is a pre-commit
-named-file result, not exact-head I1-I15 lane evidence. The finding does not change the formal
-G8 state or the exact-head runtime `NOT_RUN` status. GPT-PM approval remains pending.
+named-file result, not exact-head I1-I15 lane evidence. The later bounded GPT-PM approval covers
+the sprint's code/contract scope only; it does not change the formal G8 state or exact-head
+runtime `NOT_RUN` status.
 
 ## Index snapshots
 
@@ -49,7 +53,7 @@ bounded project-ledger acceptance is not a formal gate pass or production approv
 
 | ID | Area and factual status | Evidence boundary / missing evidence | Owner | Next action |
 |---|---|---|---|---|
-| R-S17-06 | `PARTIAL`: H3 invoice measurement remains open. | The approved set requires N=30 and the frozen corrected-material-field rule; caller-constructed rows or synthetic calculations do not establish a trusted test-lane receipt. No qualifying N=30 receipt is recorded here. | Codex coordinates the evidence contract; no human accountant/evaluation-set owner is assigned in the project records. | At final acceptance, obtain a frozen, hashed N=30 set and trusted run receipt; apply the frozen H3 rule and retain human review of material fields. Until then keep `PARTIAL`. |
+| R-S17-06 | `PARTIAL`: H3 invoice measurement remains open. | The frozen N=30 candidate has one isolated synthetic `fake1c-e2e` preview run: 30/30 HTTP 200, source hashes/cells matched, all outputs unclassified and `REVIEW_REQUIRED`, zero proposals. Evidence: `reports/evidence/sprints/S17_H3_PREVIEW_RUNTIME_20261124.json`. It does not establish authenticated receipt verification, material-field correction rate, human review, or native 1C behavior. | Codex coordinates the evidence contract; no human accountant/evaluation-set owner is assigned in the project records. | At final acceptance, obtain a qualified authenticated lane receipt bound to the frozen hashes and run IDs; classify and evaluate material fields under the frozen H3 rule and retain genuine human review. Until then keep `PARTIAL`. |
 | R-S18-SLO | `NOT_RUN`: all nine measured SLO objectives in the S18 table remain unmeasured. | Contract targets and synthetic state-transition tests are not workload measurements. | Codex maintains the record; no operational workload owner is assigned. | Run each objective only on an approved named lane with exact head, run ID, workload, sample count and calculation; otherwise retain `NOT_RUN`. |
 | R-S18-RESTART | `PARTIAL` evidence only: two disposable-PostgreSQL startup-recovery cases passed in their recorded runs; OS process restart, COM/1C continuity and other crash windows remain `NOT_RUN`. | The existing tests cover bounded database state transitions, not a Windows service/process restart or a live 1C session. | Codex and the designated test roles for synthetic lanes; no licensed runtime/host owner is assigned. | Keep forced termination disabled until CT14 qualifies the exact channel/base. Record OS/COM cases `NOT_RUN` until run on that lane. |
 | R-S18-ALERT | `NOT_RUN`: independent human alert receipt and operational triage time are unmeasured. | A test sink or local log is not an independently acknowledged human alert. | No target operations owner or real recipient is assigned. | Assign and qualify an independent recipient and test lane before recording receipt or triage evidence. |
@@ -64,10 +68,10 @@ bounded project-ledger acceptance is not a formal gate pass or production approv
 ## Invariant evidence at the current S19 head
 
 The structural matrix maps all I1–I15 to scenarios, but no exact-head boundary-results artifact
-has been adjudicated at the snapshot above. Therefore each invariant is `NOT_RUN` for S19's
-exact-head evidence requirement until a passing, digest-bound result is recorded. The S11 design
-package identifies the following lane gaps; these are requirements to reconcile, not claims that
-old bounded tests never passed:
+covers and adjudicates the complete matrix. A scoped result may advance an individual row without
+accepting the full invariant; every I1–I15 row still needs digest-bound evidence for the behavior
+named by its criterion. The S11 design package identifies the following lane gaps; these are
+requirements to reconcile, not claims that old bounded tests never passed:
 
 | Invariant | Remaining lane evidence called out by the canonical test design | S19 exact-head state | Owner / next action |
 |---|---|---|---|
@@ -78,7 +82,7 @@ old bounded tests never passed:
 | I5 anchored audit | Independent external checkpoint trust boundary and old-valid-copy/restore behavior are not proved by a database-local chain. | `NOT_RUN` | Codex reconcile anchor-provider and restore evidence; provider/key-custody owner unassigned. |
 | I6 draft/post/unpost | Dependent-document and closed-period unpost refusal, plus exact empty-movement controls, need evidence for the supported shape. | `NOT_RUN` | Codex reconcile approved disposable-clone fixtures; licensed clone owner unassigned. |
 | I7 idempotent unknown outcome | Fault-after-commit, retry/parallel execution and independent 1C resolution evidence require the qualified writer/read boundary. | `NOT_RUN` | Codex reconcile existing bounded evidence; COM lane owner unassigned. |
-| I8 files remain data | Host-level memory/process isolation is not established by parser tests or sandbox observation alone. | `NOT_RUN` | Codex reconcile the exact host-isolation contract; Windows lane owner unassigned. |
+| I8 files remain data | Host-level isolation requires more than child-process and memory-limit behavior. | `PARTIAL` — at application HEAD `711e2823d205201912d8c3738bb9481ba972dee0`, the named Windows run in `reports/evidence/sprints/S19_I8_FILE_PROCESS_ISOLATION_20261123.txt` observed two actual child PIDs, a 1 GiB Job Object process-memory cap, review-only clean extraction, refusal of a hostile external reference with zero canary connections, unchanged input/sentinel, and reaped children. It does not prove a restricted Windows token, filesystem sandbox, or general network sandbox; full I8 remains open. | Codex reconcile and implement any required OS-level isolation boundary, then have `e2e-runner` execute the named Windows scenario; no Windows lane owner is assigned. |
 | I9 budget and kill switch | Exact-head multi-process database budget races and unknown in-flight COM behavior need their mapped lane evidence. | `NOT_RUN` | Codex reconcile named lane outputs; database/runtime owner unassigned. |
 | I10 no excluded effects | Register and payment-document scans establish only the measured purchase-receipt shape; other operation shapes remain outside evidence. | `NOT_RUN` | Keep the catalogue narrow and identify any newly qualified shape before testing; source owner unassigned. |
 | I11 verified success | Independent accountant oracle for additional currencies, rounding and movement shapes is not established by structural or six-field matching. | `NOT_RUN` | Codex reconcile exact read-back and accountant evidence; accountant owner unassigned. |
@@ -90,6 +94,12 @@ old bounded tests never passed:
 2026-11-23 I12 diagnostic attempt: SSH reached `Ivan`; the registered connection was checked against the `818HA_p2diff` clone and its database file. A read-only COM connection attempt returned `COMException`, HResult `-2147467259` (`0x80004005`) at `connect`; no metadata fingerprint or authenticated epoch was produced, and no business rows were read or changed. This does not establish the cause or qualify I12; keep I12 `NOT_RUN` and S19-03 `PARTIAL`.
 
 2026-11-23 S19-03 runtime-matrix audit: all I1-I15 remain `NOT_RUN`. Existing S19 Python/E46 outputs cover synthetic contracts/fixtures only; `scripts/real1c/run_lane.py` is the read-only 818HA L2 story lane, not an S11 invariant scenario, and `ct14_metadata_inventory_ivan.ps1` inventories metadata only. No exact authorized runtime scenario was available to execute in this pass; no tests or database writes were performed. Keep the full matrix unadjudicated until its licensed, IdP, DB, Windows, provider, and deployment lanes are available.
+
+2026-11-24 S17/S19 dependency update: one isolated synthetic preview of the frozen N=30 CSV set completed after the 2026-11-23 matrix audit. It proves exact raw-cell extraction and review-required refusal behavior only; it does not produce H3 classification/review/receipt evidence or an S11 invariant result. Therefore S17-06 remains `PARTIAL`, S19-03 stays `PARTIAL`, and I1-I15 remain unadjudicated (`I8` retains its separate partial Windows process-isolation evidence).
+
+2026-11-24 direct-access diagnostic: the authorized Ivan bridge returned three read-only source IDs; `source_health` for `onec-818ha-reference` returned HTTP 200 and the metadata summary reported 920 EntitySets. Ivan tunnel health reported control-plane polling healthy. The local Razer gateway readiness endpoint returned `ready`; its tunnel readiness endpoint reported that authenticated MCP `initialize` is required. Both Codex-app wrappers returned MCP `-32603`. This establishes a usable direct Ivan source-list route and healthy host endpoints only; it is not an S19 invariant scenario or exact-head runtime evidence. Keep S19-03 `PARTIAL` and I1-I15 unadjudicated.
+
+2026-11-24 post-restart check: over strict SSH, only Ivan's verified gateway PID on port 21000 and tunnel-client PID on port 21090 were stopped; the existing `ERP_MCP_Ivan_Stack` task restored them. Gateway `/readyz` returned `ready`; direct `mcp__erp_ivan` returned `read_only=true` and the three registered sources. `tunnel-client.exe health --port 21090 --require-control-plane-poll` returned `Result: OK` on Ivan and local Razer. The Razer gateway restart did not complete: its dedicated controller timed out with the gateway still listening, stopping the protected listener returned `Access is denied`, and the elevation invocation was rejected by the execution policy. Both ChatGPT app-wrapper status calls still return `-32603`. No database, 1C service, or business data was touched. These outcomes verify endpoint liveness only; S19-03 remains `PARTIAL`, I1-I15 remain unadjudicated, and no Razer restart is claimed.
 
 ## Formal-state snapshot
 
