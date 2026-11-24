@@ -2115,3 +2115,7 @@ Historical combined designated run on 2026-11-21: the same two RBF-06 nodes and 
 
 2026-11-24: strict SSH to Ivan reached the existing metadata-only utility for disposable clone `818HA_p2diff`, but the remote PowerShell execution policy rejected the script before it started (`running scripts is disabled on this system`, exit code 1). No COM session, metadata read, or database access occurred; this does not establish license availability. Keep I6 `NOT_RUN`. The next safe step requires an approved signed/allowlisted execution route; no owner is assigned. Do not use execution-policy bypass or an alternate invocation to evade the host policy.
 
+## S19-03 I8 current-head evidence
+
+2026-11-24: `reports/evidence/sprints/S19_I8_CURRENT_HEAD_20261124.txt` records two designated current-head runs: the frozen hostile-corpus file (23 passed) and the Windows child/job observation (1 passed), both at HEAD `92cf5898cb732a9a61f344529cdc47db3fd26e8a` with parser/test hashes matching Git. They cover per-file refusal, review-only positive extraction, canary/sentinel behavior, child cleanup and the Job Object memory cap. No positive proposal digest was measured because the current review-only intake intentionally never allows a proposal. Keep I8 `PARTIAL` for that existing S11 assertion. The broader host-wide process/privilege telemetry remains in the pre-existing S17-04 section above; do not reclassify it as an extra S19 gate.
+

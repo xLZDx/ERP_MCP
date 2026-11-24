@@ -1,0 +1,32 @@
+S19-03 I8 current-head evidence
+==============================
+
+Application HEAD: 92cf5898cb732a9a61f344529cdc47db3fd26e8a
+Parser source blob: 1455f797f38cf2bdbfa661d0a4409e553fe3f3f4
+Hostile-corpus test blob: bcdeeeaef4d5b0cb93cc9637d59fae2e3ba83295
+Windows isolation test blob: 8bcfa5d27c8621926ccd9b804f5f400c858db027
+Lane: local Windows disposable process; generated XLSX/CSV fixtures only.
+Not contacted: 1C, PostgreSQL, MCP, Cloudflare, production services.
+
+Named run 1 — hostile corpus
+----------------------------
+Command: .\.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s17_hostile_corpus_e2e.py
+Output: .......................
+Result: 23 passed in 2.04s; exit code 0.
+
+Named run 2 — Windows child/job observation
+-------------------------------------------
+Command: .\.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s19_i8_file_process_isolation_e2e.py
+Output: S19_I8_WINDOWS_CHILD_OBSERVED=count=2 parent_pid=54012 child_pids=50776,51412 job_limit_flags=0x00000100 memory_limit_bytes=1073741824 clean_twin=REVIEW_REQUIRED hostile_external_ref=REFUSED canary_connections=0 sentinel=UNCHANGED surviving_children=0
+Result: 1 passed in 20.05s; exit code 0.
+
+Observed assertions
+-------------------
+- Clean CSV/XLSX produce non-empty values for review only; no proposal is authorized.
+- Formula-like data is not evaluated; hostile external links, macros, traversal, encrypted/oversized/malformed/hidden content are refused by the named corpus cases.
+- The hostile external-link case made no loopback-canary connection; the outside sentinel was unchanged; parser children were reaped.
+- The Windows child had a 1 GiB Job Object per-process memory limit.
+
+Acceptance boundary
+-------------------
+These current-head runs support the bounded file-ingestion refusal/no-I/O assertions. They do not compare a clean-twin proposal digest or produce a non-empty proposal: `intake_extraction` and `intake_workbench` intentionally keep `proposal_allowed=false`. The frozen S11 positive-twin/proposal-digest assertion therefore remains unresolved and I8 stays `PARTIAL` within that contract. This evidence does not establish an OS-level restricted token, filesystem sandbox, or general network sandbox. The separate S17-04 host-wide process/privilege telemetry remains in its existing backlog entry; it is not merged into this S19-03 acceptance criterion.

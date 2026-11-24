@@ -3618,6 +3618,10 @@ Decision: keep Cloudflare as the primary tunnel profile and the existing Tailsca
 
 Evidence: the owned named Pester file passed 14/14 cases on the working tree based on HEAD `711e2823d205201912d8c3738bb9481ba972dee0`; exact output and SHA-256 inputs are retained in `reports/evidence/sprints/S19_REMOTE_STACK_TUNNEL_RECONCILIATION_20261124.txt`. Code-reviewer and silent-failure-hunter fix-only reviews found no remaining scoped findings. This is script-contract evidence, not a live service restart or S19 I1–I15 runtime result; S19-03 remains `PARTIAL`.
 
+## 2026-11-24 — Keep I8 acceptance tied to its frozen positive-twin criterion
+
+Decision: map the two current-head I8 E2E runs to the bounded file-refusal and process/memory assertions, but keep I8 `PARTIAL` because neither produces a non-empty proposal nor compares the clean-twin proposal digest required by S11. Do not convert the separate S17-04 host-wide process/privilege telemetry backlog into a new S19-03 gate; the S17-04 record explicitly says that telemetry does not block its bounded contract review. Retain the exact results and blobs in `reports/evidence/sprints/S19_I8_CURRENT_HEAD_20261124.txt`.
+
 ## 2026-11-24 — Respect Ivan's remote PowerShell execution policy
 
 Decision: after the existing metadata-only disposable-clone probe was rejected over strict SSH because remote PowerShell reported `running scripts is disabled on this system`, do not retry via `ExecutionPolicy Bypass`, encoded commands, or an alternate invocation that evades the host policy. The script did not start, so no COM or database operation occurred and no licensing conclusion can be drawn. Keep S19 I6 `NOT_RUN`; resume only through an approved signed or allowlisted execution path. No host policy or security setting was changed.
