@@ -3881,4 +3881,8 @@ Direct read-only calls to the connected Razer MCP `system_status` and `sources_l
 ## 2026-11-25 — Correct S19-03 invariant roll-up
 
 The S19-03 plan row had left I12 as `NOT_RUN` after GPT accepted bounded PostgreSQL target-registry checks, local test-copy file identity, and COM metadata evidence; it also omitted GPT-accepted persisted company-scope and payload-tamper components under I15. Correct the roll-up to match the current risk register: I1/I6/I8 `PASS_BOUNDED`, I2-I5/I7/I9-I15 `PARTIAL`, with I12&#x27;s remaining authenticated target/COM boundary and I15&#x27;s full 2×2 distinct authenticated-base/write-port boundary still open. G8 remains `NOT_PASSED`. The separate exact-head I1-I15 runtime-boundary result set stays `NOT_RUN`; bounded components do not constitute that complete set.
+
+## 2026-11-25 — Refresh the S19 exact-head evidence index
+
+After code, evidence and status commits, `scripts/assemble_s19_exact_head_manifest.py` rebuilt the existing index against exact source HEAD `5466996a6e93851fbf2737d840660b3e36647f7a`. Manifest SHA-256: `34989bd1a931f1d5d098faa53ef60131350be62346100d742aea62dc19750afa`. It indexes 89 artifact records: 88 `RECORDED_UNVERIFIED` and one complete I1-I15 runtime-boundary set `NOT_RUN`. Assessment remains `INDEX_ONLY_UNVERIFIED`, authorization `NONE`; this binds artifact bytes to the source commit but does not adjudicate results, pass G8, reach C1, issue GO, or authorize production. G8 remains `NOT_PASSED`.
 </pre></main></body></html>
