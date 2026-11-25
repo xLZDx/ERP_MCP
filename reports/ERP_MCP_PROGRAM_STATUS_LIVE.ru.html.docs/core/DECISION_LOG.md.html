@@ -3889,4 +3889,8 @@ The S19-03 plan row had left I12 as `NOT_RUN` after GPT accepted bounded Postgre
 ## 2026-11-25 — Refresh the S19 exact-head evidence index
 
 After code, evidence and status commits, `scripts/assemble_s19_exact_head_manifest.py` rebuilt the existing index against exact source HEAD `5466996a6e93851fbf2737d840660b3e36647f7a`. Manifest SHA-256: `34989bd1a931f1d5d098faa53ef60131350be62346100d742aea62dc19750afa`. It indexes 89 artifact records: 88 `RECORDED_UNVERIFIED` and one complete I1-I15 runtime-boundary set `NOT_RUN`. Assessment remains `INDEX_ONLY_UNVERIFIED`, authorization `NONE`; this binds artifact bytes to the source commit but does not adjudicate results, pass G8, reach C1, issue GO, or authorize production. G8 remains `NOT_PASSED`.
+## 2026-11-26 — Correct the S19-03 test-work interpretation
+
+The operator clarified that my statement “the latest instruction forbids test work” was too broad. The original task explicitly authorized the designated test role to run the named S19 acceptance scenarios. The later instruction against writing or fixing tests when no product-code defect exists does not erase that existing scenario request. I incorrectly marked S19-03 `PROHIBITED`; `ledger.py unblock S19-03` removed that invalid block. No test was written or run as part of this correction. Continue only with the already named acceptance scenarios, reuse unchanged prior evidence, and do not create or repair test-only items absent a product-code defect.
+
 </pre></main></body></html>
