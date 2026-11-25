@@ -1,0 +1,32 @@
+{
+  "task": "FIN-S1.2",
+  "checked_at_local_date": "2026-11-26",
+  "check_type": "FINAL_READ_ONLY_REGISTERED_SOURCE_CHECK",
+  "principal_source_registry": {
+    "source_id": "onec-818ha-reference",
+    "display_name": "818HA reference (read-only)",
+    "read_only": true,
+    "status_code": 200,
+    "ok": true
+  },
+  "period_status_metadata_query": {
+    "operation": "onec_find_entities",
+    "contains": "Период",
+    "limit": 20,
+    "matched_entities": 0
+  },
+  "data_read": false,
+  "writes_performed": false,
+  "acceptance": {
+    "AC-1_authenticated_period_observation": "NOT_ESTABLISHED",
+    "AC-2_fail_closed_contract": "PREVIOUSLY_ACCEPTED_BOUNDED",
+    "AC-3_exhausted_budget_mapping": "PREVIOUSLY_ACCEPTED_BOUNDED",
+    "task": "BLOCKED_EXTERNAL"
+  },
+  "reason": "The registered read-only reference source is healthy but returned no period-status metadata entity. Previously recorded close-operation and regulatory-operation entity searches also returned no matches. No authenticated closed/open observation can be obtained through this source profile.",
+  "limits": [
+    "This check reads metadata only and does not establish that a period is open or closed.",
+    "It does not read accounting balances or business records.",
+    "No prior source discovery or synthetic producer result was repeated."
+  ]
+}
