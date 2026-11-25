@@ -1,0 +1,50 @@
+{
+  "run_id": "S19-I4-ORDINARY-APPROVER-PERSON-INDEPENDENCE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_registry_sql.py::test_person_independence_replaces_role_name_distinctness",
+  "source_blob_at_head": "334385e76c75dd2d947fd3667dc1cdc8832c1ffe",
+  "source_worktree_blob": "334385e76c75dd2d947fd3667dc1cdc8832c1ffe",
+  "source_sha256": "EFAC77B8F0D975B18AEB432B8D0BEAE56473E37F26CEE56A92CB2D7A91C06251",
+  "prior_exact_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "attempts": [
+    {
+      "kind": "preflight_refusal_before_test_start",
+      "helper": "tests/phase2/_pg_harness.py::disposable_cluster",
+      "result": "NOT_RUN",
+      "exact_reason": "Skipped: NOT_RUN: ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1 is required to provision disposable clusters",
+      "cluster_created": false,
+      "node_started": false
+    },
+    {
+      "kind": "targeted_node",
+      "cluster_helper": "existing _pg_harness.disposable_cluster() with invocation-owned loopback-only PostgreSQL; the test fixture creates and drops its per-test g1x_<uuid> database",
+      "test_command": ".venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_registry_sql.py::test_person_independence_replaces_role_name_distinctness'",
+      "process_opt_in": "ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1",
+      "inherited_test_dsn_present": false,
+      "dsn_or_owner_token_exposed": false,
+      "exit_code": 0,
+      "stdout": ".                                                                        [100%]\n1 passed in 8.51s",
+      "disposable_container_cleanup": "PASS: existing owner-checked helper exited; post-context docker inspect returned absent",
+      "test_process_after_run": "NONE"
+    }
+  ],
+  "bounded_assertions": [
+    "An approver account mapped to the requester's same person is refused with APPROVER_NOT_INDEPENDENT when requesting an ordinary approval nonce.",
+    "After a nonce is issued while the approver is a distinct person, aliasing that account back to the requester's person causes ordinary approve to be refused with APPROVER_NOT_INDEPENDENT.",
+    "The record authorization state remains NONE after the refused ordinary approvals.",
+    "Restoring the approver account as a distinct person permits approval with the existing nonce; persisted authorization becomes APPROVED."
+  ],
+  "database_used": true,
+  "onec_or_idp_used": false,
+  "credentials_read": false,
+  "real_identity_provider": false,
+  "recovery_cosign": false,
+  "result": "PASS_BOUNDED_PERSISTED_ORDINARY_APPROVER_PERSON_INDEPENDENCE",
+  "limitations": [
+    "Person IDs and capabilities are synthetic SQL fixture values, not real IdP or person-directory identities.",
+    "No real IdP token, author token, effect-time revocation, write-port or 1C boundary was exercised.",
+    "The test asserts authorization state for the target record; it does not capture a whole-database before/after snapshot.",
+    "This is a bounded ordinary-approval identity component and does not close I4 overall."
+  ]
+}

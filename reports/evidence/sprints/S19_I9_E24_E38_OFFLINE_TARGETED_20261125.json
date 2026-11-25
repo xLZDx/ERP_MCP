@@ -1,0 +1,32 @@
+{
+  "run_id": "S19-I9-E24-E38-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "nodes": [
+    {
+      "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e24_queued_expiry_period_change_and_exhausted_grant_are_refused_with_zero_port_calls",
+      "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+      "status": "PASS"
+    },
+    {
+      "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e38_mixed_currencies_do_not_share_a_grant_and_unknown_outcome_keeps_its_reservation",
+      "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+      "status": "PASS"
+    }
+  ],
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e24_queued_expiry_period_change_and_exhausted_grant_are_refused_with_zero_port_calls' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e38_mixed_currencies_do_not_share_a_grant_and_unknown_outcome_keeps_its_reservation'",
+  "exit_code": 0,
+  "stdout": "..                                                                       [100%]\n2 passed in 1.61s",
+  "result": "PASS_BOUNDED_SYNTHETIC_STATE_MACHINE_COMPONENTS",
+  "db_used": false,
+  "onec_used": false,
+  "service_runtime_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "Both nodes exercise the offline synthetic state machine only.",
+    "No persistent grant database or service runtime was exercised.",
+    "No COM/1C call was made.",
+    "Does not establish full I9 behavior or persistent transactional reservation semantics."
+  ]
+}

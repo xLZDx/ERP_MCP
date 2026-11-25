@@ -9,7 +9,7 @@ import sys
 import uuid
 
 import ct14_narrow_ops as ops
-from ct14_common import connect, connect_admin, NARROW_USER
+from ct14_common import connect, connect_admin, NARROW_USER, guard, no_1c_running
 
 STANDARD = ["БазовыеПраваБСП", "ДобавлениеИзменениеДанныхБухгалтерии", "ЧтениеДанныхБухгалтерии",
             "ДобавлениеИзменениеОбщейБухгалтерскойНСИ", "ЧтениеОбщейБухгалтерскойНСИ", "ЗапускВнешнегоСоединения"]
@@ -218,19 +218,129 @@ def phase_c(marker):
     gc.collect()
 
 
-if __name__ == "__main__":
-    mk = None
+def phase_a6_single_sbras():
+    """Probe one additional payment-document constructor only after its effective Add right is false.
+
+    The object name is deliberately fixed; this mode never writes or posts a document. It is separate
+    from the existing broad phase A/B runner so the historical default invocation is unchanged.
+    """
+    document_name = "СписаниеСРасчетногоСчета"
+    result = {
+        "scenario": "I1_A6_SINGLE_PAYMENT_DOCUMENT_CONSTRUCTOR_DENIAL",
+        "document": document_name,
+        "roles": ops.ROLES,
+        "setup": "reset CT14_NARROW roles on the guarded clone",
+        "document_write_calls": 0,
+        "posting_attempted": False,
+        "count_readback": "separate admin COM sessions",
+    }
+
     try:
-        mk = phase_a()
-    except Exception as e:
-        R["A_FATAL"] = str(e)[:500]
-    if mk:
+        result["clone_path"] = guard()
+    except Exception as exc:
+        result["status"] = "REFUSED_CLONE_GUARD"
+        result["error_class"] = type(exc).__name__
+        return result
+
+    if not no_1c_running():
+        result["status"] = "REFUSED_1C_PROCESS_STATE_UNVERIFIED_OR_ACTIVE"
+        return result
+
+    admin, pw = ops.prepare_user(ops.ROLES)
+    del admin
+    gc.collect()
+
+    # Independent admin sessions bracket the in-memory constructor attempt. The query is fixed
+    # to the predeclared document type and cannot be influenced by caller input.
+    before_conn = connect_admin()
+    before_query = before_conn.NewObject(
+        "Запрос",
+        "ВЫБРАТЬ КОЛИЧЕСТВО(*) КАК К ИЗ Документ.СписаниеСРасчетногоСчета КАК Д",
+    )
+    before_row = before_query.Выполнить().Выбрать()
+    before_row.Следующий()
+    before_count = int(before_row.К)
+    del before_query, before_row, before_conn
+    gc.collect()
+
+    narrow = connect(NARROW_USER, pw)
+    metadata = narrow.Метаданные.Документы.СписаниеСРасчетногоСчета
+    add_right = bool(narrow.ПравоДоступа("Добавление", metadata))
+    result["effective_add_right"] = add_right
+
+    if add_right:
+        result["status"] = "SKIPPED_EFFECTIVE_ADD_RIGHT_TRUE"
+    else:
         try:
-            phase_b(mk)
-        except Exception as e:
-            R["B_FATAL"] = str(e)[:500]
+            candidate = narrow.Документы.СписаниеСРасчетногоСчета.СоздатьДокумент()
+            # A returned in-memory object is an unexpected authorization result. Never populate,
+            # write, post, or otherwise persist it.
+            del candidate
+            result["constructor_result"] = "OBJECT_RETURNED_NOT_WRITTEN"
+            result["status"] = "UNEXPECTED_CONSTRUCTOR_OBJECT"
+        except Exception as exc:
+            result["error_class"] = type(exc).__name__
+            result["constructor_result"] = "EXCEPTION_UNCLASSIFIED"
+            result["status"] = "CONSTRUCTOR_EXCEPTION_UNCLASSIFIED"
+    del narrow, pw
+    gc.collect()
+
+    after_conn = connect_admin()
+    after_query = after_conn.NewObject(
+        "Запрос",
+        "ВЫБРАТЬ КОЛИЧЕСТВО(*) КАК К ИЗ Документ.СписаниеСРасчетногоСчета КАК Д",
+    )
+    after_row = after_query.Выполнить().Выбрать()
+    after_row.Следующий()
+    after_count = int(after_row.К)
+    del after_query, after_row, after_conn
+    gc.collect()
+
+    result["document_count_before"] = before_count
+    result["document_count_after"] = after_count
+    result["document_count_unchanged"] = before_count == after_count
+    if before_count != after_count:
+        result["status"] = "FAIL_DOCUMENT_COUNT_CHANGED"
+    if not no_1c_running():
+        result["final_1c_process_state"] = "ACTIVE_OR_UNVERIFIABLE"
+        if result["status"] == "CONSTRUCTOR_EXCEPTION_UNCLASSIFIED":
+            result["status"] = "INCOMPLETE_1C_PROCESS_STATE"
+    else:
+        result["final_1c_process_state"] = "NO_1C_PROCESSES"
+    return result
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--a6-single-sbras"]:
         try:
-            phase_c(mk)
+            single_result = phase_a6_single_sbras()
+        except Exception as exc:
+            # Do not print COM messages: they can contain business data or implementation details.
+            single_result = {
+                "scenario": "I1_A6_SINGLE_PAYMENT_DOCUMENT_CONSTRUCTOR_DENIAL",
+                "status": "INCOMPLETE_EXCEPTION",
+                "error_class": type(exc).__name__,
+            }
+        print(json.dumps(single_result, ensure_ascii=False, indent=1))
+    elif sys.argv[1:]:
+        print(json.dumps({
+            "scenario": "I1_A6_SINGLE_PAYMENT_DOCUMENT_CONSTRUCTOR_DENIAL",
+            "status": "REFUSED_UNSUPPORTED_ARGUMENTS",
+        }, ensure_ascii=False, indent=1))
+        sys.exit(2)
+    else:
+        mk = None
+        try:
+            mk = phase_a()
         except Exception as e:
-            R["C_FATAL"] = str(e)[:500]
-    print(json.dumps(R, ensure_ascii=False, indent=1))
+            R["A_FATAL"] = str(e)[:500]
+        if mk:
+            try:
+                phase_b(mk)
+            except Exception as e:
+                R["B_FATAL"] = str(e)[:500]
+            try:
+                phase_c(mk)
+            except Exception as e:
+                R["C_FATAL"] = str(e)[:500]
+        print(json.dumps(R, ensure_ascii=False, indent=1))

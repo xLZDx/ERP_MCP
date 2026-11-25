@@ -1,0 +1,32 @@
+{
+  "run_id": "S19-I1-CT14-SBRAS-CLASSIFIER-RECHECK-20261125",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "script": "testlane/onec_extension/scripts/ct14_measure.py",
+  "script_blob_at_head": "86804fa22940d989c618f55ee5dce1c33702229e",
+  "script_worktree_blob": "92911494727ef725b007e6673ff17d91e49f7921",
+  "script_sha256": "0D24FC55946DCA9665657826AA1AA8694526D2B9859E4B7FD57A0166F4E81A88",
+  "invocation": "& .\\.venv\\Scripts\\python.exe testlane\\onec_extension\\scripts\\ct14_measure.py --a6-single-sbras",
+  "target_clone": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+  "guard_source": "testlane/onec_extension/scripts/ct14_common.py::guard",
+  "guard_result": "exact fixed clone path confirmed by source; runner preflight recorded the same resolved clone_path",
+  "pre_run_process_state": "NO_1C_PROCESSES",
+  "prior_clone_database_sha256_before_attempt": "37B8B1E57CE1C65E8D44549FCCFF5062AF7699E7DEE57FA5DF5AC2A27361E7F4",
+  "post_attempt_clone_database_sha256": "301422CA6C64FE7B382DD06CDFB60FF21B44C80DC5B5847964354FA29DFD7795",
+  "clone_hash_changed": true,
+  "count_before": null,
+  "count_after": null,
+  "stdout": "Partial preflight output was received (HEAD, source hashes, prior clone hash, PRE_PROCESSES=NO_1C_PROCESSES). The runner JSON and final count readback did not return to the caller.",
+  "exit_code": null,
+  "runner_process_observation": "PIDs 74780 and 72556 were observed running the exact named runner, later disappeared before a stop command could act; no matching runner process remained at final check.",
+  "post_run_process_state": "NO_1C_PROCESSES",
+  "evidence_status": "NOT_COMPLETED",
+  "classification_result": "NOT_OBSERVED",
+  "database_hash_note": "Hash changed during the attempted runner; the runner's existing prepare_user step resets CT14_NARROW role/password setup. Document counts were not returned, so no document-count preservation claim is made. No credentials were exposed.",
+  "limitations": [
+    "No constructor classification was returned; this does not resolve the earlier generic COM exception classification.",
+    "No document count before/after or runner exit code was captured.",
+    "The database file hash changed; byte-level clone immutability is not established.",
+    "No retry was made because the authorized targeted attempt had already started and its condition was not safely re-established."
+  ]
+}

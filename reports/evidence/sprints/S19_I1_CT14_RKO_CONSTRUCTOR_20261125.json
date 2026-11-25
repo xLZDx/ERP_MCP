@@ -1,0 +1,23 @@
+{
+  "run_id": "S19-I1-RKO-95320b76-13f3-44ab-8509-3a057866c1c4",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "clone_path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+  "clone_guard": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+  "no_1c_process_pre": true,
+  "clone_sha256_before": "1135CA27A5E1E713CD967124DB670DD7371975CA9252C8561C3E2530DFAFA614",
+  "write_called": false,
+  "steps": [],
+  "rights_precheck": {
+    "role": "CT14_NARROW",
+    "operation": "Добавление",
+    "metadata": "Документ.РасходныйКассовыйОрдер",
+    "allowed": false
+  },
+  "status": "DENIED",
+  "constructor_returned_object": false,
+  "constructor_error": "com_error(-2147352567, 'Exception occurred.', (1001, '1C:Enterprise 8.3.27.2342', 'Access violation!', None, 0, 0), None)",
+  "no_1c_process_post": true,
+  "clone_sha256_after": "DA9360B39758C99776382A465D2BBC9090FC88C840EAAEFBD68DCAA16F8EF1AD",
+  "clone_hash_unchanged": false,
+  "stdout_summary": "single RKO СоздатьДокумент call attempted only when effective Добавление right was false; no Записать call"
+}

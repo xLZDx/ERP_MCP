@@ -1,0 +1,30 @@
+{
+  "run_id": "S19-I5-E36-COHERENT-CHAIN-TAMPER-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head_before_test_change": "a9a89f312e9e360ed84423b345a8884640698469",
+  "preexisting_test_blob_at_head": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "worktree_test_blob_with_new_node": "e53212f6a44c9b85c72fc4db3fb0b7db233f01e7",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_external_anchor_detects_coherent_recomputed_chain_tamper_and_blocks_claim",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_external_anchor_detects_coherent_recomputed_chain_tamper_and_blocks_claim'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 28.84s",
+  "result": "PASS_BOUNDED_COHERENT_TAMPER_ANCHOR_REFUSAL",
+  "asserted_behavior": [
+    "An event before the saved checkpoint head is rewritten and every local v2 hash is recomputed.",
+    "The locally recomputed chain still verifies, demonstrating that local chain verification alone is insufficient.",
+    "check_anchor compares the saved external (sequence, hash), returns ok=false and opens ANCHOR_GAP holds.",
+    "A subsequent claim is refused with BASE_HOLD; no claim event or lock is created."
+  ],
+  "anchor_boundary": "The saved checkpoint tuple is held separately by the test while disposable-database rows are rewritten; no independently operated production anchor service is contacted.",
+  "db_used": true,
+  "onec_used": false,
+  "production_anchor_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: invocation-owned fixture returned successfully; post-run pytest process count 0; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched.",
+  "limitations": [
+    "One bounded E36 coherent-rewrite refusal path only.",
+    "Does not establish independently operated external checkpoint storage, host rollback resistance, checkpoint store outage behavior, or crash recovery.",
+    "No real service, write-port, COM, or 1C mutation was exercised.",
+    "I5 remains PARTIAL pending production trust-boundary and remaining E18/E25/E36 cases."
+  ]
+}

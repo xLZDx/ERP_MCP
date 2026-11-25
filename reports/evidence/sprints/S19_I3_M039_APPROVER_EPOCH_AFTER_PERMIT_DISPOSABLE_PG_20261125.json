@@ -1,0 +1,29 @@
+{
+  "run_id": "S19-I3-M039-EPOCH-AFTER-PERMIT-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "head_source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "worktree_test_blob": "e53212f6a44c9b85c72fc4db3fb0b7db233f01e7",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_m039_approver_epoch_rotation_after_permit_refuses_dispatch",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_m039_approver_epoch_rotation_after_permit_refuses_dispatch'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 17.42s",
+  "bounded_assertions": [
+    "A claim is approved, checkpointed and permitted in the disposable PostgreSQL ledger.",
+    "After the approver principal epoch is bumped, private writer admission refuses with EPOCH_CHANGED.",
+    "Before/after record, permit and event snapshots are identical; no DISPATCHED event is appended."
+  ],
+  "db_used": true,
+  "onec_used": false,
+  "idp_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: invocation-owned fixture returned successfully; zero Python processes matched test path afterward; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_EFFECT_ADMISSION_EPOCH_RECHECK",
+  "limitations": [
+    "The principal and epoch are synthetic database fixtures, not a real IdP revocation event.",
+    "This tests persisted private-writer admission before dispatch, not a real COM/1C call or write-port mutation.",
+    "Does not prove the 1C target version is atomically compared during an actual write or capture an independent 1C snapshot.",
+    "This is one bounded I3 revocation/admission component; I3 remains PARTIAL."
+  ]
+}

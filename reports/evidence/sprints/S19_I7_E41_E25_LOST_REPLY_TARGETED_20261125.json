@@ -1,0 +1,38 @@
+{
+  "run_id": "S19-I7-E41-E25-b90ea753d2c044d483a65a82974b3b64",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node_id": "tests/phase2/test_s12_s13_com_clone_scenarios.py::test_e41_e25_live_unknown_outcome_ledger_row_is_resolved_by_marker_lookup_never_by_resend",
+  "command": ".venv\\Scripts\\python.exe -m pytest -q --show-capture=no tests/phase2/test_s12_s13_com_clone_scenarios.py::test_e41_e25_live_unknown_outcome_ledger_row_is_resolved_by_marker_lookup_never_by_resend",
+  "exit_code": 0,
+  "pytest_summary": "1 passed in 45.43s",
+  "source_blob": "db44030e4d1501e810f077a28df8404c896f2a14",
+  "clone_guard_path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+  "clone_guard_match": true,
+  "test_local_logical_scope": "clone:818HA_p2diff:Документ.ПоступлениеТоваровУслуг:all-companies:marked-and-unmarked",
+  "clone_db_sha256_before": "7C6BE344988ACF65ECE76067D20E3805EBE7703B3EBC60184BBA95A1330A81B6",
+  "clone_db_sha256_after": "01BA6F3FC98D90C3A860D8914D65F744850EAD01EDF5279FB5DFF47C04F31EBD",
+  "clone_db_hash_changed": true,
+  "post_rollback_snapshot": {
+    "document_types_with_rows": 54,
+    "documents_total": 63483,
+    "receipts": 743,
+    "receipts_rows_hashed": 743,
+    "receipts_posted": 719,
+    "receipts_hash12": "4c378663eaba",
+    "tagged_leftovers": 0
+  },
+  "principal_post_summary": {
+    "narrow_role_names": [
+      "CT14Писатель",
+      "ЗапускВнешнегоСоединения"
+    ],
+    "users_catalog_items": 30,
+    "narrow_item_exists": true,
+    "user_identifiers": "not emitted"
+  },
+  "no_1c_processes_after_readback": true,
+  "readback_command_exit_code": 0,
+  "mutation_boundary": "The test performs one real CREATE_DRAFT Write then injects a lost-reply exception; its entire operation is inside rolled_back_txn. Test bracket assertion confirms pre/post snapshot equality. Post snapshot is read-only; tagged_leftovers is reported separately. No POST, movement-register assertion, COM session sever, real DB ledger or real retry is exercised.",
+  "bounded_result": "Marker lookup finds the temporary written document and leaves it NEEDS_LEDGER_RESOLUTION; never-written unknown remains UNRESOLVED_UNKNOWN_OUTCOME. This is transient rolled-back clone behavior only, not durable I7 acceptance.",
+  "credentials_emitted": false
+}

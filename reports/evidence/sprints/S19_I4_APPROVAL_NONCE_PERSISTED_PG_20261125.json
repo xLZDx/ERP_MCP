@@ -1,0 +1,30 @@
+{
+  "run_id": "S19-I4-APPROVAL-NONCE-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_approval_needs_a_distinct_person_and_a_single_use_bound_nonce",
+  "source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "runner": "Invocation-owned loopback PostgreSQL cluster and per-test throwaway database via existing fixture; inherited ERP_PHASE2_TEST_DSN absent and refused by fixture.",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_approval_needs_a_distinct_person_and_a_single_use_bound_nonce'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 10.12s",
+  "persisted_synthetic_actor_roles": true,
+  "checks_bounded": [
+    "Self-approval is refused.",
+    "Nonce is bound to approver, change, digest, expiry, and single use.",
+    "Approval record is persisted for the synthetic approver role."
+  ],
+  "db_used": true,
+  "onec_used": false,
+  "idp_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: fixture completed with exit 0, ownership-checked finally cleanup removed invocation-owned container and anonymous volume; post-run pytest process count 0; remaining labeled containers predate 2026-11-25 and were untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_SYNTHETIC_APPROVAL_NONCE",
+  "limitations": [
+    "Principals and actor roles are synthetic and not supplied by a real IdP.",
+    "No 1C effect or write-port boundary was exercised.",
+    "No role revocation at effect time was exercised.",
+    "I4 overall remains subject to GPT adjudication and real identity/effect boundary evidence."
+  ]
+}

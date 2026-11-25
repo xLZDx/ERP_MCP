@@ -1,0 +1,34 @@
+{
+  "schema": "erp-mcp-s19-i12-bounded-evidence-v1",
+  "run_id": "S19-I12-REGISTRY-TARGET-EFFECT-STEPS-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_registry_sql.py::test_effects_are_limited_to_the_registered_target_at_every_effect_step",
+  "source_file": "tests/phase2/test_change_registry_sql.py",
+  "source_sha256": "EFAC77B8F0D975B18AEB432B8D0BEAE56473E37F26CEE56A92CB2D7A91C06251",
+  "source_git_blob": "334385e76c75dd2d947fd3667dc1cdc8832c1ffe",
+  "prior_exact_node_result": "NOT_FOUND in saved sprint evidence and decision/ledger searches before this invocation",
+  "command": "python -m pytest -q --show-capture=no tests/phase2/test_change_registry_sql.py::test_effects_are_limited_to_the_registered_target_at_every_effect_step",
+  "runner": "Existing tests/phase2/_pg_harness.py disposable_cluster helper provisioned one uniquely labeled loopback PostgreSQL cluster. ERP_PHASE2_TEST_DSN was passed only in the exact pytest child process environment; no DSN or password was recorded.",
+  "stdout": ".                                                                        [100%]\n1 passed in 6.45s",
+  "exit_code": 0,
+  "disposable_cluster": {
+    "helper_created_one_cluster": true,
+    "loopback_only": true,
+    "ownership_label_verified_on_cleanup": true,
+    "cluster_name_and_owner_token_recorded": false,
+    "post_run_new_cluster_process_or_container": false,
+    "preexisting_labeled_containers_touched": false
+  },
+  "result": "PASS_BOUNDED_SQL_TARGET_REGISTRY_RECHECKS",
+  "assertions": [
+    "Target class, revocation status, permission expiry and organization are rechecked at claim.",
+    "Target expiry is rechecked at begin_apply, permit issuance and record_call; refusals preserve the permitted, undispatched state.",
+    "Positive controls succeed after the registry target is restored."
+  ],
+  "limits": [
+    "Synthetic PostgreSQL registry and principals only.",
+    "No authenticated 1C connection, base fingerprint, distinct real bases or restored-copy epoch was exercised.",
+    "Does not establish I12 overall, S19-03 acceptance, G8, C1 or project GO."
+  ]
+}

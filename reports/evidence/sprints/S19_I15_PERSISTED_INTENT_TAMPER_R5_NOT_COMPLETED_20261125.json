@@ -1,0 +1,40 @@
+{
+  "task": "S19-03 I15 persisted writer intent tamper verification",
+  "date": "2026-11-25",
+  "status": "NOT_COMPLETED",
+  "source": {
+    "path": "tests/phase2/test_change_ledger_sql.py",
+    "sha256": "EFBE9D53D366B42EFA84C1F89A8D953EB4182ED6C3DE6E9AD87714E3BBA05BD6",
+    "git_blob": "09e946e67b03fb0a9288055c020d28084a4726fa",
+    "head": "a9a89f312e9e360ed84423b345a8884640698469"
+  },
+  "test_change": {
+    "description": "Both exact named tests normalize pg_trigger.tgenabled from bytes to ASCII before comparing with O.",
+    "applies_to": "Current test source."
+  },
+  "scope_after_change": {
+    "node": "tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission",
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission",
+    "observed": "Initial tool output showed F, then direct call completed without stdout or exit code.",
+    "exit_code": "NOT_CAPTURED",
+    "status": "NOT_COMPLETED",
+    "retry_performed": false
+  },
+  "payload_before_change": {
+    "node": "tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission",
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission",
+    "stdout": "F                                                                        [100%]\r\n================================== FAILURES ===================================\r\n_ test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission _\r\n\r\nled_m039 = <test_change_ledger_sql.L object at 0x000001D74F9C9A90>\r\n\r\n    async def test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission(led_m039):\r\n        \"\"\"A persisted payload-digest swap cannot cross the existing private-writer boundary.\"\"\"\r\n        led = led_m039\r\n        instance_id, service_epoch = await _m039_seed_private_writer_service(led, RBF06_AFTER_PERMIT_BASE)\r\n        cid, tok, call_id = await _m039_applying(\r\n            led, request_id=\"i15-persisted-payload-tamper\", base=RBF06_AFTER_PERMIT_BASE,\r\n        )\r\n        generation = tok[\"generation\"]\r\n        await _m039_issue_permit(led, cid, tok, call_id)\r\n        writer = SqlChangeLedger(\r\n            led.conn, actors={\"writer\": \"clt_wri\"}, private_writer_schema_enabled=True,\r\n        )\r\n        assert await writer.verify_dispatch_payload(\r\n            Scope(T, C), cid, generation, canonical_json(FIXTURE_PAYLOAD), as_class=\"writer\",\r\n        ) is True\r\n    \r\n        # The real writer captures the typed identity after it verified the original payload.\r\n        identity = await _m039_admission_identity(led, cid, call_id)\r\n        expected_digest = identity[\"payload_digest\"]\r\n        tampered_digest = \"0\" * 64 if expected_digest != \"0\" * 64 else \"1\" * 64\r\n        intent_id = uuid.UUID((await led.conn.fetchval(\r\n            \"SELECT dispatch_intent_id::text FROM change_ledger.private_writer_dispatch_intents \"\r\n            \"WHERE change_id=$1 AND call_id=$2\", cid, call_id,\r\n        )))\r\n        # Fault injection: simulate privileged storage corruption in disposable PostgreSQL.\r\n        # The code under test receives the tampered row only after the normal immutable trigger\r\n        # has been re-enabled; any setup error rolls this transaction (and trigger state) back.\r\n        async with led.conn.transaction():\r\n            trigger_state = await led.conn.fetchval(\r\n                \"SELECT tgenabled FROM pg_catalog.pg_trigger \"\r\n                \"WHERE tgrelid='change_ledger.private_writer_dispatch_intents'::regclass \"\r\n                \"AND tgname='s13_immutable' AND NOT tgisinternal\"\r\n            )\r\n>           assert trigger_state == \"O\"\r\nE           AssertionError: assert b'O' == 'O'\r\n\r\ntests\\phase2\\test_change_ledger_sql.py:1394: AssertionError\r\n=========================== short test summary info ===========================\r\nFAILED tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission\r\n1 failed in 20.97s\r\n",
+    "stderr": null,
+    "exit_code": 1,
+    "status": "FAILED_BEFORE_TAMPER",
+    "finding": "Initial trigger state query returned bytes b'O'; the test compared it with string O and failed before disabling s13_immutable, performing tamper, or calling admission.",
+    "source_condition": "This run preceded the bytes-to-ASCII normalization. Payload selector has not been rerun after that source change."
+  },
+  "cleanup": {
+    "pytest_processes": 0,
+    "onec_processes": 0,
+    "running_owner_label_containers": 0,
+    "basis": "Read-only post-run checks observed zero processes/containers; no production or 1C process was started."
+  },
+  "limits": "Neither run proves tamper refusal, no-dispatch behavior, I15 acceptance, S19 acceptance, or G8."
+}

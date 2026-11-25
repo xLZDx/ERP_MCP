@@ -1,0 +1,15 @@
+{
+  "run_id": "S19-I5-S13-RESTORE-20261125",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "command": ".venv\\Scripts\\python.exe -m pytest -q -s tests/phase2/test_s13_checkpoint_restore_e2e.py::test_restore_behind_external_anchor_fails_closed",
+  "exit_code": 0,
+  "source_blobs": {
+    "tests/phase2/test_s13_checkpoint_restore_e2e.py": "3157ec139f26d3037ba6daa1b41444fc4e12fac8",
+    "tests/phase2/_pg_harness.py": "69764cca757c17cd3e397125439c89417e3acb0e"
+  },
+  "test_lane": "new invocation-owned Docker PostgreSQL container, random owner label, loopback-only port, temporary local SQLite anchor; ambient DSNs removed from test process environment",
+  "stdout_sanitized": "PASS: restored PostgreSQL head is behind independent TEST anchor; preflight fails closed as CHECKPOINT_NOT_ANCESTOR\nCLEANUP: owned PostgreSQL container and 1 volume(s) absent\nOWNERSHIP: <redacted synthetic ownership token>\nLIMIT: synthetic TEST keys/service only; no production provider or host-rollback resistance\n.\n1 passed in 63.08s (0:01:03)\n",
+  "stderr_sanitized": "",
+  "post_run_r2_s13_fixture_containers": [],
+  "runtime_assessment": "Bounded synthetic TEST evidence only. The named check covers restore behind an independent local TEST anchor and fail-closed preflight; it does not establish a production external anchor/provider, signer custody, production restore resistance, or production I5 acceptance."
+}

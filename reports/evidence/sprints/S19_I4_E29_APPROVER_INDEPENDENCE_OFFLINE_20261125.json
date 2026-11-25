@@ -1,0 +1,23 @@
+{
+  "run_id": "S19-I4-E29-APPROVER-INDEPENDENCE-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e29_the_author_class_has_no_approve_operation_and_a_direct_call_is_rejected",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e29_the_author_class_has_no_approve_operation_and_a_direct_call_is_rejected'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 1.35s",
+  "test_boundary": "Offline synthetic service/model; no IdP, DB or 1C access.",
+  "result": "PASS_BOUNDED_AUTHOR_APPROVAL_REFUSAL",
+  "db_used": false,
+  "onec_used": false,
+  "idp_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "Checks the author class and direct approval-service call in the model only.",
+    "Does not verify distinct real IdP principals.",
+    "Does not verify effective role revocation in a real service or database.",
+    "I4 overall remains subject to broader acceptance and adjudication."
+  ]
+}

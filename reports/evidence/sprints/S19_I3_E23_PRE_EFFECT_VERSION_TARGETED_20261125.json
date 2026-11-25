@@ -1,0 +1,41 @@
+{
+  "run_id": "S19-I3-E23-20261125",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "test_node_id": "tests/phase2/test_s12_s13_com_clone_scenarios.py::test_e23_live_hand_edit_between_preview_and_apply_is_caught_by_the_1c_data_version_and_nothing_is_written",
+  "test_command": ".venv\\Scripts\\python.exe -m pytest -q --show-capture=no tests/phase2/test_s12_s13_com_clone_scenarios.py::test_e23_live_hand_edit_between_preview_and_apply_is_caught_by_the_1c_data_version_and_nothing_is_written",
+  "test_exit_code": 0,
+  "test_stdout": "1 passed in 58.16s",
+  "test_source_blob": "db44030e4d1501e810f077a28df8404c896f2a14",
+  "clone_path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+  "clone_guard_match": true,
+  "clone_db_sha256_before": "5E854DDE3B43504AC3FD42A9E25FB041798A7C2862A95210BB3E4AF59DE2C5C8",
+  "clone_db_sha256_after": "7C6BE344988ACF65ECE76067D20E3805EBE7703B3EBC60184BBA95A1330A81B6",
+  "clone_db_hash_changed": true,
+  "post_run_snapshot": {
+    "document_types_with_rows": 54,
+    "documents_total": 63483,
+    "receipts": 743,
+    "receipts_rows_hashed": 743,
+    "receipts_posted": 719,
+    "receipts_hash12": "4c378663eaba",
+    "tagged_leftovers": 0
+  },
+  "principal_post_summary": {
+    "narrow_role_names": [
+      "CT14Писатель",
+      "ЗапускВнешнегоСоединения"
+    ],
+    "users_catalog_items": 30,
+    "narrow_item_exists": true,
+    "user_identifiers": "not emitted"
+  },
+  "no_1c_processes_after_readback": true,
+  "readback_command_exit_code": 0,
+  "status_boundary": "The test asserts stale version refusal before port invocation, no document create/write from the refused path, and posted=false for the temporary draft before rollback. The temporary create/edit transaction is cancelled; the test bracket asserts before/after document snapshots are identical. This node never posts, so no movement-register assertion is exercised. The module finalizer verifies principal invariants after its authorized CT14_NARROW password/role reset.",
+  "remaining_i3_gaps": [
+    "real ledger-backed approval/version binding at effect",
+    "change between the final 1C version read and writer effect (compare-and-write race)",
+    "concurrent DB claim/approval/version races",
+    "approver identity and right/session revocation at effect"
+  ]
+}

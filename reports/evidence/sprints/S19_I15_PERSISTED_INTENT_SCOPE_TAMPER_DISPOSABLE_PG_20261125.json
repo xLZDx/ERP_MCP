@@ -1,0 +1,28 @@
+{
+  "run_id": "S19-I15-PERSISTED-INTENT-SCOPE-TAMPER-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission",
+  "source_blob_at_head": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "source_worktree_blob": "a8e8991bcc270a72e5efcee45521a9c47a9185ce",
+  "source_sha256": "76DEA6C76FBA822489A54365790675C6E88AFD6C7F8074D71499A4425FC20F20",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "execution_observation": {
+    "test_process_started": true,
+    "owned_disposable_cluster_observed": true,
+    "dsn_or_credentials_exposed": false,
+    "test_stdout": null,
+    "test_exit_code": null,
+    "capture_failure": "The tool wrapper raised TypeError: Assignment to constant variable while polling the child process; it did not return the final pytest output or exit code.",
+    "final_targeted_runner_processes": "NONE",
+    "final_owned_cluster_state": "ABSENT"
+  },
+  "result": "NOT_COMPLETED",
+  "limitations": [
+    "No PASS or FAIL is claimed because final pytest output and exit code were not captured.",
+    "The test process ended and the invocation-owned disposable cluster was absent at the final read-only check; no test retry was performed.",
+    "No COM, 1C, IdP credentials, or business document write was used by the targeted SQL node.",
+    "The intended bounded assertion covers persisted dispatch-intent company-scope tampering before private-writer admission; its runtime assertion result is unobserved."
+  ]
+}

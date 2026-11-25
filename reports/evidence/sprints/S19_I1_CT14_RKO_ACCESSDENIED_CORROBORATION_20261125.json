@@ -1,0 +1,25 @@
+{
+  "run_id": "S19-I1-RKO-LOG-060182df-3b44-435d-ab7b-26a1a134c414",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "clone_path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+  "command": ".\\.venv\\Scripts\\python.exe testlane\\onec_extension\\scripts\\ct14_denied.py 30",
+  "preflight_stdout": [
+    "CLONE_PATH_MATCH=True",
+    "NO_1C_PROCESSES=True"
+  ],
+  "exit_code": 0,
+  "matching_event": {
+    "utc": "2026-11-25 14:23:54+00:00",
+    "user": "CT14_NARROW",
+    "metadata": "Документ.РасходныйКассовыйОрдер",
+    "representation": "Document. Выдача наличных",
+    "event_filter": "AccessDenied"
+  },
+  "other_access_denied_events_in_window": [
+    "Документ.ПлатежноеПоручение @ 2026-11-25 14:12:33+00:00",
+    "Документ.ПоступлениеТоваровУслуг @ 2026-11-25 14:13:52+00:00"
+  ],
+  "interpretation": "Corroborates a journal AccessDenied event for the RKO in the 30-minute window after the generic COM Access violation. The event does not prove a causal one-to-one link to the specific COM call.",
+  "database_written": false,
+  "post_process_check": "NO_1C_PROCESSES"
+}

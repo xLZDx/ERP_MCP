@@ -1,0 +1,27 @@
+{
+  "run_id": "S19-I5-E36-CHECKPOINT-SIGNER-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_a6_only_the_checkpoint_identity_writes_checkpoints_and_signs_permits",
+  "source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_a6_only_the_checkpoint_identity_writes_checkpoints_and_signs_permits'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 27.45s",
+  "bounded_assertions": [
+    "Only the checkpoint identity can insert checkpoint records or attach permit signatures; other runtime roles are denied.",
+    "Forged checkpoint rows do not authorize permit issuance.",
+    "Bad signature, unknown/foreign key identity, and signature bound to another head are rejected."
+  ],
+  "db_used": true,
+  "onec_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: invocation-owned fixture returned successfully; post-run pytest process count 0; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_CHECKPOINT_SIGNER_AUTHORITY",
+  "limitations": [
+    "Checkpoint identity, key and signatures are synthetic database fixtures, not an independent production anchor or protected key store.",
+    "Does not prove external checkpoint unavailability handling, host rollback resistance, or restore of an older valid copy.",
+    "No write-port, COM or 1C business mutation was exercised.",
+    "This is one bounded E36 signer-authority component; I5 remains PARTIAL."
+  ]
+}

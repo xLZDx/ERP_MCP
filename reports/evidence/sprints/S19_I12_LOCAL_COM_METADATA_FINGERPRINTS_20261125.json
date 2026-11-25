@@ -1,0 +1,34 @@
+{
+  "schema": "erp-mcp-s19-i12-local-com-metadata-v1",
+  "date": "2026-11-25",
+  "method": "scripts/real1c/com_oracle.py Oracle(base); called only platform_and_config() and metadata_names(); no row queries, counts or writes.",
+  "preconditions": {
+    "both_exact_paths_existed": true,
+    "onecv8_or_onecv8c_process_count_before": 0
+  },
+  "copies": [
+    {
+      "path_label": "copy_A",
+      "platform_version": "8.3.27.2342",
+      "metadata_object_count": 1184,
+      "metadata_sha256": "91409995b2a67a79fda459fe12eb33587589f8679ed318d71a6a6e544f0632ee"
+    },
+    {
+      "path_label": "copy_B",
+      "platform_version": "8.3.27.2342",
+      "metadata_object_count": 1184,
+      "metadata_sha256": "91409995b2a67a79fda459fe12eb33587589f8679ed318d71a6a6e544f0632ee"
+    }
+  ],
+  "postconditions": {
+    "onecv8_or_onecv8c_process_count_after_normal_process_exit": 0
+  },
+  "result": "PASS_BOUNDED_READ_ONLY_COM_METADATA",
+  "limits": [
+    "Confirms read-only COM connection and matching metadata fingerprints for the two operator-selected test-copy path labels only.",
+    "Matching metadata fingerprints do not establish distinct physical infobase identity or content identity.",
+    "Does not establish Razer registration, authenticated production/clone classification, target mismatch refusal, or restored-copy epoch refusal.",
+    "No production data, business rows, raw metadata names, configuration names, connection strings, user names, passwords, DPAPI blob, or secret values are included.",
+    "Not an I12 full pass; does not pass S19-03, G8, C1 or project GO."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "task": "S19-03 I15 test-only trigger-state normalizer",
+  "date": "2026-11-25",
+  "status": "STATIC_POST_FIX_ONLY",
+  "source": {
+    "path": "tests/phase2/test_change_ledger_sql.py",
+    "sha256": "3AA1C5FB95ACAE5E8F9303A6EB595A4302953271B2094C19EC72EC42659F551A",
+    "git_blob": "80adf6e5ca0220819621279768a603ab483979a4",
+    "head": "a9a89f312e9e360ed84423b345a8884640698469"
+  },
+  "change": "Added bytes-to-ASCII normalization before both s13_immutable tgenabled comparisons in each exact scope and payload named test.",
+  "checks": {
+    "ast": "AST_PARSE_OK; both named tests have two bytes-to-ASCII normalizations",
+    "git_diff_check": "exit 0"
+  },
+  "runtime": "NOT_RUN by instruction. No test results or admission behavior claimed.",
+  "prior_evidence": "R5 remains unchanged; it records the earlier scope output loss and payload failure before this normalization."
+}

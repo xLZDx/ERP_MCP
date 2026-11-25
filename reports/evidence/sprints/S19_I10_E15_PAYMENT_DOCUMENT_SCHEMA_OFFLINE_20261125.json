@@ -1,0 +1,21 @@
+{
+  "run_id": "S19-I10-E15-PAYMENT-DOCUMENT-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[payment_document]",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "prior_exact_parameter_result": "NOT_FOUND in reports/evidence/sprints before execution; prior operation parameter is separate and was not rerun",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[payment_document]'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 0.71s",
+  "result": "PASS_BOUNDED_SCHEMA_LEVEL_FIELD_REJECTION",
+  "db_used": false,
+  "onec_used": false,
+  "secrets_read": false,
+  "proven": "The payment_document key is refused as SCHEMA_INVALID in payload, nested line, and envelope placements.",
+  "limitations": [
+    "Schema-level field rejection only.",
+    "No runtime dispatch assertion, before/after register read, or real payment operation was performed.",
+    "I10 overall remains NOT_RUN; this component does not justify PASS."
+  ]
+}

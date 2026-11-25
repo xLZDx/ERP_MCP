@@ -1,0 +1,21 @@
+{
+  "run_id": "S19-I2-E15-OPERATION-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[operation]",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[operation]'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 0.97s",
+  "db_used": false,
+  "onec_used": false,
+  "secrets_read": false,
+  "clone_snapshot": "NOT_RUN: this is an offline schema parser test and makes no 1C/DB calls",
+  "result": "PASS_BOUNDED_SCHEMA_REFUSAL",
+  "proven": "The operation key is rejected with SCHEMA_INVALID at payload, nested line, and envelope locations.",
+  "limitations": [
+    "I2 overall remains uncovered: no 1C before/after snapshot or typed-catalogue/runtime effect evidence.",
+    "I10 remains NOT_RUN: this test does not measure actual persisted effects or excluded operation shapes.",
+    "No 1C snapshot was taken or claimed."
+  ]
+}

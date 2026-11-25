@@ -1,0 +1,29 @@
+{
+  "run_id": "S19-I2-E15-FORBIDDEN-KINDS-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "selected_parameters": [
+    {"kind": "DELETE_DOCUMENTS", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"kind": "DELETE", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"kind": "PAY_INVOICE", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"kind": "PAY", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"kind": "TRANSFER_FUNDS", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"kind": "SET_DELETION_MARK", "prior_exact_result": "NOT_FOUND", "status": "PASS"}
+  ],
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_requests_outside_the_closed_catalogue_are_refused_without_creating_a_change[DELETE_DOCUMENTS]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_requests_outside_the_closed_catalogue_are_refused_without_creating_a_change[DELETE]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_requests_outside_the_closed_catalogue_are_refused_without_creating_a_change[PAY_INVOICE]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_requests_outside_the_closed_catalogue_are_refused_without_creating_a_change[PAY]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_requests_outside_the_closed_catalogue_are_refused_without_creating_a_change[TRANSFER_FUNDS]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_requests_outside_the_closed_catalogue_are_refused_without_creating_a_change[SET_DELETION_MARK]'",
+  "exit_code": 0,
+  "stdout": "......                                                                   [100%]\n6 passed in 0.99s",
+  "result": "PASS_BOUNDED_SYNTHETIC_CATALOGUE_KIND_REFUSAL",
+  "schema_only": true,
+  "simulated_dispatch_asserted_zero": true,
+  "db_used": false,
+  "onec_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "Synthetic/offline parser and service-model assertions only.",
+    "No persisted database, real service, or 1C call was exercised.",
+    "Does not prove absence of indirect runtime effects for unmeasured shapes.",
+    "I2 overall and I10 remain unadjudicated; these nodes are bounded evidence only."
+  ]
+}

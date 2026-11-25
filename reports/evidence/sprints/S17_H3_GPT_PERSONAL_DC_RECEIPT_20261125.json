@@ -1,0 +1,142 @@
+{
+  "receipt": {
+    "domain": "ERP_MCP/S17-06/H3_RECEIPT/v1",
+    "evidence_sha256": "fbfc7b77586aeb216c262417beb7d4a656c986f53d2afc52fd2a588b64406ad8",
+    "freeze_run_id": "h3-2ec346b550a640ad901dcd23dd28b042",
+    "issued_at": "2026-11-25T20:45:54Z",
+    "key_id": "gpt-pdc-31af788313724031",
+    "review_decision": "ACCEPTED",
+    "schema": "erp-mcp-s17-06-h3-receipt-v1",
+    "signature_ed25519_base64": "rlsZ96INOXac7yDZNRxEr7lRXV9GnuIs/YgAdSre1jW5Enh6CvYS9MZlIX6+uI9oJ5o7ZhypL0LB/sdTEHmiBg==",
+    "signer_id": "gpt-authorized-reviewer",
+    "source_runs": [
+      [
+        "d58f7324d065385f5636d6f2a087fcaf51538e9991436e1c84f28f7b13f47e28",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "f84687ef8f1463ffe214b8862ca9b779ca9a81ee01602e0ff16ed79e520aae46",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "cad242fea47185c621602031d6efcd50bd37153ba4e7e8598d103b7fe12360f0",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "9633f41f230a5d221ba7b9e563e818931999b22aa80009cb04ea7666806928c0",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "c3cb510b12ecb080c07e6be9049bca002b45c0f6c64d8fdba93e0142cebfe548",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "9150029d05d0675660c8a11e7ed1bba8be529173b2435148b41cdb5a93f33b21",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "a6f945f0006879a1148f728e78279648ad85b333b95c2520c922c90cb3502087",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "3ccd0487cac8244ed1a05c9a400db7dd7a18c5e9fde79b34f752b72530ddc486",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "7be6b5b6c5c3822fd0b262c4f7d383ff9a62ba7e20cf6f1902e869898dfdc730",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "e1227fe9b762f90b31220b8ae5451c2feea9c401b6eb58a16660299e496a03df",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "74113c7f6065091660ac6ae29abf94037730785dbf41f819910bdf37dd310ea2",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "c21f4ea74d5923557a9023530e1507dbd12b045de3886e4f0106cacbc731ed6d",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "141043341ab03785e4b7becd6d8a2f8e5e5c357c1d1a32de8cc617890a1cc9ab",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "594efbae47743e8bfcda671799e9df8b5baee0d97fc677451b68f287fcb58811",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "6eb4374e86512d78a5a179fc6795249aa9196cd8f8efcdd26330c6a1da48c40b",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "996c02e83e22116a8933d1f210c4db38887d1e4fc2614ad583f082900fccec99",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "4d12a0e8d7cca44f7f7a5e831db7a9d774f5e35af9bb9a00f9a8a0333a7a393f",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "c874b124532e8273620785db6f76a2e15774369180a8c023f979d8bfe123f2a0",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "0a00e6a9cbab9260318089209787469d736e0600b8a7e8dc0c20a98ba0970836",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "cdd8edc1ba1a40ce30df5a57cf47560309c46074b78e40eac03b180f7876e23d",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "5cf24f029c45a534bb59d3621ee47676907742eca29e1a2500529b07ad6bb804",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "ea343941ff93ef9bbcf140454d61ca990357aec6ab5e3932693a74a5c4e2fda6",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "186270239d414e292cefe25f713a1c957c6650b18f53f712ed5b5a022a384a48",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "090d008b5c6c644b6cf344967638d700d4a367ea934da2387391179660c4530b",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "fdd3187f71c23d8c955cfbc8a6ab831c04fab5fc3f95241ca495152097113a00",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "fddd559bd672d10496d71f3bc0f30f31e44a7603a3deb70e5f2ec6c8d8fa6124",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "8fcaa52873823146828e14bb3fa8f0fbac484a31f20599d90269f82c7ce3f167",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "fc3ba0579460962ce561c260dd886c74178cfc2c45a8fac7aa51966f7efcdf2d",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "23a8c17e8103226f9004ff46715988269d9c8ca18d5d58455c1e69f371daef37",
+        "h3-local-extract-20261125-7c325ec5"
+      ],
+      [
+        "656cb5c9c42d1df1826ba6531f47e44a0119917fb7e085f6a5ac8b7dfae0b1ac",
+        "h3-local-extract-20261125-7c325ec5"
+      ]
+    ]
+  },
+  "receipt_process_evidence": {
+    "caller_model_identity_cryptographically_proven": false,
+    "personal_dc_audit_action": "h3.receipt.issue",
+    "personal_dc_audit_timestamp": "2026-11-25T20:45:54.434801+00:00",
+    "pm_bridge_request_id": "d09dd55f-5de4-48d2-a811-2a2e3486102a",
+    "scope": "S17-06 only"
+  }
+}

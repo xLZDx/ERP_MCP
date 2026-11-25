@@ -1,0 +1,26 @@
+{
+  "run_id": "S19-I9-E6-AGGREGATE-BUDGET-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "parameters": [
+    {"node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[0]", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[1]", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[2]", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[3]", "prior_exact_result": "NOT_FOUND", "status": "PASS"},
+    {"node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[4]", "prior_exact_result": "NOT_FOUND", "status": "PASS"}
+  ],
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[0]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[1]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[2]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[3]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e6_aggregate_budget_is_never_exceeded_for_any_arrival_order[4]'",
+  "exit_code": 0,
+  "stdout": ".....                                                                    [100%]\n5 passed in 0.84s",
+  "result": "PASS_BOUNDED_SYNTHETIC_AGGREGATE_BUDGET_MODEL",
+  "db_used": false,
+  "onec_used": false,
+  "service_runtime_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "Checks aggregate budget reservations across synthetic arrival-order permutations only.",
+    "No persistent grant database, period read, service runtime, COM or 1C was exercised.",
+    "Does not establish database locking or concurrent persistent reservations."
+  ]
+}

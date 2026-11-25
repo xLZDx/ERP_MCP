@@ -45,6 +45,7 @@ Status: DRAFT for GPT-PM review. Baseline: plan revision 5. Companion records: `
 ## 5. H3 evaluation parameters, fixed before any measurement
 
 - N = 30 real or realistic invoices on the test lane (xlsx or csv first; PDF and image as a separate stratum). X = at most 10 % of material fields corrected by a human across the set, with no confidently wrong material field passing unreviewed. A "corrected field" = any change a human makes to an extracted amount, VAT, counterparty, contract, date or currency before approval; a reformatting of the same value is not a correction. Material fields are always human-reviewed regardless of confidence. The evaluation set is frozen by file hash before extraction runs. If PDF misses X the supported path stays xlsx/csv and manual entry (plan H3 fallback).
+- Task-scoped reviewer delegation (operator decision, 2026-11-25): for S17-06 only, the operator-designated project GPT is the trusted reviewer, signer and acceptance authority. This replaces the human-reviewer identity for this task only; GPT is not represented as a human. The N=30, X<=10%, pre-extraction freeze, 240-field coverage and confidently-wrong-field requirements are unchanged. The Personal DC Ed25519 receipt attests to the signed claims and enrolled key; Personal DC does not cryptographically authenticate the calling model, so the bound GPT review response and Personal DC audit event are retained as process evidence. This delegation does not apply to another task or sprint.
 
 ## 6. Read-back inventory (H4) and open S11 inputs
 

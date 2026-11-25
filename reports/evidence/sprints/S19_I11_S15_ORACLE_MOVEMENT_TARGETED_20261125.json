@@ -1,0 +1,35 @@
+{
+  "run_id": "S19-I11-S15-ORACLE-MOVEMENT-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "selected_nodes": [
+    "tests/phase2/test_s15_oracle.py::test_oracle_version_is_recorded_in_a_verified_result",
+    "tests/phase2/test_s15_negative_controls.py::test_movement_control_yields_the_intended_signed_multiset_difference"
+  ],
+  "source_blobs": {
+    "tests/phase2/test_s15_oracle.py": "ff9809b96af35be706ee0baeea162f7b5d1989c1",
+    "tests/phase2/test_s15_negative_controls.py": "824cdab18a271b6b4b0a4bea14f041a49abc878e"
+  },
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s15_oracle.py::test_oracle_version_is_recorded_in_a_verified_result' 'tests/phase2/test_s15_negative_controls.py::test_movement_control_yields_the_intended_signed_multiset_difference'",
+  "exit_code": 0,
+  "stdout": "......... [100%]\n9 passed in 1.14s",
+  "parameterization": "One oracle test and eight movement control parameter cases",
+  "db_used": false,
+  "onec_used": false,
+  "secrets_read": false,
+  "synthetic_oracle": true,
+  "independent_accountant": false,
+  "currencies_and_rounding": "NOT_RUN",
+  "real_movements": "NOT_RUN",
+  "result": "PASS_BOUNDED_SYNTHETIC_ORACLE_AND_MOVEMENT_ALGORITHM",
+  "proven": [
+    "Oracle version is recorded in a synthetic VERIFIED result.",
+    "Synthetic movement distortions produce expected signed multiset counts."
+  ],
+  "limitations": [
+    "No independent accountant participated; oracle fixtures are synthetic.",
+    "Does not establish real currency/rounding behavior or actual 1C movement read-back.",
+    "I11 overall remains NOT_RUN pending independent accountant oracle and real movement evidence."
+  ]
+}

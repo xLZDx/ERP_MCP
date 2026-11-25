@@ -1,0 +1,23 @@
+{
+  "run_id": "S19-I4-E5-SELF-APPROVAL-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e5_self_approval_and_second_account_of_the_same_person_are_refused",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e5_self_approval_and_second_account_of_the_same_person_are_refused'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 0.71s",
+  "result": "PASS_BOUNDED_SYNTHETIC_SELF_APPROVAL_REFUSAL",
+  "db_used": false,
+  "onec_used": false,
+  "idp_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "Covers the synthetic model of self-approval and a second account mapped to the same person.",
+    "Does not establish distinct real IdP/authentication principals.",
+    "Does not exercise a real service or database.",
+    "Does not establish effect-time role revocation or write-port behavior.",
+    "I4 overall remains for GPT adjudication."
+  ]
+}

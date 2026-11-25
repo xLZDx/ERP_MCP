@@ -1,0 +1,81 @@
+{
+  "schema": "erp-mcp-s19-i15-targeted-run-v1",
+  "run_id": "S19-I15-PERSISTED-INTENT-TAMPER-R7-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "status": "PASS_BOUNDED_SCOPE; PAYLOAD_R6_RECONFIRMED_NO_NEW_CREDIT",
+  "head_before_commit": "a9a89f312e9e360ed84423b345a8884640698469",
+  "test_source": {
+    "path": "tests/phase2/test_change_ledger_sql.py",
+    "sha256": "3AA1C5FB95ACAE5E8F9303A6EB595A4302953271B2094C19EC72EC42659F551A",
+    "git_blob": "80adf6e5ca0220819621279768a603ab483979a4"
+  },
+  "changed_condition": "Scope selector: prior R5 result was NOT_COMPLETED with no captured exit/output and source SHA-256 EFBE9D53D366B42EFA84C1F89A8D953EB4182ED6C3DE6E9AD87714E3BBA05BD6; the current source differs and includes the bytes-to-ASCII trigger-state normalization. Payload selector: prior R6 had already passed against this exact same current source SHA-256 3AA1C5FB95ACAE5E8F9303A6EB595A4302953271B2094C19EC72EC42659F551A and Git blob 80adf6e5ca0220819621279768a603ab483979a4. The R7 payload invocation was an unnecessary duplicate and receives zero additional test credit.",
+  "runner": "D:/Repo/ERP_MCP/.venv/Scripts/python.exe",
+  "disposable_fixture": {
+    "ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE": "1",
+    "ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS": "1",
+    "inherited_ERP_PHASE2_TEST_DSN": "removed_in_child_process"
+  },
+  "selectors": [
+    {
+      "node": "tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission",
+      "stdout": ". [100%]",
+      "summary": "1 passed in 19.95s",
+      "exit_code": 0
+    },
+    {
+      "node": "tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission",
+      "stdout": ". [100%]",
+      "summary": "1 passed in 24.92s",
+      "exit_code": 0
+    }
+  ],
+  "scope": {
+    "changed_persisted_company_id": "C2",
+    "admission_refusal": "NOT_ACCEPTED / CALL_IDENTITY_CONFLICT",
+    "dispatch_attempts": 0,
+    "before_after_snapshot_equal": true
+  },
+  "limits": [
+    "Bounded PostgreSQL test-fixture evidence only; no real IdP, separate authenticated 1C bases, 1C write-port, or production data.",
+    "Does not pass I15 overall, S19-03, G8, C1, or project GO."
+  ],
+  "systems_touched": [
+    "owned disposable PostgreSQL fixture only"
+  ],
+  "production_or_onec_touched": false,
+  "prior_evidence": {
+    "scope_R5": {
+      "status": "NOT_COMPLETED",
+      "source_sha256": "EFBE9D53D366B42EFA84C1F89A8D953EB4182ED6C3DE6E9AD87714E3BBA05BD6",
+      "reason": "No captured final stdout/exit after the trigger-state normalization."
+    },
+    "payload_R6": {
+      "status": "TARGETED_TEST_PASSED",
+      "source_sha256": "3AA1C5FB95ACAE5E8F9303A6EB595A4302953271B2094C19EC72EC42659F551A",
+      "git_blob": "80adf6e5ca0220819621279768a603ab483979a4",
+      "evidence": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_PAYLOAD_TAMPER_R6_VENV_20261125.json",
+      "prior_gpt_request_id": "4f558206-852f-4a5a-a0b4-2a9d55e4de8c"
+    }
+  },
+  "components": {
+    "persisted_company_scope_tamper": {
+      "status": "PASS_BOUNDED",
+      "duration_seconds": 19.95,
+      "exit_code": 0,
+      "additional_unique_test_credit": 1
+    },
+    "persisted_payload_digest_tamper": {
+      "status": "RECONFIRMED_DUPLICATE",
+      "duration_seconds": 24.92,
+      "exit_code": 0,
+      "additional_unique_test_credit": 0,
+      "previous_acceptance_preserved": true,
+      "duplicate_rerun_unnecessary": true
+    }
+  },
+  "accepted_unique_test_nodes": 2,
+  "additional_unique_test_node_credit": 1,
+  "duplicate_payload_test_credit": 0,
+  "lesson": "Preserve prior result and state exactly which condition changed before rerun; no condition changed for the payload selector, and that duplicate was unnecessary."
+}
