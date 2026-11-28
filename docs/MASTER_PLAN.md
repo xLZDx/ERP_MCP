@@ -174,6 +174,17 @@ Exit:
 
 ## P5 — Real 1C testbed & assurance
 
+### P5-D — Remote L2 setup and qualification wizard (operator rebaseline 2026-11-28)
+
+Provide a resumable installer for an isolated remote host and guide the operator through a disposable
+real-1C copy, separate data-plane/Admin identity and grants, private dependencies, OpenAI tunnel,
+ChatGPT custom-app handoff, and Admin Control Center. Acceptance requires a named remote-machine
+qualification and negative ACL cases, including wrong-target attestation refusal before credentials,
+OAuth login through exact tunnel metadata origins, and restart/concurrency recovery from a protected
+non-secret journal. It advances L2 onboarding evidence only; production GO remains governed by D0–D18
+and the P9 release gate. Requirements: TDD FR-L / OPS-4; scope and safety limits:
+Scope Freeze §8.3. The UI/security contract is `docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md`.
+
 L1: Fake1C mandatory in CI.
 
 L2 is split into two complementary frozen tracks.

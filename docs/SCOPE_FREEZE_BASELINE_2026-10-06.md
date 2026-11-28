@@ -332,3 +332,43 @@ Normative implementation/design: [ADR-0009](adr/ADR-0009-private-test-writer.md)
 documents. The acceptance trace is `S13-PRIVATE-WRITER-1` in
 `docs/REQUIREMENTS_TRACEABILITY.md`. Production DoD remains unchanged; isolated writer qualification
 has its own non-production gate.
+
+### 8.3 2026-11-28 — remote 1C qualification installation wizard
+
+The operator explicitly requested a question-by-question installer for a remote machine that prepares
+the isolated L2 qualification topology and guides the operator through disposable-1C connectivity,
+identity and permissions, Secure MCP Tunnel, ChatGPT custom-app setup, and Admin Control Center
+verification. This is a bounded qualification/onboarding rebaseline, not a production release.
+
+Scope and hard limits:
+
+- Provide a resumable wizard for an isolated remote L2 target and preserve the existing L1 synthetic
+  path as a separately labelled demo. The wizard must distinguish gateway, PostgreSQL, Redis,
+  optional Windows sidecar, 1C, IdP, Admin UI, and tunnel-client placement and required network paths.
+- Connect only to an operator-approved disposable 1C copy over an approved least-privilege adapter.
+  Before credentials or probes, verify an owner-issued attestation binding exact clone identity,
+  canonical full publication URL including alias/path, expected OData metadata fingerprint, source
+  identity, environment class, owner and expiry against a pinned trust key/registry. Unknown,
+  expired or mismatched targets refuse before network access. After the bounded metadata probe, a
+  fingerprint/clone-marker mismatch refuses before registration, grants or business reads. Production
+  targets are not an option; no public MCP 1C mutation or write capability is added.
+- Configure separate runtime, admin, and migration database roles; keep PostgreSQL/Redis private;
+  configure real data-plane and admin identities separately; enforce exact source/company grants and
+  audit. Credentials are stored only through an approved secret provider.
+- The OpenAI tunnel client may be installed/configured by the wizard, but creating the OpenAI tunnel
+  and ChatGPT custom MCP app remain explicit account/UI steps unless a supported API is verified.
+  The wizard must show copyable exact instructions and never claim those steps succeeded from tunnel
+  health alone.
+- Verify protected-resource and authorization-server metadata origins and configure exact OAuth
+  trusted-origin/forwarding-origin values; separate origins require tunnel-client v0.0.21 or newer.
+  Start a minimal tunnel before metadata discovery, restart it with final exact-origin flags, and
+  complete a real ChatGPT OAuth login before recording a real-data connection as qualified.
+- Resume only from a private local journal with an OS-level single-run lock, intent/result records,
+  and observed-state reconciliation after crashes. The journal contains no secrets; retries do not
+  blindly repeat provisioning and automatic cleanup never deletes resources.
+- L2 installation and authentication/ACL evidence do not equal native accounting reconciliation or
+  production GO. The completion report preserves each distinct state and lists `NOT_RUN` evidence.
+
+Acceptance is tracked by sprint `REMOTE_QUALIFICATION_WIZARD` (RQW-01–03). The screen, state,
+topology, privacy, and refusal contract is
+[Remote 1C Qualification Wizard UI Specification](sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md).

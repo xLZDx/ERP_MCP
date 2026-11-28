@@ -186,6 +186,11 @@ Targets are approved from measured results, not guessed.
 - secret provider configured;
 - health/readiness integrated;
 - deployment manifest/version pinned.
+- The guided remote L2 qualification installer is accepted on a fresh isolated remote host; its
+  output distinguishes L2 setup evidence from production approval and cannot select a production
+  1C target. An owner-issued exact full publication URL/alias and clone attestation is verified
+  before credentials/network; wrong, expired, mismatched and production-class targets are refused.
+  The bounded OData metadata fingerprint must match before registration, grants or business reads.
 
 ## D17 — Operations and support
 
@@ -196,6 +201,12 @@ Targets are approved from measured results, not guessed.
 - adapter/source diagnostic procedure;
 - capability refresh/schema drift procedure;
 - audit investigation procedure.
+- Resumable question-by-question qualification wizard and operator handoff for OpenAI tunnel,
+  ChatGPT custom-app and Admin Control Center setup; external account/UI actions are separately
+  evidenced and never inferred from local service health. The minimal tunnel is started before OAuth
+  metadata discovery; ChatGPT OAuth is exercised through exact metadata-derived tunnel origins.
+  Journal/lock recovery is qualified for concurrent runs, retries,
+  and crashes on each side of an external provisioning effect without duplicate work or false PASS.
 
 ## D18 — Pilot closure
 

@@ -440,6 +440,25 @@ Allowed only with:
 - no credentials in process arguments/logs;
 - private authenticated channel to control plane.
 
+### Pattern D — remote L2 qualification host
+
+The remote qualification wizard defaults to a dedicated gateway VM in the organization's private
+network. The VM may be on the same private network as 1C but does not have to run on the 1C server.
+PostgreSQL and Redis may be colocated for a disposable qualification install or hosted as separate
+private services; neither service port is internet-facing. Before credentials or probes, the
+installer verifies an owner-issued attestation binding exact clone identity, HTTPS origin,
+canonical full HTTPS publication URL including alias/path, expected metadata fingerprint, source
+identity, environment class, owner and expiry against pinned trust. A bounded metadata probe must
+match the signed fingerprint before source registration, grants or business reads. The gateway then
+reaches only that exact approved OData source or an approved private adapter. Windows COM remains on an
+approved Windows host. The Admin Control Center is a separate HTTPS control-plane route backed by
+the real Admin IdP. `tunnel-client` runs on a host that can reach the gateway and establishes
+outbound HTTPS to OpenAI; exact MCP resource and authorization-server metadata origins are validated
+and forwarded only through pinned v0.0.21+ origin flags when split. It does not expose PostgreSQL,
+Redis, the 1C endpoint, or the Admin API through the ChatGPT MCP tool surface. User OAuth/OIDC and
+source/company ACL remain required for the real-data MCP path. The L2 topology and acceptance journey are defined in
+`docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md`; completing them is not production authorization.
+
 ## 11. Future ERP/Ferma boundaries
 
 ERP:

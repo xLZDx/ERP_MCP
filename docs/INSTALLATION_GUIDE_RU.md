@@ -239,6 +239,11 @@ After testing:
 
 ## 7. Requirements for Production Deployment
 
+The remote L2 qualification wizard is specified separately in
+[`docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md`](sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md)
+and is not yet a supported installer. Until RQW-02/03 are accepted, use the manual procedures below
+only within their stated synthetic or disposable-test scopes.
+
 Production rollout is **a separate engineering project and acceptance process**, not merely running `docker compose up`:
 
 - Separate production PostgreSQL roles and URLs: `BAG_DATABASE_URL` (runtime), `BAG_ADMIN_DATABASE_URL` (administrator), and `BAG_MIGRATION_DATABASE_URL` (owner); verified forward migrations and rollback.
