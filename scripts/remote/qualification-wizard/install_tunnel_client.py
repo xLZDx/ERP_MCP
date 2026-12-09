@@ -100,7 +100,21 @@ def safe_extract(archive: Path, destination: Path) -> Path:
     return executable
 
 
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def verify_existing(root: Path, filename: str, expected_sha256: str) -> Path | None:
+    """Authenticate the installed executable before it is ever run.
+
+    Trust comes from the pinned release-archive digest compiled into this file, never from the mutable
+    ``install.json``: the kept archive must hash to the pinned value and the installed executable must be
+    byte-identical to the matching member of that archive.
+    """
     marker = root / "install.json"
     try:
         details = json.loads(marker.read_text(encoding="utf-8"))
@@ -113,6 +127,22 @@ def verify_existing(root: Path, filename: str, expected_sha256: str) -> Path | N
         return None
     candidate = (root / relative).resolve()
     if root.resolve() not in candidate.parents or not candidate.is_file():
+        return None
+    kept_archive = root / filename
+    try:
+        if not kept_archive.is_file() or _file_sha256(kept_archive) != expected_sha256:
+            return None
+        with zipfile.ZipFile(kept_archive) as bundle:
+            member = bundle.getinfo(PurePosixPath(relative).as_posix())
+            if member.file_size > MAX_UNPACKED_BYTES:
+                return None
+            reference = hashlib.sha256()
+            with bundle.open(member) as source:
+                while chunk := source.read(1024 * 1024):
+                    reference.update(chunk)
+        if reference.hexdigest() != _file_sha256(candidate):
+            return None
+    except (OSError, KeyError, zipfile.BadZipFile):
         return None
     result = subprocess.run([str(candidate), "--version"], capture_output=True, text=True, timeout=20, check=False)
     return candidate if result.returncode == 0 else None
@@ -153,6 +183,7 @@ def main() -> int:
                 staging.chmod(0o700)
             executable = safe_extract(archive, staging)
             relative = executable.relative_to(staging)
+            shutil.copyfile(archive, staging / filename)  # kept so verify_existing can re-derive trust
             (staging / "install.json").write_text(
                 json.dumps({"version": VERSION, "asset": filename, "sha256": actual,
                             "executable": relative.as_posix()}, sort_keys=True) + "\n",

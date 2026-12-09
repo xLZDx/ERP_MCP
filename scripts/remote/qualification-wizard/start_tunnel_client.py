@@ -104,6 +104,8 @@ def main() -> int:
         print("Runtime key settings: https://platform.openai.com/settings/organization/api-keys")
         print("Create a restricted runtime key in OpenAI Platform with Tunnels Read + Use for this tunnel.")
         print("Do not use an organization admin key here. The key is hidden and will not be saved to disk.")
+        if not (sys.stdin.isatty() and sys.stderr.isatty()):
+            raise ValueError("An interactive terminal is required so the runtime key can be typed hidden.")
         api_key = getpass.getpass("OpenAI tunnel runtime key: ").strip()
         if not api_key or "\n" in api_key or "\r" in api_key:
             raise ValueError("A non-empty single-line runtime key is required.")

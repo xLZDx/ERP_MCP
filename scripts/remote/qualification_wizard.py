@@ -26,6 +26,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Callable, Iterator
+from urllib.parse import urlsplit
 
 
 SCHEMA_VERSION = 1
@@ -50,7 +51,7 @@ GATEWAY_ENV_ALLOWLIST = (
     "BAG_PUBLIC_MCP_URL", "BAG_OAUTH_ENABLED", "BAG_OAUTH_ISSUER", "BAG_OAUTH_AUDIENCE",
     "BAG_OAUTH_ADDITIONAL_AUDIENCES", "BAG_OAUTH_REQUIRED_SCOPE", "BAG_OAUTH_JWKS_URL",
     "BAG_OAUTH_ALGORITHMS", "BAG_DATABASE_URL", "BAG_ADMIN_DATABASE_URL",
-    "BAG_MIGRATION_DATABASE_URL", "BAG_ADMIN_CONTROL_DATABASE_URL",
+    "BAG_ADMIN_CONTROL_DATABASE_URL",
     "BAG_CHANGE_LEDGER_DATABASE_URL", "BAG_REDIS_URL", "BAG_SOURCE_HOST_ALLOWLIST",
     "BAG_SOURCE_EGRESS_CIDRS", "BAG_SIDECAR_EGRESS_CIDRS", "BAG_ODATA_SIDECAR_URL",
     "BAG_ODATA_SIDECAR_TOKEN", "BAG_SECRET_PROVIDER", "BAG_SECRET_FILE_ROOT",
@@ -101,7 +102,7 @@ MANUAL_HANDOFF_GUIDANCE = {
         "Перед запуском шлюза передайте production-настройки через защищённую среду развёртывания.",
         "HTTPS/OAuth: BAG_PUBLIC_MCP_URL, BAG_OAUTH_ENABLED=true, BAG_OAUTH_ISSUER, BAG_OAUTH_AUDIENCE (равен public URL), BAG_OAUTH_JWKS_URL, BAG_OAUTH_REQUIRED_SCOPE=onec:read.",
         "Сеть источника: BAG_SOURCE_HOST_ALLOWLIST без wildcard и BAG_SOURCE_EGRESS_CIDRS; для согласованного sidecar также BAG_ODATA_SIDECAR_URL и BAG_SIDECAR_EGRESS_CIDRS.",
-        "Базы: отдельные runtime/admin/migration роли и BAG_DATABASE_URL, BAG_ADMIN_DATABASE_URL, BAG_MIGRATION_DATABASE_URL, BAG_REDIS_URL. В production не используйте BAG_SECRET_PROVIDER=env.",
+        "Базы: отдельные runtime/admin роли и BAG_DATABASE_URL, BAG_ADMIN_DATABASE_URL, BAG_REDIS_URL; владельческий DSN миграций gateway не получает. В production не используйте BAG_SECRET_PROVIDER=env.",
         "Admin UI: BAG_ADMIN_API_ENABLED, BAG_ADMIN_UI_ENABLED, отдельные BAG_ADMIN_OAUTH_AUDIENCE / BAG_ADMIN_OAUTH_REQUIRED_SCOPE и BAG_ADMIN_OIDC_*; mutations требуют BAG_ADMIN_CONTROL_DATABASE_URL.",
         "DSN и OIDC client secret передавайте только в защищённой среде развёртывания. Не вводите их сюда.",
         "Проверка Settings подтвердит только форму конфигурации, не учётные данные, доступность сервера или права.",
@@ -390,10 +391,6 @@ def qualification_database_environment(project_name: str, secret_dir: Path) -> d
             secret_dir, filename, r"[a-f0-9]{64}",
             "Секрет роли отсутствует, повреждён или является ссылкой; настройки gateway не переданы.",
         )
-    owner_password = read_private_secret(
-        secret_dir, "postgres_owner_password", r"[A-Za-z0-9_-]{40,100}",
-        "Секрет PostgreSQL отсутствует, повреждён или является ссылкой.",
-    )
     redis_password = read_private_secret(
         secret_dir, "redis_password", r"[A-Za-z0-9_-]{40,100}",
         "Секрет Redis отсутствует, повреждён или является ссылкой.",
@@ -402,7 +399,6 @@ def qualification_database_environment(project_name: str, secret_dir: Path) -> d
         "BAG_DATABASE_URL": f"postgresql://business_ai_app:{passwords['business_ai_app']}@postgres:5432/business_ai",
         "BAG_ADMIN_DATABASE_URL": f"postgresql://business_ai_admin:{passwords['business_ai_admin']}@postgres:5432/business_ai",
         "BAG_ADMIN_CONTROL_DATABASE_URL": f"postgresql://business_ai_control_api:{passwords['business_ai_control_api']}@postgres:5432/business_ai",
-        "BAG_MIGRATION_DATABASE_URL": f"postgresql://business_ai_owner:{owner_password}@postgres:5432/business_ai",
         "BAG_CAPABILITY_OBSERVATION_DATABASE_URL": (
             "postgresql://business_ai_capability_writer_login:"
             f"{passwords['business_ai_capability_writer_login']}@postgres:5432/business_ai"
@@ -414,6 +410,19 @@ def qualification_database_environment(project_name: str, secret_dir: Path) -> d
         "BAG_REDIS_URL": f"redis://:{redis_password}@redis:6379/0",
         "BAG_SECRET_PROVIDER": os.environ.get("BAG_SECRET_PROVIDER") or "file",
         "BAG_SECRET_FILE_ROOT": "/run/secrets",
+    }
+
+
+def migration_database_environment(project_name: str, secret_dir: Path) -> dict[str, str]:
+    """The database-owner credential: only the dedicated migration container ever receives it."""
+    if not re.fullmatch(r"erpmcpq-[0-9a-f]{12}", project_name):
+        raise WizardError("Имя изолированной базы недопустимо; миграция не запускалась.")
+    owner_password = read_private_secret(
+        secret_dir, "postgres_owner_password", r"[A-Za-z0-9_-]{40,100}",
+        "Секрет PostgreSQL отсутствует, повреждён или является ссылкой.",
+    )
+    return {
+        "BAG_MIGRATION_DATABASE_URL": f"postgresql://business_ai_owner:{owner_password}@postgres:5432/business_ai",
     }
 
 
@@ -472,6 +481,16 @@ def package_payload_digest() -> str:
     return hashlib.sha256(canonical).hexdigest()
 
 
+def _reset_source_manifest_cache() -> None:
+    global _SOURCE_MANIFEST_DIGEST
+    _SOURCE_MANIFEST_DIGEST = None
+
+
+def _is_junction(path: Path) -> bool:
+    checker = getattr(os.path, "isjunction", None)
+    return bool(checker and checker(path))
+
+
 def source_manifest_digest() -> str:
     if _SOURCE_MANIFEST_DIGEST is None:
         return verify_runtime_source_bundle()
@@ -526,6 +545,19 @@ def verify_runtime_source_bundle() -> str:
             raise WizardError("Хэш исходника gateway не совпадает с манифестом; сборка отклонена.")
     if not required.issubset(seen):
         raise WizardError("Манифест gateway не включает обязательные build inputs.")
+    # The manifest must describe the WHOLE Docker build context: any extra file, link or junction
+    # (for example an unlisted module or SQL migration copied by a recursive COPY) is refused.
+    actual: set[str] = set()
+    for current, directories, files in os.walk(RUNTIME_ROOT, followlinks=False):
+        current_path = Path(current)
+        for name in (*directories, *files):
+            entry = current_path / name
+            if entry.is_symlink() or (os.name == "nt" and entry.is_dir() and _is_junction(entry)):
+                raise WizardError("Каталог исходников gateway содержит ссылку или junction; комплект отклонён.")
+        for name in files:
+            actual.add((current_path / name).relative_to(RUNTIME_ROOT).as_posix())
+    if actual - seen - {SOURCE_MANIFEST.name} or (seen - actual):
+        raise WizardError("Контекст сборки gateway не совпадает с манифестом (лишние или отсутствующие файлы).")
     _SOURCE_MANIFEST_DIGEST = hashlib.sha256(raw_manifest).hexdigest()
     return _SOURCE_MANIFEST_DIGEST
 
@@ -563,6 +595,18 @@ def run_compose_files(
     return result.stdout.strip()
 
 
+def assert_gateway_image(project_name: str, image_id: str, source_digest: str) -> None:
+    """Refuse to run anything unless the tag still points at the journal-bound, manifest-labelled image."""
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", image_id):
+        raise WizardError("ID gateway image недопустим; операция не запускалась.")
+    tag = f"{project_name}-gateway:qualification"
+    label_format = "{{index .Config.Labels \"com.erp-mcp.qualification.source-sha256\"}}"
+    tag_id = run_docker(["image", "inspect", "--format", "{{.Id}}", tag], timeout=30).strip()
+    label = run_docker(["image", "inspect", "--format", label_format, image_id], timeout=30).strip()
+    if tag_id != image_id or label != source_digest:
+        raise WizardError("Gateway image изменился после проверки; операция остановлена.")
+
+
 def build_gateway_image(journal: dict, save: Callable[[], None], secret_dir: Path) -> None:
     deployment = journal.setdefault("deployment", {})
     if not isinstance(deployment, dict):
@@ -570,6 +614,7 @@ def build_gateway_image(journal: dict, save: Callable[[], None], secret_dir: Pat
     project_name = deployment.get("project_name")
     if not isinstance(project_name, str) or not re.fullmatch(r"erpmcpq-[0-9a-f]{12}", project_name):
         raise WizardError("Имя проекта в журнале недопустимо; образ gateway не собирался.")
+    _reset_source_manifest_cache()
     source_digest = source_manifest_digest()
     if deployment.get("gateway_source_sha256") not in (None, source_digest):
         raise WizardError("Исходники gateway отличаются от сохранённой установки; сборка остановлена.")
@@ -601,12 +646,18 @@ def build_gateway_image(journal: dict, save: Callable[[], None], secret_dir: Pat
         if label != source_digest:
             raise WizardError("Тег gateway image уже принадлежит другому исходнику; существующий образ оставлен без изменений.")
     else:
+        _reset_source_manifest_cache()
+        if verify_runtime_source_bundle() != source_digest:
+            raise WizardError("Исходники gateway изменились перед сборкой; сборка остановлена.")
         run_compose_files(
             project_name,
             secret_dir,
             (DEPENDENCY_COMPOSE, GATEWAY_COMPOSE),
             "--profile", "gateway", "build", "gateway",
         )
+        _reset_source_manifest_cache()
+        if verify_runtime_source_bundle() != source_digest:
+            raise WizardError("Исходники gateway изменились во время сборки; образ не принят.")
         image_id = run_docker(["image", "inspect", "--format", "{{.Id}}", image], timeout=30).strip()
         label = run_docker(
             ["image", "inspect", "--format",
@@ -626,7 +677,7 @@ def validate_gateway_configuration(project_name: str, image_id: str, secret_dir:
     required = (
         "BAG_PUBLIC_MCP_URL", "BAG_OAUTH_ENABLED", "BAG_OAUTH_ISSUER",
         "BAG_OAUTH_AUDIENCE", "BAG_OAUTH_JWKS_URL", "BAG_DATABASE_URL",
-        "BAG_ADMIN_DATABASE_URL", "BAG_MIGRATION_DATABASE_URL", "BAG_REDIS_URL",
+        "BAG_ADMIN_DATABASE_URL", "BAG_REDIS_URL",
         "BAG_SECRET_PROVIDER", "BAG_SOURCE_HOST_ALLOWLIST", "BAG_SOURCE_EGRESS_CIDRS",
         "BAG_ADMIN_API_ENABLED", "BAG_ADMIN_UI_ENABLED", "BAG_ADMIN_OAUTH_AUDIENCE",
         "BAG_ADMIN_OIDC_AUTHORIZATION_URL", "BAG_ADMIN_OIDC_TOKEN_URL",
@@ -850,6 +901,8 @@ def ensure_gateway_service(
     stages["gateway"] = "IN_PROGRESS"
     persist()
     try:
+        _reset_source_manifest_cache()
+        assert_gateway_image(project_name, image_id, source_manifest_digest())
         run_compose_files(
             project_name, secret_dir, (DEPENDENCY_COMPOSE, GATEWAY_COMPOSE),
             "--profile", "gateway", "up", "--detach", "--no-build", "gateway",
@@ -909,13 +962,19 @@ def bootstrap_database_roles(project_name: str, secret_dir: Path) -> None:
     )
 
 
-def migrate_qualification_database(project_name: str, secret_dir: Path) -> None:
-    run_compose_files(
-        project_name, secret_dir, (DEPENDENCY_COMPOSE, GATEWAY_COMPOSE),
-        "--profile", "gateway", "run", "--rm", "--no-deps",
-        "--env", "BAG_ENVIRONMENT=development", "--entrypoint", "python",
-        "gateway", "scripts/migrate.py",
-        gateway_env_names=("BAG_MIGRATION_DATABASE_URL",),
+def migrate_qualification_database(project_name: str, image_id: str, secret_dir: Path) -> None:
+    """Run the tracked migrations from the exact verified image; only this container gets the owner DSN."""
+    assert_gateway_image(project_name, image_id, source_manifest_digest())
+    run_docker(
+        [
+            "run", "--rm", "--network", f"{project_name}_qualification_internal",
+            "--read-only", "--tmpfs", "/tmp:size=16m,noexec,nosuid",
+            "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+            "--env", "BAG_ENVIRONMENT=development", "--env", "BAG_MIGRATION_DATABASE_URL",
+            "--entrypoint", "python", image_id, "scripts/migrate.py",
+        ],
+        timeout=600, allow_sudo=False,
+        environment_overrides=migration_database_environment(project_name, secret_dir),
     )
 
 
@@ -1118,6 +1177,26 @@ def record_operator_reported_stages(journal: dict, save: Callable[[], None], sta
     return True
 
 
+def docker_target_identity() -> dict[str, str]:
+    """Identify the Docker daemon that will receive every privileged command; refuse remote targets."""
+    endpoint = (os.environ.get("DOCKER_HOST") or "").strip()
+    try:
+        if not endpoint:
+            endpoint = run_docker(
+                ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"], timeout=15, allow_sudo=False,
+            ).strip()
+        daemon_id = run_docker(["info", "--format", "{{.ID}}"], timeout=20).strip()
+    except (WizardError, OSError, subprocess.SubprocessError) as exc:
+        raise WizardError("Не удалось определить Docker-демон текущего сервера; запустите Docker и повторите.") from exc
+    local = endpoint.startswith(("unix://", "npipe://"))
+    if not local:
+        parsed = urlsplit(endpoint)
+        local = parsed.scheme == "tcp" and (parsed.hostname or "").lower() in {"localhost", "127.0.0.1", "::1"}
+    if not local or not daemon_id:
+        raise WizardError("Docker указывает не на локальный демон этого сервера; удалённые контексты запрещены.")
+    return {"endpoint": endpoint, "daemon_id": daemon_id}
+
+
 def docker_preflight() -> dict:
     result = {"os": platform.platform(), "python": platform.python_version(), "docker": None, "compose": None}
     if platform.system() not in {"Linux", "Windows"}:
@@ -1208,6 +1287,13 @@ def collect_plan(journal: dict, save: Callable[[], None], state_dir: Path) -> No
             save()
         elif answers["gateway_name"].casefold() != detected_host.casefold():
             raise WizardError("Журнал создан на другом сервере; продолжение на этом узле запрещено.")
+        target = docker_target_identity()
+        bound = answers.get("docker_target")
+        if bound is None:
+            answers["docker_target"] = target
+            save()
+        elif bound != target:
+            raise WizardError("Docker-демон изменился с момента подтверждения сервера; продолжение запрещено.")
         if not answers.get("state_dir"):
             answers["state_dir"] = str(state_dir)
             save()
@@ -1415,7 +1501,7 @@ def main() -> int:
                         secret_dir = state_dir / "secrets" / journal["deployment"]["project_name"]
                         try:
                             bootstrap_database_roles(journal["deployment"]["project_name"], secret_dir)
-                            migrate_qualification_database(journal["deployment"]["project_name"], secret_dir)
+                            migrate_qualification_database(journal["deployment"]["project_name"], image_id, secret_dir)
                         except (WizardError, OSError, subprocess.SubprocessError):
                             journal["stages"]["database_schema"] = "FAILED"
                             operation["state"] = "OBSERVED"
