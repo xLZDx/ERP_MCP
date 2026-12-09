@@ -4046,3 +4046,5 @@ Backlog (MINOR, not fixed): unnamed migration container can be orphaned after th
 Decision (2026-12-09): the closing commit carries `Task: LANE-CLOSE-01` in sprint LANE-CLOSE (branch codex/lane-access-close) because the closed sprint LANE-ACCESS no longer counts as an active sprint branch for the push hook. LANE-CLOSE-01 reuses the evidence of LANE-ACCESS-01 (36 functional tests, four-agent review with no BLOCKER or MAJOR).
 
 Note: the task trailer sits on its own line so the ledger registers the closing commit under LANE-CLOSE-01.
+
+Decision (2026-12-10): merge records for sprint LANE-ACCESS. PR 76 (https://github.com/xLZDx/ERP_MCP/pull/76) merged at approved head a3fac88a4322d04180ac07551f23d072e8b6666d, merge commit b85f256927600dfb45e63f3d319c4b5df3c7c1f4. PR 77 (https://github.com/xLZDx/ERP_MCP/pull/77, sprint LANE-CLOSE, task LANE-CLOSE-01) merged at approved head 81af9fcfd93e9a9e77b13df441789f14541bd2e5, merge commit 59e54104b07f73f94558136709e13b2b3066b926. The LESSONS_LOG entry of 2026-12-09 about functional tests is rewritten as one single-line entry because the post-commit lessons importer reported unparsed=1 for the multi-line form.
