@@ -367,6 +367,12 @@ _GUID_TEXT = re.compile(
 )
 
 
+# A profile may declare a whole chart of accounts, but a single source request never filters on more than
+# MAX_TURNOVER_FILTER_ACCOUNTS of them: a larger scope needs an explicit account_code (one account).
+MAX_TURNOVER_SCOPE_ACCOUNTS = 2048
+MAX_TURNOVER_FILTER_ACCOUNTS = 16
+
+
 def validate_turnover_account_scope(mapping: dict[str, Any]) -> list[dict[str, str]]:
     """Optional profile-owned account scope: ``account_field`` + ``accounts`` (both or neither)."""
     has_field, has_accounts = "account_field" in mapping, "accounts" in mapping
@@ -379,7 +385,7 @@ def validate_turnover_account_scope(mapping: dict[str, Any]) -> list[dict[str, s
         not isinstance(mapping["account_field"], str)
         or not _PROPERTY_PATTERN.fullmatch(mapping["account_field"])
         or not isinstance(accounts, list)
-        or not 1 <= len(accounts) <= 16
+        or not 1 <= len(accounts) <= MAX_TURNOVER_SCOPE_ACCOUNTS
         or any(
             not isinstance(item, dict)
             or set(item) != {"code", "account_key"}
@@ -1088,9 +1094,13 @@ def build_account_turnovers_arguments(
             chosen = [item for item in scope if item["code"] == account_code]
             if not chosen:
                 raise ValueError("account_code is not declared by the profile")
-        arguments["AccountCondition"] = " or ".join(
-            f"{mapping['account_field']} eq guid'{UUID(item['account_key'])!s}'" for item in chosen
-        )
+        # A wide declared scope with no selected account is not turned into an unbounded OR filter: the
+        # company-scoped register read runs without an account condition (bounded by max rows).
+        if len(chosen) <= MAX_TURNOVER_FILTER_ACCOUNTS:
+            arguments["AccountCondition"] = " or ".join(
+                f"{mapping['account_field']} eq guid'{UUID(item['account_key'])!s}'"
+                for item in chosen
+            )
     return register_set, method, arguments
 
 

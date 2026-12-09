@@ -93,7 +93,13 @@ from .settlement_collector import (
     evaluate_open_items,
     parse_as_of,
 )
-from .supplier_debt_summary import summarize_supplier_5211, supplier_filter_batches, supplier_refs
+from .supplier_debt_summary import (
+    counterparty_refs,
+    summarize_counterparty_accounts,
+    summarize_supplier_5211,
+    supplier_filter_batches,
+    supplier_refs,
+)
 from .tool_errors import StructuredErrorMCPServer
 
 CHATGPT_READ_ONLY_ANNOTATIONS = ToolAnnotations(
@@ -110,7 +116,10 @@ CHATGPT_SERVER_INSTRUCTIONS = (
     "with an explicit timezone offset in as_of; if supplier_summary is COMPLETE, show "
     "each counterparty credit and debit separately, and state the account-only and "
     "machine-evidence limitations. Never silently net advances, invent dates, or "
-    "treat this report as payable aging. If a capability/profile is unavailable, "
+    "treat this report as payable aging. When the response carries counterparty_balances "
+    "(test-lane L1 profile: customer accounts 221.x, advances received 523.x), show each "
+    "account separately with debit and credit, and state that it is not reconciled. "
+    "If a capability/profile is unavailable, "
     "report the refusal instead of guessing business data."
 )
 
@@ -1135,6 +1144,76 @@ def build_mcp(settings: Settings, runtime: Runtime) -> MCPServer:
                         "reason": "SOURCE_DATA_INVALID",
                     }
                 supplier_summary["name_lookup_status"] = name_lookup_status
+            counterparty_balances = None
+            if (supplier_summary is None and rows
+                    and profile.get("profile_kind") == TEST_LANE_PROFILE_KIND):
+                # Test-lane L1 profile covering accounts beyond 521.1 (customers, advances received).
+                # Same safe name lookup as above (raw catalog ACL, rate limit, durable audit per batch).
+                lane_names: dict[str, str] = {}
+                lane_lookup_status = "NOT_RUN"
+                try:
+                    lane_refs = counterparty_refs(rows)
+                    if truncated or len(rows) >= settings.max_rows:
+                        lane_lookup_status = "SKIPPED_TRUNCATED"
+                    elif not source.entity_allowed("Catalog_Контрагенты"):
+                        lane_lookup_status = "DENIED_BY_SOURCE_POLICY"
+                    elif lane_refs:
+                        lane_incomplete = False
+                        for batch_refs, predicate in supplier_filter_batches(
+                            lane_refs, max_filter_chars=settings.max_filter_chars
+                        ):
+                            top = min(len(batch_refs) + 1, settings.max_rows)
+                            cat = await onec_read(
+                                source_id=source_id, entity_set="Catalog_Контрагенты",
+                                select=["Ref_Key", "Description"],
+                                filter_expr=predicate, orderby=None, expand=None,
+                                top=top, skip=0,
+                            )
+                            cp = cat.get("page") if isinstance(cat, dict) else None
+                            cv = cat.get("value") if isinstance(cat, dict) else cat
+                            if not isinstance(cv, list) or len(cv) > top:
+                                raise AnalyticsBalanceError("COUNTERPARTY_CATALOG_RESPONSE_INVALID")
+                            if isinstance(cp, dict):
+                                page_complete = cp.get("has_more") is False and cp.get("truncated") is False
+                            else:
+                                page_complete = cp is None and len(cv) < top
+                            if not page_complete:
+                                lane_incomplete = True
+                                break
+                            allowed_lane_refs = set(batch_refs)
+                            for item in cv:
+                                if (not isinstance(item, dict)
+                                        or not isinstance(item.get("Ref_Key"), str)
+                                        or not isinstance(item.get("Description"), str)):
+                                    raise AnalyticsBalanceError("COUNTERPARTY_CATALOG_RESPONSE_INVALID")
+                                try:
+                                    canonical_ref = str(uuid.UUID(item["Ref_Key"]))
+                                except ValueError as exc:
+                                    raise AnalyticsBalanceError(
+                                        "COUNTERPARTY_CATALOG_RESPONSE_INVALID"
+                                    ) from exc
+                                if (canonical_ref not in allowed_lane_refs
+                                        or len(item["Description"].encode("utf-8")) > 4096
+                                        or (canonical_ref in lane_names
+                                            and lane_names[canonical_ref] != item["Description"])):
+                                    raise AnalyticsBalanceError("COUNTERPARTY_CATALOG_RESPONSE_INVALID")
+                                lane_names[canonical_ref] = item["Description"]
+                        lane_lookup_status = (
+                            "INCOMPLETE" if lane_incomplete else
+                            "COMPLETE" if len(lane_names) == len(lane_refs) else "PARTIAL"
+                        )
+                except AuditUnavailable:
+                    raise
+                except PermissionError:
+                    lane_names.clear()
+                    lane_lookup_status = "DENIED_BY_POLICY"
+                try:
+                    counterparty_balances = summarize_counterparty_accounts(
+                        rows, names=lane_names, truncated=truncated, max_rows=settings.max_rows
+                    )
+                except (ValueError, TypeError):
+                    counterparty_balances = {"status": "UNAVAILABLE", "reason": "SOURCE_DATA_INVALID"}
+                counterparty_balances["name_lookup_status"] = lane_lookup_status
             response_payload = {
                 "source_id": source_id,
                 "company_id": str(parsed_company_id),
@@ -1143,6 +1222,8 @@ def build_mcp(settings: Settings, runtime: Runtime) -> MCPServer:
                 "rows": rows,
                 "row_count": len(rows),
                 "supplier_summary": supplier_summary,
+                **({"counterparty_balances": counterparty_balances}
+                   if counterparty_balances is not None else {}),
                 "truncated": truncated,
                 "route": decision.route,
                 "route_reason": decision.reason,

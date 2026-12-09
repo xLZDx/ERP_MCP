@@ -100,6 +100,7 @@ class Runtime:
             provisional_profiles=self.provisional_profiles,
             test_lane_profiles=self.test_lane_profiles,
             test_lane_sources=settings.test_lane_unreconciled_source_items,
+            test_lane_preferred_concepts=settings.test_lane_preferred_concept_items,
         )
         self.secrets = build_secret_provider(settings)
         self.audit = Audit(

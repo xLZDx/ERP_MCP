@@ -105,6 +105,11 @@ class Settings(BaseSettings):
     # reconciliation (evidence_basis.py). Hard-denied outside the test environment; never native proof.
     machine_reconciled_sources: str = ""
 
+    # Test-only: canonical concepts for which the pinned test-lane (L1, unreconciled) profile is preferred
+    # over a validated database profile, for the allow-listed test-lane sources only. Lets a lane read
+    # accounts that the single validated machine profile does not cover. Results stay labelled L1.
+    test_lane_preferred_concepts: str = ""
+
     secret_provider: SecretProviderKind = SecretProviderKind.ENV
     secret_file_root: str = "/run/secrets"
     gcp_project_id: str | None = None
@@ -160,6 +165,14 @@ class Settings(BaseSettings):
             )
         )
 
+    @property
+    def test_lane_preferred_concept_items(self) -> tuple[str, ...]:
+        return tuple(
+            dict.fromkeys(
+                item.strip() for item in self.test_lane_preferred_concepts.split(",") if item.strip()
+            )
+        )
+
     @staticmethod
     def _cidr_items(value: str | None) -> tuple[str, ...]:
         return tuple(item.strip() for item in (value or "").split(",") if item.strip())
@@ -202,6 +215,14 @@ class Settings(BaseSettings):
                     or parsed_ledger_url.username is None
                     or parsed_ledger_url.password is None):
                 raise ValueError("BAG_CHANGE_LEDGER_DATABASE_URL must be a credentialed PostgreSQL URL")
+        if self.test_lane_preferred_concept_items:
+            if self.environment != "test":
+                raise ValueError("TEST_LANE_PREFERRED_CONCEPTS_REQUIRE_TEST_ENVIRONMENT")
+            if not self.test_lane_profiles_file or any(
+                not re.fullmatch(r"[a-z][a-z0-9_.]{0,63}", item)
+                for item in self.test_lane_preferred_concept_items
+            ):
+                raise ValueError("TEST_LANE_PREFERRED_CONCEPTS_INVALID")
         if self.machine_reconciled_source_items:
             if self.environment != "test":
                 raise ValueError("MACHINE_RECONCILED_SOURCES_REQUIRE_TEST_ENVIRONMENT")
