@@ -1,0 +1,147 @@
+{
+  "run_id": "S19-REUSE-AUDIT-20261125",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "kind": "read_only_evidence_reconciliation",
+  "read_only_audit": {
+    "command": "Get-Content docs\\phase2\\S19_RESIDUAL_RISK_REGISTER_2026-11-19.md | Select-Object -Skip 78 -First 14; Get-ChildItem testlane\\onec_extension\\scripts -File; Get-ChildItem reports\\evidence\\sprints -File | Where-Object { $_.Name -match '^S19' }",
+    "exit_code": 0,
+    "conclusion": "No existing separate named scenario runner in the authorized S19 lane covers the remaining gaps at their required boundary. No runtime scenario was executed."
+  },
+  "criteria_source": "docs/phase2/PLAN_V2_CONTROLLED_CHANGE_2026-10-11.md:I2-I15; S19 acceptance in docs/phase2/S14-S19_SPRINT_PLANS_AND_ACCEPTANCE_MAP_2026-10-17.md",
+  "manifest_caveat": {
+    "path": "reports/evidence/sprints/S19_EXACT_HEAD_MANIFEST.json",
+    "recorded_source_head": "ab1774dfd72624781a7d00e67366a0dc295b12c5",
+    "current_head": "a9a89f312e9e360ed84423b345a8884640698469",
+    "status": "NOT_RUN",
+    "meaning": "stale source binding and no adjudicated I1-I15 runtime results; not current-head evidence"
+  },
+  "items": {
+    "I2": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I2; reports/evidence/sprints/S19_EXACT_HEAD_MANIFEST.json",
+      "reason": "No clone before/after negative data-level snapshot is attached. Available S19 code has no separate typed-catalogue runtime scenario runner; structural matrix tests do not establish the boundary result.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I3": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I3",
+      "reason": "Real database/1C races at claim, pre-effect, and during write are explicitly missing. Saved I6 unpost races are a different boundary; no approval/version race runner is present in the guarded CT14 scripts.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I4": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I4",
+      "reason": "No exact test-IdP evidence for direct-call rejection, distinct-person identity, or role revocation at effect; no named S19 identity-lane runner/evidence found.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I5": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I5",
+      "reason": "No independent external checkpoint trust-boundary or old-valid-copy/restore evidence. scripts/postgres_restore_drill.py is a synthetic PostgreSQL restore drill and does not exercise an external anchor; not run.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I7": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I7",
+      "reason": "No qualified writer/read-boundary scenario for fault-after-commit, retry/parallel execution, and independent 1C unknown-outcome resolution. I6 concurrency evidence is not idempotency evidence.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I9": {
+      "state": "PARTIAL_NOT_RUN_OVERALL",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I9",
+      "reason": "DB reservation amount/count races, rollback/worker-death recovery, and duplicate claim are covered on an invocation-owned disposable PostgreSQL cluster. The full I9 invariant remains unadjudicated because kill-switch behavior during an in-flight 1C COM effect was not exercised.",
+      "command": "See exact 9 node IDs in reports/evidence/sprints/S19_I9_S13_BUDGET_DB_TARGETED_20261125.json",
+      "exit_code": 0,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json",
+      "bounded_db_component": {
+        "state": "PASS_BOUNDED",
+        "result": "9 passed in 157.44s; exit 0",
+        "evidence_path": "reports/evidence/sprints/S19_I9_S13_BUDGET_DB_TARGETED_20261125.json",
+        "run_id": "S19-I9-DB-933e8f5f-7037-4de7-bb3b-e71ef2f7a9e5"
+      }
+    },
+    "I10": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I10",
+      "reason": "Existing measured object shape is only purchase receipt; other object/field/effect shapes and excluded payment/delete effects have no qualifying exact-head scan scenario. Broader catalog inventory would not prove effects.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I11": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I11",
+      "reason": "No independent accountant oracle for additional currencies, rounding, and movement shapes. Saved I6 movement checks do not supply that oracle.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I12": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I12; reports/evidence/sprints/S19_RUNTIME_FOLLOWUP_20261124.txt",
+      "reason": "Prior read-only base diagnostic failed at COM connect without fingerprint/epoch. No distinct authenticated base and restored-epoch refusal lane is available; do not retry the failed connection without changed prerequisites.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I13": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I13",
+      "reason": "No live protected-store inspection/rotation/revocation receipt against actual 1C/IdP credentials. Repository scans and synthetic secret-provider tests are not the live boundary.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I14": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I14; scripts/ssrf_fuzz_matrix.py",
+      "reason": "Deployment host enumeration, proxy/redirect, and deployed-topology reachability are missing. ssrf_fuzz_matrix.py runs a broader test set and explicitly omits deployment_firewall; no separate exact-topology named runner, so it was not run.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    },
+    "I15": {
+      "state": "NOT_RUN",
+      "reused_evidence": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md:I15",
+      "reason": "No exact 2-tenant × 2-company × distinct-base fixture with persisted queue-scope tampering and service/port refusal. No matching S19 runtime runner found.",
+      "command": "NOT_RUN: no qualifying standalone named scenario runner at required boundary",
+      "exit_code": null,
+      "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+      "evidence_path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json"
+    }
+  },
+  "excluded_replays": [
+    "I1 payment/delete/RKO",
+    "I6 dependency guard",
+    "I8 file/process"
+  ],
+  "excluded_runs": [
+    "full suite",
+    "E46 fixture set",
+    "ct14_measure.py phase_a/phase_b",
+    "generic verify/CI/lint/typecheck",
+    "scripts/ssrf_fuzz_matrix.py (aggregated tests, not deployed-topology evidence)",
+    "scripts/postgres_restore_drill.py (synthetic restore without external anchor)"
+  ]
+}

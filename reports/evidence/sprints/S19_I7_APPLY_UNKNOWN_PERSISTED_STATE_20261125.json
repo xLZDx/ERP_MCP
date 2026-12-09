@@ -1,0 +1,29 @@
+{
+  "run_id": "S19-I7-APPLY-UNKNOWN-PERSISTED-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_unknown_outcome_keeps_lock_lease_reservation_and_opens_call_ownership_hold",
+  "source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_unknown_outcome_keeps_lock_lease_reservation_and_opens_call_ownership_hold'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 14.20s",
+  "persisted_assertions": [
+    "Execution state becomes APPLY_UNKNOWN with call ownership POSSIBLY_EXECUTING.",
+    "Reservation remains RESERVED and target locks/lease remain held.",
+    "CALL_OWNERSHIP hold is persisted and blocks another claim on that base.",
+    "Hold cannot be released without completion proof."
+  ],
+  "db_used": true,
+  "onec_used": false,
+  "service_runtime_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: invocation-owned fixture returned successfully; post-run pytest process count 0; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_APPLY_UNKNOWN_LEDGER_STATE",
+  "limitations": [
+    "Persists the modeled UNKNOWN outcome only; no actual lost COM reply occurred.",
+    "No 1C writer or 1C process crash was exercised.",
+    "No external recovery or marker lookup against 1C was exercised.",
+    "Does not establish full I7 or I9 acceptance."
+  ]
+}

@@ -1,6 +1,6 @@
 # ERP_MCP — Normative Documentation Index
 
-## Current program rebaseline — 2026-11-21
+## Current program rebaseline — 2026-11-28
 
 The operator authorized a full evidence-based program rebaseline across source,
 architecture, plans, reports, commits and branches. Current execution order is
@@ -28,6 +28,11 @@ baseline, project acceptance remains 107/112 and native-harness completion
 remains 55/112; keep the two measures distinct.
 Historical bounded acceptance does not establish runtime, product or production
 readiness.
+
+The operator explicitly rebaselined a remote L2 qualification installation wizard on 2026-11-28.
+Its requirements and journey are tracked as RQW-01–03; it does not authorize production deployment
+or 1C writes. See `SCOPE_FREEZE_BASELINE_2026-10-06.md` §8.3 and
+`sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md`.
 
 The live task ledger is local shared state resolved through the Git common
 directory; `rebaseline/LEDGER_LIFECYCLE.md` documents its bootstrap and backup
@@ -131,6 +136,7 @@ No lower-precedence document may silently weaken a higher-precedence invariant.
 | [Risk Register](RISK_REGISTER.md) | Principal technical, accounting, security, licensing and operational risks |
 | [Threat Model](THREAT_MODEL.md) | Assets, trust threats, STRIDE controls and residual risk |
 | [Admin Control Center](admin-control-center/README.md) | Browser control-plane design, implementation contract and operator runbook |
+| [Remote qualification wizard UI spec](sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md) | Operator rebaseline RQW-01–03: remote disposable-L2 install journey, topology, security states and acceptance |
 | [Requirements Traceability](REQUIREMENTS_TRACEABILITY.md) | Requirement → design → DoD/evidence mapping |
 
 ## Existing normative/supporting documents

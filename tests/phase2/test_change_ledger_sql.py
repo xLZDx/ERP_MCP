@@ -1250,6 +1250,236 @@ async def _m039_admission_identity(led, cid, call_id):
     return identity
 
 
+async def test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission(led_m039):
+    """A changed persisted queue scope cannot pass the existing private-writer admission boundary."""
+    led = led_m039
+    instance_id, service_epoch = await _m039_seed_private_writer_service(led, RBF06_AFTER_PERMIT_BASE)
+    cid, tok, call_id = await _m039_applying(
+        led, request_id="i15-persisted-scope-tamper", base=RBF06_AFTER_PERMIT_BASE,
+    )
+    generation = tok["generation"]
+    await _m039_issue_permit(led, cid, tok, call_id)
+    writer = SqlChangeLedger(
+        led.conn, actors={"writer": "clt_wri"}, private_writer_schema_enabled=True,
+    )
+    assert await writer.verify_dispatch_payload(
+        Scope(T, C), cid, generation, canonical_json(FIXTURE_PAYLOAD), as_class="writer",
+    ) is True
+
+    # Capture the typed request before the test-only admin mutation, as the real writer would
+    # carry the already prepared identity into its single admission call.
+    identity = await _m039_admission_identity(led, cid, call_id)
+    intent_id = uuid.UUID((await led.conn.fetchval(
+        "SELECT dispatch_intent_id::text FROM change_ledger.private_writer_dispatch_intents "
+        "WHERE change_id=$1 AND call_id=$2", cid, call_id,
+    )))
+    # Fault injection: simulate privileged storage corruption in disposable PostgreSQL.
+    # The code under test receives the tampered row only after the normal immutable trigger
+    # has been re-enabled; any setup error rolls this transaction (and trigger state) back.
+    async with led.conn.transaction():
+        trigger_state = await led.conn.fetchval(
+            "SELECT tgenabled FROM pg_catalog.pg_trigger "
+            "WHERE tgrelid='change_ledger.private_writer_dispatch_intents'::regclass "
+            "AND tgname='s13_immutable' AND NOT tgisinternal"
+        )
+        if isinstance(trigger_state, bytes):
+            trigger_state = trigger_state.decode("ascii")
+        assert trigger_state == "O"
+        await led.conn.execute(
+            "ALTER TABLE change_ledger.private_writer_dispatch_intents "
+            "DISABLE TRIGGER s13_immutable"
+        )
+        status = await led.conn.execute(
+            "UPDATE change_ledger.private_writer_dispatch_intents SET company_id=$2 "
+            "WHERE dispatch_intent_id=$1", intent_id, C2,
+        )
+        assert status == "UPDATE 1"
+        await led.conn.execute(
+            "ALTER TABLE change_ledger.private_writer_dispatch_intents "
+            "ENABLE TRIGGER s13_immutable"
+        )
+        trigger_state = await led.conn.fetchval(
+            "SELECT tgenabled FROM pg_catalog.pg_trigger "
+            "WHERE tgrelid='change_ledger.private_writer_dispatch_intents'::regclass "
+            "AND tgname='s13_immutable' AND NOT tgisinternal"
+        )
+        if isinstance(trigger_state, bytes):
+            trigger_state = trigger_state.decode("ascii")
+        assert trigger_state == "O"
+
+    async def snapshot():
+        record = await led.conn.fetchval(
+            "SELECT to_jsonb(r)::text FROM change_ledger.records r WHERE change_id=$1", cid,
+        )
+        permits = await led.conn.fetchval(
+            "SELECT coalesce(jsonb_agg(to_jsonb(p) ORDER BY p.generation),'[]'::jsonb)::text "
+            "FROM change_ledger.dispatch_permits p WHERE change_id=$1", cid,
+        )
+        intent = await led.conn.fetchval(
+            "SELECT to_jsonb(i)::text FROM change_ledger.private_writer_dispatch_intents i "
+            "WHERE dispatch_intent_id=$1", intent_id,
+        )
+        binding = await led.conn.fetchval(
+            "SELECT to_jsonb(b)::text FROM change_ledger.private_writer_permit_bindings b "
+            "WHERE dispatch_intent_id=$1", intent_id,
+        )
+        attempts = await led.conn.fetchval(
+            "SELECT coalesce(jsonb_agg(to_jsonb(a) ORDER BY a.dispatch_cas_id),'[]'::jsonb)::text "
+            "FROM change_ledger.dispatch_attempts a WHERE call_id=$1", call_id,
+        )
+        events = await led.conn.fetchval(
+            "SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.seq),'[]'::jsonb)::text "
+            "FROM change_ledger.events e WHERE change_id=$1", cid,
+        )
+        slot = await led.conn.fetchval(
+            "SELECT to_jsonb(s)::text FROM change_ledger.physical_base_slots s WHERE base_fingerprint=$1",
+            RBF06_AFTER_PERMIT_BASE,
+        )
+        return (record, permits, intent, binding, attempts, events, slot,
+                await led.locks(cid), await led.res_state(cid))
+
+    before = await snapshot()
+    assert json.loads(before[0])["dispatch_state"] == "PERMITTED"
+    assert json.loads(before[2])["company_id"] == C2
+    assert json.loads(before[4]) == []
+
+    decision = await _m039_private_call(
+        led.conn,
+        "SELECT pg_catalog.to_jsonb(change_ledger.private_writer_admit_v1("
+        "pg_catalog.jsonb_populate_record(NULL::change_ledger.private_writer_identity_v1,$1::jsonb),"
+        "$2::text,$3::bigint))",
+        json.dumps(identity), instance_id, service_epoch, scope=(T, C),
+    )
+    if isinstance(decision, str):
+        decision = json.loads(decision)
+    assert decision["state"] == "NOT_ACCEPTED"
+    assert decision["newly_admitted"] is False
+    assert decision["refusal_code"] == "CALL_IDENTITY_CONFLICT"
+
+    after = await snapshot()
+    assert after == before
+    assert json.loads(after[0])["dispatch_state"] == "PERMITTED"
+    assert json.loads(after[4]) == []
+
+
+async def test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission(led_m039):
+    """A persisted payload-digest swap cannot cross the existing private-writer boundary."""
+    led = led_m039
+    instance_id, service_epoch = await _m039_seed_private_writer_service(led, RBF06_AFTER_PERMIT_BASE)
+    cid, tok, call_id = await _m039_applying(
+        led, request_id="i15-persisted-payload-tamper", base=RBF06_AFTER_PERMIT_BASE,
+    )
+    generation = tok["generation"]
+    await _m039_issue_permit(led, cid, tok, call_id)
+    writer = SqlChangeLedger(
+        led.conn, actors={"writer": "clt_wri"}, private_writer_schema_enabled=True,
+    )
+    assert await writer.verify_dispatch_payload(
+        Scope(T, C), cid, generation, canonical_json(FIXTURE_PAYLOAD), as_class="writer",
+    ) is True
+
+    # The real writer captures the typed identity after it verified the original payload.
+    identity = await _m039_admission_identity(led, cid, call_id)
+    expected_digest = identity["payload_digest"]
+    tampered_digest = "0" * 64 if expected_digest != "0" * 64 else "1" * 64
+    intent_id = uuid.UUID((await led.conn.fetchval(
+        "SELECT dispatch_intent_id::text FROM change_ledger.private_writer_dispatch_intents "
+        "WHERE change_id=$1 AND call_id=$2", cid, call_id,
+    )))
+    # Fault injection: simulate privileged storage corruption in disposable PostgreSQL.
+    # The code under test receives the tampered row only after the normal immutable trigger
+    # has been re-enabled; any setup error rolls this transaction (and trigger state) back.
+    async with led.conn.transaction():
+        trigger_state = await led.conn.fetchval(
+            "SELECT tgenabled FROM pg_catalog.pg_trigger "
+            "WHERE tgrelid='change_ledger.private_writer_dispatch_intents'::regclass "
+            "AND tgname='s13_immutable' AND NOT tgisinternal"
+        )
+        if isinstance(trigger_state, bytes):
+            trigger_state = trigger_state.decode("ascii")
+        assert trigger_state == "O"
+        await led.conn.execute(
+            "ALTER TABLE change_ledger.private_writer_dispatch_intents "
+            "DISABLE TRIGGER s13_immutable"
+        )
+        status = await led.conn.execute(
+            "UPDATE change_ledger.private_writer_dispatch_intents SET payload_digest=$2 "
+            "WHERE dispatch_intent_id=$1", intent_id, tampered_digest,
+        )
+        assert status == "UPDATE 1"
+        await led.conn.execute(
+            "ALTER TABLE change_ledger.private_writer_dispatch_intents "
+            "ENABLE TRIGGER s13_immutable"
+        )
+        trigger_state = await led.conn.fetchval(
+            "SELECT tgenabled FROM pg_catalog.pg_trigger "
+            "WHERE tgrelid='change_ledger.private_writer_dispatch_intents'::regclass "
+            "AND tgname='s13_immutable' AND NOT tgisinternal"
+        )
+        if isinstance(trigger_state, bytes):
+            trigger_state = trigger_state.decode("ascii")
+        assert trigger_state == "O"
+    assert await led.conn.fetchval(
+        "SELECT payload_digest FROM change_ledger.private_writer_dispatch_intents "
+        "WHERE dispatch_intent_id=$1", intent_id,
+    ) == tampered_digest
+
+    async def snapshot():
+        record = await led.conn.fetchval(
+            "SELECT to_jsonb(r)::text FROM change_ledger.records r WHERE change_id=$1", cid,
+        )
+        permits = await led.conn.fetchval(
+            "SELECT coalesce(jsonb_agg(to_jsonb(p) ORDER BY p.generation),'[]'::jsonb)::text "
+            "FROM change_ledger.dispatch_permits p WHERE change_id=$1", cid,
+        )
+        intent = await led.conn.fetchval(
+            "SELECT to_jsonb(i)::text FROM change_ledger.private_writer_dispatch_intents i "
+            "WHERE dispatch_intent_id=$1", intent_id,
+        )
+        binding = await led.conn.fetchval(
+            "SELECT to_jsonb(b)::text FROM change_ledger.private_writer_permit_bindings b "
+            "WHERE dispatch_intent_id=$1", intent_id,
+        )
+        attempts = await led.conn.fetchval(
+            "SELECT coalesce(jsonb_agg(to_jsonb(a) ORDER BY a.dispatch_cas_id),'[]'::jsonb)::text "
+            "FROM change_ledger.dispatch_attempts a WHERE call_id=$1", call_id,
+        )
+        events = await led.conn.fetchval(
+            "SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.seq),'[]'::jsonb)::text "
+            "FROM change_ledger.events e WHERE change_id=$1", cid,
+        )
+        slot = await led.conn.fetchval(
+            "SELECT to_jsonb(s)::text FROM change_ledger.physical_base_slots s WHERE base_fingerprint=$1",
+            RBF06_AFTER_PERMIT_BASE,
+        )
+        return (record, permits, intent, binding, attempts, events, slot,
+                await led.locks(cid), await led.res_state(cid))
+
+    before = await snapshot()
+    assert json.loads(before[0])["dispatch_state"] == "PERMITTED"
+    assert json.loads(before[0])["payload_digest"] == expected_digest
+    assert json.loads(before[2])["payload_digest"] == tampered_digest != identity["payload_digest"]
+    assert json.loads(before[4]) == []
+
+    decision = await _m039_private_call(
+        led.conn,
+        "SELECT pg_catalog.to_jsonb(change_ledger.private_writer_admit_v1("
+        "pg_catalog.jsonb_populate_record(NULL::change_ledger.private_writer_identity_v1,$1::jsonb),"
+        "$2::text,$3::bigint))",
+        json.dumps(identity), instance_id, service_epoch, scope=(T, C),
+    )
+    if isinstance(decision, str):
+        decision = json.loads(decision)
+    assert decision["state"] == "NOT_ACCEPTED"
+    assert decision["newly_admitted"] is False
+    assert decision["refusal_code"] == "CALL_IDENTITY_CONFLICT"
+
+    after = await snapshot()
+    assert after == before
+    assert json.loads(after[0])["dispatch_state"] == "PERMITTED"
+    assert json.loads(after[4]) == []
+
+
 # ============================================================================ T6c / dispatch CAS
 async def test_cancel_and_record_call_are_mutually_exclusive_sequentially(led):
     cid, tok, call_id, _ = await led.permitted(request_id="a", base="base-1")
@@ -1700,6 +1930,53 @@ async def test_check_anchor_detects_a_restored_older_ledger_with_an_anchor_gap_h
     div = await led.call("clt_wrk", "check_anchor", head["seq"], "9" * 64)
     assert div["ok"] is False
     assert later is not None
+
+
+async def test_external_anchor_detects_coherent_recomputed_chain_tamper_and_blocks_claim(led):
+    """E36/CT5: a recomputed local chain cannot replace the separately retained checkpoint head."""
+    cid = await led.approved(request_id="coherent-tamper", base="base-1")
+    await led.checkpoint()
+    anchor = await led.call("clt_wrk", "ledger_head")
+
+    # Model a database administrator rewriting a row before the anchored head, then recomputing
+    # every local hash. The external (seq, hash) tuple above remains unchanged.
+    await led.conn.execute("ALTER TABLE change_ledger.events DISABLE TRIGGER events_immutable")
+    try:
+        await led.conn.execute(
+            "UPDATE change_ledger.events SET payload=$1::jsonb WHERE seq=2",
+            '{"coherent_forgery":true}',
+        )
+        rows = await led.conn.fetch(
+            "SELECT seq, tenant_id, company_id, event_id, change_id, event_type, payload, recorded_at "
+            "FROM change_ledger.events ORDER BY seq"
+        )
+        prior = None
+        for row in rows:
+            digest = await led.conn.fetchval(
+                "SELECT change_ledger.event_hash_v2($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)",
+                prior, row["seq"], row["tenant_id"], row["company_id"], row["event_id"],
+                row["change_id"], row["event_type"], row["payload"], row["recorded_at"],
+            )
+            await led.conn.execute(
+                "UPDATE change_ledger.events SET prev_hash=$1, hash=$2, hash_version=2 WHERE seq=$3",
+                prior, digest, row["seq"],
+            )
+            prior = digest
+    finally:
+        await led.conn.execute("ALTER TABLE change_ledger.events ENABLE TRIGGER events_immutable")
+
+    # Local integrity alone now passes, which is why CT5 requires an independently retained anchor.
+    chain = await led.call("clt_aud", "verify_chain")
+    assert chain["ok"] is True and chain["count"] == anchor["seq"] and chain["bad_seq"] is None
+    assessment = await led.call("clt_wrk", "check_anchor", anchor["seq"], anchor["head_hash"])
+    assert assessment == {"ok": False, "holds_opened": len(BASES)}
+    assert await led.open_holds("ANCHOR_GAP") == len(BASES)
+
+    before_events = await led.conn.fetchval("SELECT count(*) FROM change_ledger.events")
+    await fails("BASE_HOLD", led.claimed(cid, key="coherent-tamper-claim"))
+    assert await led.conn.fetchval("SELECT count(*) FROM change_ledger.events") == before_events
+    assert (await led.rec(cid))["authorization_state"] == "APPROVED"
+    assert await led.locks(cid) == (0, 0, 0)
 
 
 # ============================================================================ S13 batch A (007_change_hardening_a.sql)

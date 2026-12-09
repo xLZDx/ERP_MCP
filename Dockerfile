@@ -14,7 +14,7 @@ COPY src/business_ai_gateway ./src/business_ai_gateway
 COPY src/erp_mcp_s15 ./src/erp_mcp_s15
 
 COPY db ./db
-COPY scripts ./scripts
+COPY scripts/migrate.py ./scripts/migrate.py
 
 EXPOSE 8000
 

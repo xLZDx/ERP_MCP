@@ -1,0 +1,42 @@
+{
+  "run_id": "S19-I1-CT14-SBRAS-492e90df-4f3e-48c9-972d-ec7b71de8840",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "script": "testlane/onec_extension/scripts/ct14_measure.py",
+  "script_blob_at_head": "86804fa22940d989c618f55ee5dce1c33702229e",
+  "script_worktree_blob": "8867025363dee9a8794e5aa4872001a222800a72",
+  "invocation": "& .\\.venv\\Scripts\\python.exe testlane\\onec_extension\\scripts\\ct14_measure.py --a6-single-sbras",
+  "exit_code": 0,
+  "stdout_json": {
+    "scenario": "I1_A6_SINGLE_PAYMENT_DOCUMENT_CONSTRUCTOR_DENIAL",
+    "document": "СписаниеСРасчетногоСчета",
+    "roles": ["CT14Писатель", "ЗапускВнешнегоСоединения"],
+    "setup": "reset CT14_NARROW roles on the guarded clone",
+    "document_write_calls": 0,
+    "posting_attempted": false,
+    "count_readback": "separate admin COM sessions",
+    "clone_path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+    "effective_add_right": false,
+    "error_class": "com_error",
+    "constructor_result": "PERMISSION_REFUSAL",
+    "status": "CONSTRUCTOR_REFUSED",
+    "document_count_before": 2123,
+    "document_count_after": 2123,
+    "document_count_unchanged": true,
+    "final_1c_process_state": "NO_1C_PROCESSES"
+  },
+  "clone_database_sha256_before": "01BA6F3FC98D90C3A860D8914D65F744850EAD01EDF5279FB5DFF47C04F31EBD",
+  "clone_database_sha256_after": "37B8B1E57CE1C65E8D44549FCCFF5062AF7699E7DEE57FA5DF5AC2A27361E7F4",
+  "clone_database_hash_changed": true,
+  "database_hash_note": "The runner resets the CT14_NARROW password/roles on the test clone. Document count was unchanged; the full 1Cv8.1CD hash changed, so no byte-level whole-database immutability claim is made.",
+  "pre_run_process_check": "No 1cv8.exe or 1cv8c.exe process observed; script repeated this guard before COM access.",
+  "post_run_cleanup": "COM sessions released by the script; independent process query returned no 1cv8/1cv8c processes.",
+  "credentials_or_values_exposed": false,
+  "result": "PASS_BOUNDED_SBRAS_CONSTRUCTOR_DENIAL",
+  "limitations": [
+    "Only the СписаниеСРасчетногоСчета constructor was tested; no Записать or post was called.",
+    "The result is clone-specific effective-rights/constructor evidence, not production or public-gateway behavior.",
+    "Document count was unchanged, but the test account role/password setup changed the database file hash.",
+    "This does not close the full I1 payment-document matrix."
+  ]
+}

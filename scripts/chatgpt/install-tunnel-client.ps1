@@ -8,12 +8,13 @@
   official openai/tunnel-client GitHub release, verifies SHA-256, and installs
   tunnel-client.exe into the git-ignored local tools directory.
 
-  The default version is the latest release verified for this branch on
-  2026-10-07. Override -Version deliberately when upgrading and rerun tests.
+  The default version is pinned to v0.0.21, the current official release
+  verified for the remote qualification installer on 2026-11-28. Override
+  -Version deliberately when upgrading and verify the official release digest.
 #>
 [CmdletBinding()]
 param(
-    [string]$Version = 'v0.0.16',
+    [string]$Version = 'v0.0.21',
     [switch]$Force
 )
 

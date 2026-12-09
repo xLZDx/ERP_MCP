@@ -1,0 +1,32 @@
+{
+  "schema": "erp-mcp-s19-i12-local-test-copy-file-identity-v1",
+  "date": "2026-11-25",
+  "method": "read-only Python Path.stat (Windows st_dev volume id and st_ino file id) on exact 1Cv8.1CD paths; no file bytes read; no 1C process present",
+  "related_com_metadata_evidence": "reports/evidence/sprints/S19_I12_LOCAL_COM_METADATA_FINGERPRINTS_20261125.json",
+  "related_com_metadata_evidence_sha256": "F3478AB36B017F1F9687DD0E575F194ADCD2FCBB43E133384130078B4857E3A2",
+  "one_c_process_count": 0,
+  "files": {
+    "copy_A": {
+      "path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_test_ready\\1Cv8.1CD",
+      "exists": true,
+      "size_bytes": 4377706496,
+      "volume_id": 16885221767346096745,
+      "file_id": 11821949022794364
+    },
+    "copy_B": {
+      "path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124\\1Cv8.1CD",
+      "exists": true,
+      "size_bytes": 4385914880,
+      "volume_id": 16885221767346096745,
+      "file_id": 2251799819780352
+    }
+  },
+  "result": "TWO_DISTINCT_PHYSICAL_FILES_SAME_VOLUME",
+  "limits": [
+    "Distinguishes two local filesystem file objects and paths only.",
+    "Does not bind an authenticated gateway registry entry to either file ID.",
+    "Does not establish 1C infobase UUID, production/test identity, expected/observed fingerprint mismatch refusal, restored-copy epoch refusal, or COM effect-boundary target enforcement.",
+    "No database bytes or business rows were read; no writes or process launches occurred.",
+    "Not a full I12, S19-03, G8, C1, or project GO result."
+  ]
+}

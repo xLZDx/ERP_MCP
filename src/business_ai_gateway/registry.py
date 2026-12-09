@@ -82,7 +82,10 @@ class Registry:
         provisional_profiles: ProvisionalProfiles | None = None,
         test_lane_profiles: UnreconciledTestLaneProfiles | None = None,
         test_lane_sources: tuple[str, ...] = (),
+        test_lane_preferred_concepts: tuple[str, ...] = (),
     ):
+        if production and test_lane_preferred_concepts:
+            raise ValueError("TEST_LANE_PREFERRED_CONCEPTS_FORBIDDEN_IN_PRODUCTION")
         if production and synthetic_profiles is not None:
             raise ValueError("SYNTHETIC_FIXTURE_PROFILES_FORBIDDEN_IN_PRODUCTION")
         if production and machine_reconciled_sources:
@@ -97,6 +100,7 @@ class Registry:
         self.provisional_profiles = provisional_profiles
         self.test_lane_profiles = test_lane_profiles
         self.test_lane_sources = frozenset(test_lane_sources)
+        self.test_lane_preferred_concepts = frozenset(test_lane_preferred_concepts)
         self.db = db
         self.production = production
         self.allowed_source_hosts = allowed_source_hosts
@@ -388,6 +392,20 @@ class Registry:
         self, source_id: str, company_id: UUID, concept: str
     ) -> dict:
         """Load only an exact-company validated and explicitly confirmed mapping."""
+        if (
+            not self.production
+            and concept in self.test_lane_preferred_concepts
+            and source_id in self.test_lane_sources
+        ):
+            # Test lane only: an operator-listed concept is served from the pinned L1 file even when a
+            # validated DB profile exists, so a lane can read accounts the single validated profile does
+            # not cover. Falls through to the normal path when the file does not pin this concept.
+            try:
+                return await self._test_lane_mapping(
+                    source_id, company_id, concept, bypass_db_shadow=True
+                )
+            except SemanticProfileUnavailable:
+                pass
         row = await self.db.require_pool().fetchrow(
             """
             SELECT p.source_id, p.company_id, p.status AS profile_status,
@@ -544,11 +562,14 @@ class Registry:
             except SemanticProfileUnavailable:
                 raise refusal from None
 
-    async def _test_lane_mapping(self, source_id: str, company_id: UUID, concept: str) -> dict:
+    async def _test_lane_mapping(
+        self, source_id: str, company_id: UUID, concept: str, *, bypass_db_shadow: bool = False
+    ) -> dict:
         """Use L1 mappings only for a source explicitly allow-listed in the test environment."""
         return await self._pinned_mapping(
             self.test_lane_profiles, None, TEST_LANE_PROFILE_KIND,
             TEST_LANE_AUDIT_CODE, source_id, company_id, concept,
+            bypass_db_shadow=bypass_db_shadow,
         )
 
     async def _synthetic_mapping(self, source_id: str, company_id: UUID, concept: str) -> dict:
@@ -561,8 +582,13 @@ class Registry:
     async def _pinned_mapping(
         self, provider, source_tag: str | None, profile_kind: str, audit_code: str,
         source_id: str, company_id: UUID, concept: str,
+        *, bypass_db_shadow: bool = False,
     ) -> dict:
-        """Shared pinned-provider lookup; a DB profile of any live status always shadows it."""
+        """Shared pinned-provider lookup; a DB profile of any live status shadows it.
+
+        ``bypass_db_shadow`` is used only by the test-lane preferred-concept branch (never in production)
+        and lifts the shadow only for VALIDATED profiles; any other live status still refuses.
+        """
         unavailable = f"no validated {concept} profile exists for this exact source/company"
         if self.production or provider is None:
             raise SemanticProfileUnavailable(unavailable)
@@ -589,11 +615,13 @@ class Registry:
               JOIN bag.semantic_mappings m ON m.profile_id=p.profile_id
               WHERE p.source_id=$1 AND p.company_id=$2 AND m.canonical_concept=$3
                 AND p.status <> 'RETIRED'
+                AND ($4::boolean IS NOT TRUE OR p.status <> 'VALIDATED')
             )
             """,
             source_id,
             company_id,
             concept,
+            bypass_db_shadow,
         )
         if shadowed:
             raise SemanticProfileUnavailable(unavailable)

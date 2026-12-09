@@ -1,0 +1,26 @@
+{
+  "run_id": "S19-I5-HASH-CHAIN-TAMPER-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_hash_chain_verifies_and_every_tamper_is_detected",
+  "source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_hash_chain_verifies_and_every_tamper_is_detected'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 16.31s",
+  "bounded_assertions": [
+    "Untampered append-only event chain verifies and its head/formula are consistent.",
+    "After an authorized test-fixture direct payload tamper with immutability trigger temporarily disabled, verify_chain returns not-ok at the forged sequence."
+  ],
+  "db_used": true,
+  "onec_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: invocation-owned fixture returned successfully; post-run pytest process count 0; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_HASH_CHAIN_TAMPER_DETECTION",
+  "limitations": [
+    "Tampering is performed within a disposable PostgreSQL fixture; no independent external anchor is involved.",
+    "Does not establish host rollback resistance, actual audit/checkpoint sink failure, or crash recovery.",
+    "No write-port or 1C business mutation was exercised.",
+    "This is one bounded E31/E36 hash-chain component; overall I5 remains PARTIAL."
+  ]
+}

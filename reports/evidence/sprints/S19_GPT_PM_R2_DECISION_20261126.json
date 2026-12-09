@@ -1,0 +1,48 @@
+{
+  "schema": "ERP_MCP_SPRINT_REVIEW_DECISION_V1",
+  "receipt_id": "ERP-MCP-S19-03-R2-7efebc48-b960-4b74-a885-0c318694884a",
+  "review_request_id": "7efebc48-b960-4b74-a885-0c318694884a",
+  "previous_review_request_id": "f6d5df7a-5b81-4ab5-8d58-24ca9cb7d3b1",
+  "platform_reply_id": "11898af9-8461-4b39-abd5-d817bc97fefa",
+  "project": "ERP_MCP",
+  "sprint": "S19",
+  "task": "S19-03",
+  "round": 2,
+  "reviewer": "GPT-PM",
+  "head": "4ffb6c89309264cf377e4cfb7787562b29086ce5",
+  "product_code_verdict": "APPROVE",
+  "product_code_findings": {
+    "blocker": 0,
+    "major": 0,
+    "medium": 0,
+    "required_fixes": 0
+  },
+  "acceptance_verdict": "REVISE_ACCEPTANCE_ONLY",
+  "s19_03": "PARTIAL",
+  "bounded_component_evidence": "ACCEPTED",
+  "c1": "NOT_ESTABLISHED",
+  "g8": "NOT_PASSED",
+  "engineering_release_go": "NO_GO",
+  "production_authorization": "NONE",
+  "findings": {
+    "S19-B01": "OPEN",
+    "S19-B02": "OPEN",
+    "S19-M01": "CLOSED_BY_RECONCILIATION_EVIDENCE",
+    "S19-M02": "OPEN",
+    "S19-M03": "OPEN",
+    "S19-MED01": "TEST_HARNESS_ONLY_DEFERRED_BY_OPERATOR",
+    "S19-MED02": "RECORDED"
+  },
+  "reconciliation": {
+    "manifest_hashes_at_source_head": "88/88_MATCH",
+    "crlf_normalized_worktree_hashes": "88/88_MATCH",
+    "diff_postimage_blob_ids_at_head": "9/9_MATCH",
+    "diff_sha256": "52443f92a870d80d6ca6e9ce2eb584abc2dbba28b876e75af6d4d3492ef938b0",
+    "receipt_wrapper_raw_hash_difference": "EXPLAINED_BY_CRLF_NORMALIZATION"
+  },
+  "operator_test_direction": "NO_NEW_TESTS_WRITTEN_OR_RUN; TEST_HELPER_FINDING_DEFERRED",
+  "criteria_relaxed": false,
+  "new_runtime_credit": 0,
+  "receipt_type": "TEXTUAL_REVIEW_DECISION",
+  "cryptographically_signed": false
+}

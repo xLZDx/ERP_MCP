@@ -1,0 +1,17 @@
+{
+  "task": "S19-03 I15 persisted payload tamper admission boundary",
+  "date": "2026-11-25",
+  "status": "TARGETED_TEST_PASSED",
+  "source": {
+    "path": "tests/phase2/test_change_ledger_sql.py",
+    "sha256": "3AA1C5FB95ACAE5E8F9303A6EB595A4302953271B2094C19EC72EC42659F551A",
+    "git_blob": "80adf6e5ca0220819621279768a603ab483979a4",
+    "head": "a9a89f312e9e360ed84423b345a8884640698469"
+  },
+  "command": ".\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission",
+  "stdout": ".                                                                        [100%]\n1 passed in 25.49s\nNODE_EXIT=0\nPYTEST_PROCESS_COUNT=0\n1C_PROCESS_COUNT=0\nRUNNING_OWNED_CONTAINER_COUNT=0\n",
+  "exit_code": 0,
+  "assertions_confirmed_by_source_and_pass": "s13_immutable tgenabled normalized bytes→ASCII and equals O before tamper and before admission; persisted payload digest differs from authenticated prepared identity; private_writer_admit_v1 returns NOT_ACCEPTED, newly_admitted=false, refusal CALL_IDENTITY_CONFLICT; before/after snapshots exactly equal across record, permits, intent, binding, attempts, events, physical base slot, locks, and reservation; record remains PERMITTED and attempts remain empty.",
+  "cleanup": "Post-run readback observed 0 pytest processes, 0 1C processes and 0 running owner-labelled containers; no 1C was started.",
+  "limits": "One synthetic disposable PostgreSQL named test only. It does not establish scope-tamper coverage (scope post-fix result remains NOT_COMPLETED), I15 overall, production behavior, 1C behavior, S19 acceptance or G8."
+}

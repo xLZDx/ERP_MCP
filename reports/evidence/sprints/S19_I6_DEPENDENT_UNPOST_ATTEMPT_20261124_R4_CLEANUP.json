@@ -1,0 +1,34 @@
+{
+  "cleanup_status": "CLEANED",
+  "cutoff_baseline_matches": true,
+  "cutoff_values_after": [
+    "2025-12-31 00:00:00+00:00"
+  ],
+  "cutoff_values_before": [
+    "2025-12-31 00:00:00+00:00"
+  ],
+  "delete_called": true,
+  "marker": "fa40b642-1955-4442-b72f-e3d4ca44c360",
+  "marker_matches_after": 0,
+  "marker_matches_before": 1,
+  "movement_rows_after": {},
+  "movement_rows_before": {},
+  "prior_positive_after": {
+    "count": 1,
+    "movements": {},
+    "posted": false
+  },
+  "prior_positive_before": {
+    "count": 1,
+    "movements": {},
+    "posted": false
+  },
+  "readback": {
+    "date": "2026-11-24 07:00:00+00:00",
+    "marker_exact": true,
+    "number": "0000-00000208",
+    "posted": false
+  },
+  "scenario": "exact_marker_receipt_cleanup_only",
+  "target": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_20261124"
+}

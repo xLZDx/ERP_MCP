@@ -1,0 +1,37 @@
+{
+  "task": "S19-03 I15 persisted writer intent tamper targeted test setup",
+  "date": "2026-11-25",
+  "status": "NOT_COMPLETED",
+  "result": "Neither named test was collected or executed. Both invocations stopped while importing tests/conftest.py because installed mcp.server does not export MCPServer.",
+  "source": {
+    "path": "tests/phase2/test_change_ledger_sql.py",
+    "sha256": "E888C1EF7F81AB723A890A0DB80B39FAD2845FDAA3FF782DF8A6050C53523652",
+    "git_blob": "13f158bd49bd9dbbae4d4df1e3e314c48914e72d",
+    "head": "a9a89f312e9e360ed84423b345a8884640698469"
+  },
+  "changed_condition": "Test injection setup was changed to disable only s13_immutable on the target intents table inside a transaction, perform exactly one tamper, re-enable the trigger, and assert tgenabled=O before admission; test runs were attempted once afterward.",
+  "invocations": [
+    {
+      "node": "tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission",
+      "command": "python -m pytest -q --show-capture=no tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission",
+      "stdout": "ImportError while loading conftest 'D:\\Repo\\ERP_MCP\\tests\\conftest.py'.\n tests/conftest.py:7: in <module>\n    from tests.sc_stack import ServerThread\n tests/sc_stack.py:29: in <module>\n    from business_ai_gateway.server import build_mcp\n src/business_ai_gateway/server.py:10: in <module>\n    from mcp.server import MCPServer\nImportError: cannot import name 'MCPServer' from 'mcp.server' (C:\\Users\\koros\\AppData\\Roaming\\Python\\Python314\\site-packages\\mcp\\server\\__init__.py)",
+      "stderr": "",
+      "exit_code": 4
+    },
+    {
+      "node": "tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission",
+      "command": "python -m pytest -q --show-capture=no tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_payload_is_refused_before_admission",
+      "stdout": "ImportError while loading conftest 'D:\\Repo\\ERP_MCP\\tests\\conftest.py'.\n tests/conftest.py:7: in <module>\n    from tests.sc_stack import ServerThread\n tests/sc_stack.py:29: in <module>\n    from business_ai_gateway.server import build_mcp\n src/business_ai_gateway/server.py:10: in <module>\n    from mcp.server import MCPServer\nImportError: cannot import name 'MCPServer' from 'mcp.server' (C:\\Users\\koros\\AppData\\Roaming\\Python\\Python314\\site-packages\\mcp\\server\\__init__.py)",
+      "stderr": "",
+      "exit_code": 4
+    }
+  ],
+  "cleanup": {
+    "pytest_processes": 0,
+    "one_c_processes": 0,
+    "running_owner_label_containers": 0,
+    "helper_owned_cluster_started": false,
+    "note": "Failure occurred during conftest import, before fixture setup or disposable cluster creation."
+  },
+  "limits": "NOT evidence of admission behavior, CALL_IDENTITY_CONFLICT handling, I15 acceptance, or S19/G8. No retry performed."
+}

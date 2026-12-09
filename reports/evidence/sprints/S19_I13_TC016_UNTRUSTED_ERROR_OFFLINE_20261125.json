@@ -1,0 +1,23 @@
+{
+  "run_id": "S19-I13-TC016-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_r2_us006_secret_provider_acceptance.py::test_tc016_untrusted_value_error_text_is_not_echoed",
+  "source_blob": "2874e8fb4cecf8d511ef47e2f5ac90772358d94d",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_r2_us006_secret_provider_acceptance.py::test_tc016_untrusted_value_error_text_is_not_echoed'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 0.82s",
+  "input_scope": "Synthetic ValueError text only; test calls local classifier and reads no environment/provider/1C/IdP secret.",
+  "secret_values_recorded": false,
+  "environment_secrets_read": false,
+  "provider_accessed": false,
+  "onec_or_idp_accessed": false,
+  "live_rotation": "NOT_RUN",
+  "actual_protected_store": "NOT_RUN",
+  "result": "PASS_BOUNDED_SYNTHETIC_ERROR_REDACTION",
+  "limitations": [
+    "Does not establish live protected-store inspection, rotation or revocation.",
+    "I13 overall remains NOT_RUN pending actual provider/1C/IdP boundary evidence."
+  ]
+}

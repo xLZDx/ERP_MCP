@@ -1,0 +1,22 @@
+{
+  "run_id": "S19-I14-PRIVATE-INGRESS-ROUTE-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_s16_private_ingress.py::test_private_ingress_refuses_proxy_redirect_and_unresolved_route_assessments",
+  "source_blob": "c520111c54398bcc05ca94fdd023c2e689d4dd59",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s16_private_ingress.py::test_private_ingress_refuses_proxy_redirect_and_unresolved_route_assessments'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 1.37s",
+  "test_boundary": "Synthetic RouteAssessment inputs to local ASGI TestClient; no listener started.",
+  "result": "PASS_BOUNDED_SYNTHETIC_ROUTE_ASSESSMENT_REFUSAL",
+  "db_used": false,
+  "onec_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "Does not prove deployed topology or host enumeration.",
+    "Does not measure DNS rebinding or the deployed proxy fleet.",
+    "Does not access production or the private gateway deployment.",
+    "I14 overall remains NOT_RUN pending deployed-topology evidence."
+  ]
+}

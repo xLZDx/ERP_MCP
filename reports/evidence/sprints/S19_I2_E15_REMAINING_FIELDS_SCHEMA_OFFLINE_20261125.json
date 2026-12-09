@@ -1,0 +1,47 @@
+{
+  "run_id": "S19-I2-E15-REMAINING-FIELDS-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "exact_node_preflight": {
+    "operation": "ALREADY_RUN; not repeated; reports/evidence/sprints/S19_I2_E15_OPERATION_OFFLINE_TARGETED_20261125.json",
+    "payment_document": "ALREADY_RUN; not repeated; reports/evidence/sprints/S19_I10_E15_PAYMENT_DOCUMENT_SCHEMA_OFFLINE_20261125.json",
+    "requested_new_parameters": [
+      "delete", "deletion_mark", "payment", "pay", "bank_account", "bank_details", "payment_terms"
+    ],
+    "prior_exact_parameter_results": "NOT_FOUND for all seven requested parameters in reports/evidence/sprints before execution"
+  },
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[delete]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[deletion_mark]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[payment]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[pay]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[bank_account]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[bank_details]' 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[payment_terms]'",
+  "exact_node_ids": [
+    "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[delete]",
+    "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[deletion_mark]",
+    "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[payment]",
+    "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[pay]",
+    "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[bank_account]",
+    "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[bank_details]",
+    "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_payment_and_deletion_fields_in_a_payload_are_schema_invalid[payment_terms]"
+  ],
+  "exit_code": 0,
+  "stdout": "....... [100%]\n7 passed in 1.97s",
+  "per_parameter_status": {
+    "delete": "PASS",
+    "deletion_mark": "PASS",
+    "payment": "PASS",
+    "pay": "PASS",
+    "bank_account": "PASS",
+    "bank_details": "PASS",
+    "payment_terms": "PASS"
+  },
+  "result": "PASS_BOUNDED_SCHEMA_LEVEL_FIELD_REJECTION",
+  "schema_only": true,
+  "runtime_dispatch": "NOT_RUN",
+  "port_call": "NOT_RUN",
+  "onec_access": "NOT_RUN",
+  "db_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "Each selected field is refused as SCHEMA_INVALID by the parser; this does not prove runtime effects.",
+    "No runtime dispatch, port call, 1C operation, or before/after register read was exercised.",
+    "I2 overall and I10 remain unadjudicated; this is schema-only bounded evidence."
+  ]
+}

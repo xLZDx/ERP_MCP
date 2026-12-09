@@ -10,6 +10,22 @@
     },
     {
       "category": "check_result",
+      "item": "S17_H3_GPT_PERSONAL_DC_RECEIPT_20261125.json",
+      "path": "reports/evidence/sprints/S17_H3_GPT_PERSONAL_DC_RECEIPT_20261125.json",
+      "reason": null,
+      "sha256": "aab433f417ae2f2a93f3332003e4dec5d3643c1b1438dce25e105cc0fdc8a20a",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S17_H3_PREVIEW_RUNTIME_20261124.json",
+      "path": "reports/evidence/sprints/S17_H3_PREVIEW_RUNTIME_20261124.json",
+      "reason": null,
+      "sha256": "2fd2622e84bf1dea5ab986d32d146355b96135435493fc17fc11ad578d64ff16",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
       "item": "S19 E46 fixture output",
       "path": "reports/evidence/sprints/S19_E46_FIXTURE_RUN_e464d135.log",
       "reason": null,
@@ -33,11 +49,539 @@
       "status": "RECORDED_UNVERIFIED"
     },
     {
+      "category": "check_result",
+      "item": "S19_CT14_DEPENDENCY_GUARD_20261125.json",
+      "path": "reports/evidence/sprints/S19_CT14_DEPENDENCY_GUARD_20261125.json",
+      "reason": null,
+      "sha256": "1bc92b6a084d1aa34d42ed2fa454bedf63366b4a8ab9e6cc8697fb14819e4283",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I10_E15_PAYMENT_DOCUMENT_SCHEMA_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I10_E15_PAYMENT_DOCUMENT_SCHEMA_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "d8786649832c7af480abebe79101ecc3ec2685f5dc129989a97654912661a152",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I11_S15_ORACLE_MOVEMENT_TARGETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I11_S15_ORACLE_MOVEMENT_TARGETED_20261125.json",
+      "reason": null,
+      "sha256": "9910bc9007650dafbaa19aabc67885d1ffa185822d5aad3215ebf5eb92fc5733",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I12_LOCAL_COM_METADATA_FINGERPRINTS_20261125.json",
+      "path": "reports/evidence/sprints/S19_I12_LOCAL_COM_METADATA_FINGERPRINTS_20261125.json",
+      "reason": null,
+      "sha256": "f3478ab36b017f1f9687dd0e575f194adcd2fcbb43e133384130078b4857e3a2",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I12_LOCAL_TEST_COPY_FILE_IDENTITY_20261125.json",
+      "path": "reports/evidence/sprints/S19_I12_LOCAL_TEST_COPY_FILE_IDENTITY_20261125.json",
+      "reason": null,
+      "sha256": "43244e9d9e2922c99c59fdb0cd14981ce9e4faf7c0060330fd3d247f5e349d08",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I12_PERSONAL_DC_ROUTE_CHECK_20261125.json",
+      "path": "reports/evidence/sprints/S19_I12_PERSONAL_DC_ROUTE_CHECK_20261125.json",
+      "reason": null,
+      "sha256": "20d2706b0d9ff94196c8e291c78de497d3236327cd6a3a908ae31a1d76698c9c",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I12_REGISTRY_TARGET_EFFECT_STEPS_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I12_REGISTRY_TARGET_EFFECT_STEPS_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "dea84fd572fa95c34b4e2d41e7441de45c14276c5b4dbe100b594c5b171a42fa",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I13_TC016_CALL_TOOL_LOG_REDACTION_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I13_TC016_CALL_TOOL_LOG_REDACTION_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "900519eee7d737a028933b6b2623072490e13b87063a8828e254c23a494a5020",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I13_TC016_UNTRUSTED_ERROR_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I13_TC016_UNTRUSTED_ERROR_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "e3694230bc12873cb3afd4f4fc3cfc5a5f4844a0659b837bfb7c723a79d92543",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I14_PRIVATE_INGRESS_ROUTE_ASSESSMENT_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I14_PRIVATE_INGRESS_ROUTE_ASSESSMENT_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "04e68574a2e5edc5bee8603d264e27e52651ab462da85bfd3ccd608da5b86717",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_E32_CROSS_SCOPE_OFFLINE_TARGETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_E32_CROSS_SCOPE_OFFLINE_TARGETED_20261125.json",
+      "reason": null,
+      "sha256": "a00391921d6e082eb65adbd9858ddad1359235aeacf089663aeac03987816741",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_PAYLOAD_TAMPER_R2_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_PAYLOAD_TAMPER_R2_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "4f1806fdbce356a172fbe15ff8c3309941a229fe2a0b671c66b0bd0e754592e5",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_PAYLOAD_TAMPER_R6_VENV_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_PAYLOAD_TAMPER_R6_VENV_20261125.json",
+      "reason": null,
+      "sha256": "fa03d281ba3f4d4f15b9a68a45e5cfe78813cac88045c4d29bbdb58ec0df15ed",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_SCOPE_TAMPER_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_SCOPE_TAMPER_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "b306d16f01123337459b67ad4869d9c12e36ff4f8a81e21313a6fe1b57179395",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_SCOPE_TAMPER_R2_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_SCOPE_TAMPER_R2_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "ad82b90a342252ef62f42b057b58acc8939047c30da377487472e1f617dc943d",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_TAMPER_R3_NOT_COMPLETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_TAMPER_R3_NOT_COMPLETED_20261125.json",
+      "reason": null,
+      "sha256": "a31d729251a247875a371f57d6ca3ab5e155f2a7739dd7fe8b96a42b0bbb3c71",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_TAMPER_R4_VENV_RESULTS_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_TAMPER_R4_VENV_RESULTS_20261125.json",
+      "reason": null,
+      "sha256": "207acbac3e9de0132b9e558e3d7e9a76f5a90e7a5735b8d9f289d97082a3faec",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_TAMPER_R5_NOT_COMPLETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_TAMPER_R5_NOT_COMPLETED_20261125.json",
+      "reason": null,
+      "sha256": "5b401b04f29af8df7042ea50135faad05f08f8deeb029629085508c341852063",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_TAMPER_R6_STATIC_POSTFIX_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_TAMPER_R6_STATIC_POSTFIX_20261125.json",
+      "reason": null,
+      "sha256": "1e7f155dae747dfb382aa3cbd37af6ab80ea948e889ba562d2119014d7702e4e",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_PERSISTED_INTENT_TAMPER_R7_CURRENT_FILE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_PERSISTED_INTENT_TAMPER_R7_CURRENT_FILE_20261125.json",
+      "reason": null,
+      "sha256": "ababc6840b0048230e08d80176f39411caace9aa705a2eca78c3246ce8d20d4a",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I15_RLS_SCOPE_GRANTS_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I15_RLS_SCOPE_GRANTS_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "5e73b480f3befd22117b1778852b5e63fbe253a1429deb9f09be812ead6dc0d2",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I1_CT14_EFFECTIVE_RIGHTS_20261125.json",
+      "path": "reports/evidence/sprints/S19_I1_CT14_EFFECTIVE_RIGHTS_20261125.json",
+      "reason": null,
+      "sha256": "b8a00028df42c5c7a47035067925bda6bc37feb6831803059e86431760d9681c",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I1_CT14_RKO_ACCESSDENIED_CORROBORATION_20261125.json",
+      "path": "reports/evidence/sprints/S19_I1_CT14_RKO_ACCESSDENIED_CORROBORATION_20261125.json",
+      "reason": null,
+      "sha256": "5255a7191d59d63487077e4b57e81559715fcb587b7602b560370b42660fe10d",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I1_CT14_RKO_CONSTRUCTOR_20261125.json",
+      "path": "reports/evidence/sprints/S19_I1_CT14_RKO_CONSTRUCTOR_20261125.json",
+      "reason": null,
+      "sha256": "fe2ca426c44784f748b927207031e2ac3ef115f2572fdcf2042e97b4bbe7c5fa",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I1_CT14_SBRAS_CLASSIFIER_RECHECK2_20261125.json",
+      "path": "reports/evidence/sprints/S19_I1_CT14_SBRAS_CLASSIFIER_RECHECK2_20261125.json",
+      "reason": null,
+      "sha256": "a3a98d2f74b7fbc9c7994d4010e9476d2e5f4507c74756e8634d912a8bda692d",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I1_CT14_SBRAS_CLASSIFIER_RECHECK_20261125.json",
+      "path": "reports/evidence/sprints/S19_I1_CT14_SBRAS_CLASSIFIER_RECHECK_20261125.json",
+      "reason": null,
+      "sha256": "fcb945d7998c2a08e25a1443916afb8ef2bd886b981553676034365e05547031",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I1_CT14_SBRAS_CONSTRUCTOR_20261125.json",
+      "path": "reports/evidence/sprints/S19_I1_CT14_SBRAS_CONSTRUCTOR_20261125.json",
+      "reason": null,
+      "sha256": "45cd8a44e8eb7d24a4415bfa149fbe79f1619a6c6e98fe951ad752d1d964e9f1",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I2_E15_CLOSED_CATALOGUE_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I2_E15_CLOSED_CATALOGUE_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "b87e6e1e8f285c81121e6d585f8a9f8def910215c76055428c0f52c285845af3",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I2_E15_FORBIDDEN_KINDS_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I2_E15_FORBIDDEN_KINDS_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "f479e066070d627c1986d6d807afcc195a33c0fe4fae2020375d5b714dd36f52",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I2_E15_OPERATION_OFFLINE_TARGETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I2_E15_OPERATION_OFFLINE_TARGETED_20261125.json",
+      "reason": null,
+      "sha256": "5a6470ef575d21e356a8cbd456032b2e5b8984b81fd754dcff6829630b911823",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I2_E15_REMAINING_FIELDS_SCHEMA_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I2_E15_REMAINING_FIELDS_SCHEMA_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "2e5a6d0e54af4daaedb0d9afc71900b4620ae605fc8a986884f9c9a73ab336a5",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json",
+      "path": "reports/evidence/sprints/S19_I2_I5_I7_I9_I15_REUSE_AUDIT_20261125.json",
+      "reason": null,
+      "sha256": "7706814c629e138316077142fc6969bba999556d00ffb7f947c3d09fbc46eab5",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I3_A7_APPROVAL_DIGEST_PERSISTED_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I3_A7_APPROVAL_DIGEST_PERSISTED_PG_20261125.json",
+      "reason": null,
+      "sha256": "fac4ecfd03680082797840276764cde66ab4466d1a3f0818f1375a5a05168210",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I3_E23_PRE_EFFECT_VERSION_TARGETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I3_E23_PRE_EFFECT_VERSION_TARGETED_20261125.json",
+      "reason": null,
+      "sha256": "e7e3035233a76401b42e8d5b49b019b48c9ae1439594be77cd3d3aa6c2cea228",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I3_M039_APPROVER_EPOCH_AFTER_PERMIT_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I3_M039_APPROVER_EPOCH_AFTER_PERMIT_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "feb76056af8af2ce6ac9d1468152f59700d77f6370d4d6b0e785ed0f60dfc452",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I3_SAME_TARGET_CLAIM_RACE_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I3_SAME_TARGET_CLAIM_RACE_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "3f4d5b97eba538c8c12824846f4d6359ac0aa935df3e2032758f8ee2e3efb484",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I4_A8_TWO_PERSON_COSIGN_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I4_A8_TWO_PERSON_COSIGN_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "b80b993342a06c1a3592c2b9c81797131ec0e941dc75d801733f337f09b1cf84",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I4_APPROVAL_NONCE_PERSISTED_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I4_APPROVAL_NONCE_PERSISTED_PG_20261125.json",
+      "reason": null,
+      "sha256": "5afdbbc11c82d4578a5daee8063a53b1e8f3adfc35824fa87e23da1df15f5c84",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I4_E29_APPROVER_INDEPENDENCE_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I4_E29_APPROVER_INDEPENDENCE_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "9d6f54389e233f36fd3f952e5bf1fbe64593b78cafdeb3ac5e9826cfcc3ec8a5",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I4_E5_SELF_APPROVAL_SECOND_ACCOUNT_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I4_E5_SELF_APPROVAL_SECOND_ACCOUNT_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "a58d4c222452a616d75eaa5f4eff9f8c4fb89142367799397b6e497b812544d6",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I4_ORDINARY_APPROVER_PERSON_INDEPENDENCE_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I4_ORDINARY_APPROVER_PERSON_INDEPENDENCE_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "9e7c19847d4c45a39227370774eaa93bb0e67e9983bfa1fad0c3bcc8bcfa7497",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I4_T15_PRINCIPAL_EPOCH_REVOKE_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I4_T15_PRINCIPAL_EPOCH_REVOKE_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "5c206172e56d2a66bb1930f34cca8aca1bd8586d1598621ffd5b9cda91d330e2",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I5_E13_CHECKPOINT_READBACK_PERMIT_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I5_E13_CHECKPOINT_READBACK_PERMIT_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "b02b56ec9e132647a008c4227ea371fc6b87d22473b8d248f73d2cc116a7c5d6",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I5_E36_CHECKPOINT_SIGNER_AUTHORITY_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I5_E36_CHECKPOINT_SIGNER_AUTHORITY_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "bfa824ed017eb7d319c95d0eea1417d131108670ed9fb5a79dd77dee8497d155",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I5_E36_COHERENT_CHAIN_TAMPER_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I5_E36_COHERENT_CHAIN_TAMPER_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "1a3681694608c0f3f7c04b479062b15da1bdf1314377982ab1e5c94f6e87193f",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I5_HASH_CHAIN_TAMPER_REFUSAL_DISPOSABLE_PG_20261125.json",
+      "path": "reports/evidence/sprints/S19_I5_HASH_CHAIN_TAMPER_REFUSAL_DISPOSABLE_PG_20261125.json",
+      "reason": null,
+      "sha256": "9116cc4bf9d3e4fc01f215ab7e9d9b037044ad10d19f3d0e42da25443ed40afc",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I5_S13_CHECKPOINT_RESTORE_TARGETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I5_S13_CHECKPOINT_RESTORE_TARGETED_20261125.json",
+      "reason": null,
+      "sha256": "1fca52c9cd062f7edccbb522d6c37c082336f4ac20c26a4528ab66790550551d",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_TYPE_RESOLUTION_20261124.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_TYPE_RESOLUTION_20261124.json",
+      "reason": null,
+      "sha256": "e8a67fa96911e222bf026651f58e0e81372bdb4c7c62652a4547943806d7e3ee",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124.json",
+      "reason": null,
+      "sha256": "e4c312d22c586f6d007d48cc30ab910c815b7a8bca806f0c705cde9deeda7256",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R2.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R2.json",
+      "reason": null,
+      "sha256": "d34ffb9f2e36e24d7447e8aa7a83d7a82908b9a693413c4d7238a9656df5c133",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R3.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R3.json",
+      "reason": null,
+      "sha256": "dff922d88bd87626e063b630d133255c70fa2d9b4dde00f4a537e1c921d4f302",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R3_CLEANUP.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R3_CLEANUP.json",
+      "reason": null,
+      "sha256": "9815c67d69baab3d8c4b2caf676e854035191beff114860b708aeb9b6f605a90",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R4.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R4.json",
+      "reason": null,
+      "sha256": "4f5f4a210d0a6baecc893aee2dc5eb80eca50b73aa04e52ae06c5473563fe5d1",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R4_CLEANUP.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R4_CLEANUP.json",
+      "reason": null,
+      "sha256": "bf2238c7781159b31383894ecd453245f9526def56b18cc611932e169c625bc4",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R5.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R5.json",
+      "reason": null,
+      "sha256": "d2b585e304ec354a453dd192a27f94d4383daea34128464b9932b71af2aecb2f",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R6.json",
+      "path": "reports/evidence/sprints/S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R6.json",
+      "reason": null,
+      "sha256": "68e1d87e98aa2b49e401b2ff7cd4218d9abd19e0b66164df30075f26e090f73d",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I7_APPLY_UNKNOWN_PERSISTED_STATE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I7_APPLY_UNKNOWN_PERSISTED_STATE_20261125.json",
+      "reason": null,
+      "sha256": "3230307796935320bc445368cf317d24912b320f6157f610b9637a6457042670",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I7_E41_E25_LOST_REPLY_TARGETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I7_E41_E25_LOST_REPLY_TARGETED_20261125.json",
+      "reason": null,
+      "sha256": "31f9f4d14289f8665976e4d98dd4d223d7c16f09b1b643809cabd5201f054f2b",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I9_E11_UNAVAILABLE_KILL_SWITCH_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I9_E11_UNAVAILABLE_KILL_SWITCH_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "69d00262d4c88ad50182bfc0fb7599dded2c82b7d31613f6f5b18a802c7a6090",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I9_E24_E38_OFFLINE_TARGETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I9_E24_E38_OFFLINE_TARGETED_20261125.json",
+      "reason": null,
+      "sha256": "318c8950f456e424c8adde18571803cb1727976a8e067468677fff687640ef59",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I9_E41_REVOKE_MODE_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I9_E41_REVOKE_MODE_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "b3ace3d51b08d5ec00eb403e5a3a0cf8f98c584eeb7fcf4dc8f68d4fe775e8aa",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I9_E6_AGGREGATE_BUDGET_ARRIVAL_ORDERS_OFFLINE_20261125.json",
+      "path": "reports/evidence/sprints/S19_I9_E6_AGGREGATE_BUDGET_ARRIVAL_ORDERS_OFFLINE_20261125.json",
+      "reason": null,
+      "sha256": "eca9e83f8431fbaf14aac47b9a55adede7bcce8c4fe056cdc40ba0ab6220bf17",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I9_KILL_SWITCH_PERSISTED_MODES_20261125.json",
+      "path": "reports/evidence/sprints/S19_I9_KILL_SWITCH_PERSISTED_MODES_20261125.json",
+      "reason": null,
+      "sha256": "ebeb8e01acdd3f9b9493e401e544ce98d455ef6f23018c50fb42c2b803b5dd1b",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "check_result",
+      "item": "S19_I9_S13_BUDGET_DB_TARGETED_20261125.json",
+      "path": "reports/evidence/sprints/S19_I9_S13_BUDGET_DB_TARGETED_20261125.json",
+      "reason": null,
+      "sha256": "dc5e60e9200deb19b26c4db2bb3f6e3a0764c8786fd303e18e90cd707174bd60",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
       "category": "configuration",
       "item": "Formal gate manifest",
       "path": "governance/GATE_MANIFEST.json",
       "reason": null,
       "sha256": "0b682a33232ccf370b3b6c06acfd38cf0c7fc6a8e8ad202483fe94128e8b3baa",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "recipe",
+      "item": "docs/phase2/S11_SCOPE_DECISIONS_AND_GATE_MANIFEST_2026-10-12.md",
+      "path": "docs/phase2/S11_SCOPE_DECISIONS_AND_GATE_MANIFEST_2026-10-12.md",
+      "reason": null,
+      "sha256": "9fd470c0322828b4f2a922b444fd69532ad506fd0593f116e4ce54b236d2c468",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "recipe",
+      "item": "PROJECT_PLAN.md",
+      "path": "PROJECT_PLAN.md",
+      "reason": null,
+      "sha256": "ee5b49672bb6b5d10d3c4ae787dc3f389939235dfeb6c147bb118b2402e70300",
       "status": "RECORDED_UNVERIFIED"
     },
     {
@@ -53,7 +597,7 @@
       "item": "S19 residual risk register",
       "path": "docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md",
       "reason": null,
-      "sha256": "ec6633ea46024e475a0ff6995c98a9499412fa256a91602e726c0294d6bd973c",
+      "sha256": "22c09d68bf963a781b874853b6c990626ade01685ebc712e62a5ef92bf0b7f4d",
       "status": "RECORDED_UNVERIFIED"
     },
     {
@@ -95,6 +639,78 @@
       "reason": null,
       "sha256": "b243dcf95e04c161c4d3dd26d15b6765ce8492dc145fad4d6fbbf124f1d94fa6",
       "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "src/business_ai_gateway/phase2/h3_receipts.py",
+      "path": "src/business_ai_gateway/phase2/h3_receipts.py",
+      "reason": null,
+      "sha256": "f8a97bb1ce98948c5935ffd72a7de5490e1af9b2f79491f821962a13e9d66b37",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "src/business_ai_gateway/phase2/h3_scorecard.py",
+      "path": "src/business_ai_gateway/phase2/h3_scorecard.py",
+      "reason": null,
+      "sha256": "5b29f73ae206cde4161c8fb811185edc1db0957bb26369643796e5ab05142e3a",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "src/business_ai_gateway/secret_files.py",
+      "path": "src/business_ai_gateway/secret_files.py",
+      "reason": null,
+      "sha256": "f892c0b06c3d588d9e525e328cafebb453a2bf5694bd3f0030f89f6c7beca1bd",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "src/business_ai_gateway/secrets.py",
+      "path": "src/business_ai_gateway/secrets.py",
+      "reason": null,
+      "sha256": "d99930eb396e907d02fe424e48dd712d7dc2c672403ae29e2d4d26681a79b1c2",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "testlane/onec_extension/scripts/ct14_measure.py",
+      "path": "testlane/onec_extension/scripts/ct14_measure.py",
+      "reason": null,
+      "sha256": "7994617a53f93403621e135cf2766d0725709ec9e5e889b5631f16d22cc06493",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "tests/phase2/test_change_ledger_sql.py",
+      "path": "tests/phase2/test_change_ledger_sql.py",
+      "reason": null,
+      "sha256": "831d30719117502e84523ffd44cf80b9e03448e7d49e3bb303910affa06a7769",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "tests/phase2/test_s17_h3_receipts.py",
+      "path": "tests/phase2/test_s17_h3_receipts.py",
+      "reason": null,
+      "sha256": "d9e2cf6261c5aa384dcf56d4feeff5576a6206b67c6f9b6c4c0977ae533c3139",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "tests/phase2/test_s17_h3_scorecard.py",
+      "path": "tests/phase2/test_s17_h3_scorecard.py",
+      "reason": null,
+      "sha256": "a67746247a3a1b9d25ebd044659741617cee39787660f5ea134400bdca9365db",
+      "status": "RECORDED_UNVERIFIED"
+    },
+    {
+      "category": "source",
+      "item": "tests/test_secrets.py",
+      "path": "tests/test_secrets.py",
+      "reason": null,
+      "sha256": "8c38b59927dd59251d534c985e7e023222a2c00701be81194605c1525e7767d4",
+      "status": "RECORDED_UNVERIFIED"
     }
   ],
   "assessment": "INDEX_ONLY_UNVERIFIED",
@@ -104,6 +720,6 @@
   ],
   "manifest_kind": "EXACT_HEAD_EVIDENCE_INDEX",
   "schema_version": 1,
-  "source_head": "ab1774dfd72624781a7d00e67366a0dc295b12c5",
+  "source_head": "5466996a6e93851fbf2737d840660b3e36647f7a",
   "sprint_id": "S19"
 }

@@ -1,0 +1,29 @@
+{
+  "run_id": "S19-I15-E32-CROSS-SCOPE-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "source_hash_checks": [
+    {"head": "a9a89f312e9e360ed84423b345a8884640698469", "head_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488", "worktree_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488"},
+    {"head": "a9a89f312e9e360ed84423b345a8884640698469", "head_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488", "worktree_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488"},
+    {"head": "a9a89f312e9e360ed84423b345a8884640698469", "head_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488", "worktree_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488"}
+  ],
+  "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e32_cross_company_and_cross_tenant_claim_is_refused_before_the_port",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e32_cross_company_and_cross_tenant_claim_is_refused_before_the_port'",
+  "exit_code": 0,
+  "stdout": "....                                                                     [100%]\n4 passed in 0.93s",
+  "parameterization": "Four synthetic scope cases",
+  "db_used": false,
+  "onec_used": false,
+  "secrets_read": false,
+  "synthetic_service": true,
+  "asserts_no_port_dispatch": true,
+  "result": "PASS_BOUNDED_OFFLINE_CROSS_SCOPE_REFUSAL",
+  "limitations": [
+    "No persisted queue row was created or inspected.",
+    "No 2-tenant x 2-company x distinct-base fixture was exercised.",
+    "No persisted queue-tamper refusal was exercised.",
+    "I15 overall remains NOT_RUN pending the full scoped persisted boundary and GPT adjudication."
+  ]
+}

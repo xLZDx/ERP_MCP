@@ -70,6 +70,7 @@ MUST NOT start until operator rebaseline.
   §4.3's deferred production write plane. The approved CT14 lifecycle is create-draft/read-back/post/unpost; hard
   delete, administrator identity, production/real-company writes and arbitrary COM execution remain forbidden.
   Record: Scope Freeze §8.2, [ADR-0009](adr/ADR-0009-private-test-writer.md), and requirement `S13-PRIVATE-WRITER-1`.
+- **2026-11-28 — remote 1C qualification installation wizard (explicit operator rebaseline).** Scope: resumable, guided L2 setup for an isolated remote disposable 1C copy, including infrastructure, signed exact-target binding, OAuth/ACL, Secure MCP Tunnel, manual ChatGPT app instructions, recovery journal and Admin Control Center checks. No production targets or production write path are added. See Scope Freeze §8.3 and [the UI/security contract](sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md).
 
 ## 3. Change classes
 

@@ -1,0 +1,73 @@
+{
+  "cleanup": {
+    "complete": false,
+    "cutoff_values_after": [
+      "2025-12-31 00:00:00+00:00"
+    ],
+    "expense": {
+      "bounded_identity_matches_after": 0,
+      "bounded_identity_matches_before": 0,
+      "deleted": true,
+      "no_persisted_identity_available": true
+    },
+    "expense_identity_remaining": 0,
+    "prior_positive_after": {
+      "count": 1,
+      "movements": {},
+      "posted": false
+    },
+    "receipt": {
+      "date_matches": false,
+      "deleted": false,
+      "marker_matches_before": 1,
+      "marker_matches_exactly": true,
+      "number_matches": false,
+      "refused_identity_mismatch": true
+    },
+    "receipt_marker_remaining": 1
+  },
+  "connect": "OK",
+  "cutoff_baseline_count": 1,
+  "cutoff_baseline_values": [
+    "2025-12-31 00:00:00+00:00"
+  ],
+  "cutoff_date_utc": "2025-12-31 00:00:00+00:00",
+  "error": "RECEIPT_DRAFT_MARKER_READBACK_FAILED",
+  "error_type": "RuntimeError",
+  "expense_marker": "S19-03 dependency test 87a74d26-a24f-420a-949f-31101013c10f",
+  "failed_step": "create_receipt_copy",
+  "post_expense_attempted": false,
+  "prior_positive_before": {
+    "count": 1,
+    "movements": {},
+    "posted": false
+  },
+  "receipt_marker": "c69f75e3-c0d0-4408-b456-06bd2804a495",
+  "receipt_unpost_attempts": 0,
+  "run_date_utc": "2026-11-24 07:00:00+00:00",
+  "scenario": "dependent_expense_blocks_receipt_unpost",
+  "source_expense": {
+    "bounded_lookup_exact_single": true,
+    "date": "2023-11-18 12:00:01+00:00",
+    "number": "0000-00000003",
+    "required_line_fields_filled": true,
+    "rows": 1
+  },
+  "source_expense_bounded_lookup_count": 1,
+  "source_receipt": {
+    "date": "2026-08-05 07:00:00+00:00",
+    "first_line_item_filled": true,
+    "first_line_quantity": "1",
+    "goods_rows": 10,
+    "header_dimensions_filled": true,
+    "number": "0000-00000166"
+  },
+  "standard_attributes_present": {
+    "Дата": true,
+    "Номер": true
+  },
+  "status": "CLEANUP_INCOMPLETE",
+  "step": "create_receipt_copy",
+  "target": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_20261124",
+  "writes_started": true
+}

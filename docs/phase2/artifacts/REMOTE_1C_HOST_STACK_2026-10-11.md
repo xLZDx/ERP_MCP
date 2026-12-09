@@ -17,6 +17,16 @@ ChatGPT --> OpenAI tunnel --> tunnel-client (Ivan) --> gateway :21000 --> sideca
    +--> browser login --> https://ivan.tail08f9f9.ts.net (Tailscale Funnel, port 443) --> test IdP :21080
 ```
 
+## Current Ivan MCP route selection (verified 2026-11-23)
+
+This dated route selection supersedes only the preferred/fallback paths in the historical 2026-10-11 snapshot above. The historical operator-reported calls remain historical evidence.
+
+- Preferred route: Cloudflare `https://ivan-erp-mcp.sptr.space/mcp`.
+- Fallback route: direct Tailscale `http://100.88.71.74:21000/mcp`.
+- Both MCP routes require an OIDC bearer token. Read-only SSH inspection of the allow-listed gateway settings showed the Cloudflare URL as `BAG_OAUTH_AUDIENCE`, the Tailscale URL in `BAG_OAUTH_ADDITIONAL_AUDIENCES`, and issuer `https://ivan-erp-mcp-idp.sptr.space/realms/erp-mcp-test`. No credential or token value was read.
+- The public OIDC discovery document returned that issuer. An unauthenticated `GET /mcp` to each route returned HTTP 401 with a Bearer `invalid_token` challenge and the protected-resource metadata URL. This proves reachability to the authentication gate, not an authenticated MCP tool call or health of every connector replica.
+- Keep Tailscale available as fallback. Do not change network settings. The private TEST writer endpoint must remain off public tunnels; this route note does not expand S16-04 acceptance.
+
 ## 2. Operator-reported result
 
 On 2026-10-11 the operator reported that the ChatGPT connector was created and that everything works, and pasted ChatGPT's own result of two calls through the connector: `system_status` PASS (read-only true, user `auditor`, 3 sources visible, row limit 200, adapters `ODATA_JSON_V3`, `ODATA_ATOM_V3`, `HTTP_QUERY_FALLBACK`; the payload's mode label reads `1c-production`, which is the gateway's own string and not evidence that production data is involved) and `sources_list` PASS (`onec-818ha-down`, `onec-818ha-drift`, `onec-818ha-reference`, all read-only). That ChatGPT output is the operator-supplied evidence for the ChatGPT path; the assistant did not independently see the ChatGPT login or those calls, and ChatGPT itself noted that the two calls prove the control methods, not data access per source.

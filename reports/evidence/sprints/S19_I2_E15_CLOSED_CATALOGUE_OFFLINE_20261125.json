@@ -1,0 +1,25 @@
+{
+  "run_id": "S19-I2-E15-CLOSED-CATALOGUE-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_catalogue_is_exactly_four_kinds_and_has_no_delete_or_payment_operation",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e15_catalogue_is_exactly_four_kinds_and_has_no_delete_or_payment_operation'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 0.94s",
+  "assertions": [
+    "ChangeKind is exactly CREATE_DRAFT, UPDATE_DRAFT, POST, UNPOST.",
+    "LedgerOperation has no DELETE, PAY, TRANSFER, or REMOVE name."
+  ],
+  "result": "PASS_BOUNDED_SYNTHETIC_CATALOGUE_ASSERTION",
+  "db_used": false,
+  "onec_used": false,
+  "service_used": false,
+  "port_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "Synthetic/offline catalogue assertion only.",
+    "No service or port behavior, persisted database, or 1C effects were exercised."
+  ]
+}

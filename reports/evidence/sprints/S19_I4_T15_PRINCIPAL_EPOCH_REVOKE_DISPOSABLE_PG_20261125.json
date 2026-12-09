@@ -1,0 +1,30 @@
+{
+  "run_id": "S19-I4-T15-PRINCIPAL-EPOCH-REVOKE-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_registry_sql.py::test_t15_revoke_of_a_claimed_repair_hands_the_target_lock_back_to_the_parent",
+  "source_blob": "334385e76c75dd2d947fd3667dc1cdc8832c1ffe",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "runner": "Existing tests/phase2/_pg_harness.disposable_cluster() provisions an invocation-owned loopback PostgreSQL cluster; target module's led fixture creates and cleans a per-test throwaway database.",
+  "inherited_test_dsn_present": false,
+  "command": "Set ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1 for the parent runner; the runner calls disposable_cluster(), passes its generated DSN only to the pytest child environment, and invokes: .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no tests/phase2/test_change_registry_sql.py::test_t15_revoke_of_a_claimed_repair_hands_the_target_lock_back_to_the_parent",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 6.42s",
+  "checks_bounded": [
+    "Synthetic approver principal epoch changes after re-registration.",
+    "Stale approval is swept before dispatch.",
+    "Claimed repair authorization is voided and its target lock returns to the parent."
+  ],
+  "db_used": true,
+  "onec_used": false,
+  "idp_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: owner fixture completed successfully; pytest process count 0 afterward; all remaining codex.g1.owner containers predate 2026-11-25 and were left untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_SYNTHETIC_PRINCIPAL_EPOCH_REVOCATION",
+  "limitations": [
+    "Actors and principal epoch are synthetic database fixtures, not real IdP principals.",
+    "No 1C or write-port mutation was exercised.",
+    "This does not establish live external identity-provider rotation or revocation."
+  ],
+  "preflight_note": "An initial wrapper invocation from the wrong working directory did not find the Python executable; no Python, pytest, or container started. The process/container guard was rechecked before the successful invocation."
+}

@@ -1,0 +1,22 @@
+{
+  "run_id": "S19-I9-E11-UNAVAILABLE-STOP-EFFECTS-OFFLINE-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_s12_exit_scenarios_offline.py::test_e11_unavailable_store_is_stop_effects_and_never_off_for_every_subject",
+  "source_blob": "2174b3843cbdad5ae6ea339dac0f5f13cc248488",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_s12_exit_scenarios_offline.py::test_e11_unavailable_store_is_stop_effects_and_never_off_for_every_subject'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 0.75s",
+  "result": "PASS_BOUNDED_STATE_MACHINE_STOP_EFFECTS",
+  "db_used": false,
+  "onec_used": false,
+  "service_runtime_used": false,
+  "secrets_read": false,
+  "limitations": [
+    "No COM or 1C runtime was exercised.",
+    "No in-flight writer was exercised.",
+    "No persistent system kill switch was exercised.",
+    "This is bounded state-machine stop-effects behavior only; I9 overall is not established by this node."
+  ]
+}

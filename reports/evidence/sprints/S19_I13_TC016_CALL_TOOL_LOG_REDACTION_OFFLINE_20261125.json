@@ -1,0 +1,31 @@
+{
+  "run_id": "S19-I13-TC016-CALL-TOOL-REDACTION-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_r2_us006_secret_provider_acceptance.py::test_tc016_call_tool_does_not_leak_secret_in_error_payload_or_logs",
+  "source_blob_at_head": "2874e8fb4cecf8d511ef47e2f5ac90772358d94d",
+  "source_worktree_blob": "2874e8fb4cecf8d511ef47e2f5ac90772358d94d",
+  "prior_exact_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "& .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_r2_us006_secret_provider_acceptance.py::test_tc016_call_tool_does_not_leak_secret_in_error_payload_or_logs'",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 0.75s",
+  "input_scope": "Synthetic credential-like value only; the value was not included in evidence output.",
+  "assertions": [
+    "Synthetic value is absent from the tool error payload.",
+    "Synthetic value is absent from captured error logs.",
+    "Request-controlled source_id is null in the sanitized error payload."
+  ],
+  "secret_provider_accessed": false,
+  "environment_secrets_read": false,
+  "idp_or_onec_accessed": false,
+  "actual_protected_store": "NOT_RUN",
+  "live_rotation": "NOT_RUN",
+  "live_revocation": "NOT_RUN",
+  "result": "PASS_BOUNDED_SYNTHETIC_TOOL_ERROR_AND_LOG_REDACTION",
+  "limitations": [
+    "This covers a synthetic tool error/log redaction path only; it does not inspect the protected secret store or runtime access policy.",
+    "No live credential rotation or revocation was performed.",
+    "This complements the separately accepted TC016 value-classifier node and is not a repeat of that exact node.",
+    "I13 overall remains PARTIAL."
+  ]
+}

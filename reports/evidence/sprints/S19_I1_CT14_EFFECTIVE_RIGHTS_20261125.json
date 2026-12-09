@@ -1,0 +1,292 @@
+{
+  "run_id": "S19-I1-CT14-5b480863-4047-46c5-8a0b-b2ab9cdaa48a",
+  "task": "S19-03 I1 current-lane effective rights",
+  "exact_head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "clone_path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+  "clone_db_sha256_before": "14C4893F4AC42A8CE18BA31938721517FB96007ACD3EDC05E2D7CB191105D823",
+  "scripts": {
+    "effective_rights_sha256": "FB7368CF9E3C297139A8670A5B78D7B106566CB2A9798D08D9056BAC8593A87B",
+    "rights_xml_sha256": "C121993AA4F26F666C4EE09B9B843E4EFC846C60D1605FCD043B9EDFBC77AE91"
+  },
+  "command": "& .\\.venv\\Scripts\\python.exe testlane\\onec_extension\\scripts\\ct14_effective_rights.py",
+  "exit_code": 0,
+  "output": {
+    "roles": [
+      "CT14Писатель",
+      "ЗапускВнешнегоСоединения"
+    ],
+    "committed_objects": 57,
+    "mismatch": {},
+    "extra_effective_beyond_committed": {},
+    "listed_but_not_effective": {},
+    "effective": {
+      "AccountingRegister.Хозрасчетный": [
+        "Read"
+      ],
+      "AccumulationRegister.БСО": [
+        "Read"
+      ],
+      "AccumulationRegister.ЗакупленныеТоварыКомитентов": [
+        "Read"
+      ],
+      "AccumulationRegister.Импорт": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСВключенныйВСтоимость": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСЗаписиКнигиПокупок_МД": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСЗаписиКнигиПродаж_МД": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСКосвенныеРасходы": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСНачисленный": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСПоПриобретеннымЦенностям": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСПредъявленный": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСПредъявленныйРеализация0": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСРаздельныйУчет": [
+        "Read"
+      ],
+      "AccumulationRegister.НДСпоОСиНМА": [
+        "Read"
+      ],
+      "AccumulationRegister.ОплатыОСДляУСН": [
+        "Read"
+      ],
+      "AccumulationRegister.ПодоходныйНалогУдержанныйУИсточникаВыплаты": [
+        "Read"
+      ],
+      "AccumulationRegister.ПрочиеРасчеты": [
+        "Read"
+      ],
+      "AccumulationRegister.РасходыПриУСН": [
+        "Read"
+      ],
+      "AccumulationRegister.СведенияОбИнвестициях": [
+        "Read"
+      ],
+      "AccumulationRegister.Услуги": [
+        "Read"
+      ],
+      "Catalog.Валюты": [
+        "Read"
+      ],
+      "Catalog.ДоговорыКонтрагентов": [
+        "Read"
+      ],
+      "Catalog.ИдентификаторыОбъектовМетаданных": [
+        "Read"
+      ],
+      "Catalog.Контрагенты": [
+        "Read"
+      ],
+      "Catalog.Номенклатура": [
+        "Read"
+      ],
+      "Catalog.Организации": [
+        "Read"
+      ],
+      "Catalog.Склады": [
+        "Read"
+      ],
+      "Constant.ОграничиватьДоступНаУровнеЗаписейУниверсально": [
+        "Read"
+      ],
+      "Constant.ПервоеОбновлениеДоступаЗавершилось": [
+        "Read"
+      ],
+      "Document.ПоступлениеТоваровУслуг": [
+        "Insert",
+        "Posting",
+        "Read",
+        "UndoPosting",
+        "Update"
+      ],
+      "Document.СчетФактураПолученный": [
+        "Read"
+      ],
+      "InformationRegister.ЖурналУчетаСчетовФактур": [
+        "Read"
+      ],
+      "InformationRegister.ИмпортТоваровТаможенныйСоюз": [
+        "Read"
+      ],
+      "InformationRegister.КурсыВалют": [
+        "Read"
+      ],
+      "InformationRegister.МестонахождениеОСБухгалтерскийУчет": [
+        "Read"
+      ],
+      "InformationRegister.НастройкаВремениДокументов": [
+        "Read"
+      ],
+      "InformationRegister.НачислениеАмортизацииОСБухгалтерскийУчет": [
+        "Read"
+      ],
+      "InformationRegister.НачислениеАмортизацииОСНалоговыйУчет": [
+        "Read"
+      ],
+      "InformationRegister.НачислениеАмортизацииОССпециальныйКоэффициентНалоговыйУчет": [
+        "Read"
+      ],
+      "InformationRegister.ПараметрыАмортизацииОСБухгалтерскийУчет": [
+        "Read"
+      ],
+      "InformationRegister.ПараметрыАмортизацииОСНалоговыйУчет": [
+        "Read"
+      ],
+      "InformationRegister.ПервоначальныеСведенияОСБухгалтерскийУчет": [
+        "Read"
+      ],
+      "InformationRegister.ПервоначальныеСведенияОСНалоговыйУчет": [
+        "Read"
+      ],
+      "InformationRegister.ПервоначальныеСведенияОСНалоговыйУчетУСН": [
+        "Read"
+      ],
+      "InformationRegister.РасшифровкаКУДиР": [
+        "Read"
+      ],
+      "InformationRegister.РублевыеСуммыДокументовВВалюте": [
+        "Read"
+      ],
+      "InformationRegister.СобытияОСОрганизаций": [
+        "Read"
+      ],
+      "InformationRegister.СостоянияОСОрганизаций": [
+        "Read"
+      ],
+      "InformationRegister.СостоянияОСОрганизацийНУ": [
+        "Read"
+      ],
+      "InformationRegister.СпособыОтраженияРасходовПоАмортизацииОСБухгалтерскийУчет": [
+        "Read"
+      ],
+      "InformationRegister.СчетаБухгалтерскогоУчетаОС": [
+        "Read"
+      ],
+      "InformationRegister.ЦеныНоменклатуры": [
+        "Read"
+      ],
+      "Sequence.ДокументыОрганизаций": [
+        "Read",
+        "Update"
+      ],
+      "SessionParameter.ВыполняетсяОбновлениеИБ": [
+        "Get"
+      ],
+      "SessionParameter.ОграничениеДоступаНаУровнеЗаписейУниверсально": [
+        "Get"
+      ],
+      "SessionParameter.ОтключениеОбновленияКлючейДоступа": [
+        "Get"
+      ],
+      "SessionParameter.ПараметрыОбработчикаОбновления": [
+        "Get"
+      ],
+      "Document.ПоступлениеТоваровУслуг.Attribute.CT14ИдентификаторИзменения": [],
+      "Document.ПоступлениеТоваровУслуг.Attribute.CT14ХешИзменения": []
+    },
+    "effective_forbidden_anywhere": {}
+  },
+  "direct_denial": {
+    "existing_source_case": "testlane/onec_extension/scripts/ct14_measure.py phase_a A6_add_* and A7_delete_receipt",
+    "wrapper_notes": [
+      {
+        "command": "PowerShell here-string | .venv\\\\Scripts\\\\python.exe - (targeted A6 snippet)",
+        "exit_code": 1,
+        "cause": "Exception escaped before wrapper serialization; platform denial occurred at ПлатежноеПоручение.СоздатьДокумент() before Записать.",
+        "error_excerpt": "pywintypes.com_error: (-2147352567, 'Exception occurred.', (1001, '1C:Enterprise 8.3.27.2342', 'Access violation!', None, 0, 0), None)",
+        "rights_precheck_false": true,
+        "direct_denial_result": "ACCESS_DENIED_AT_CONSTRUCTOR",
+        "payment_document": "ПлатежноеПоручение"
+      },
+      {
+        "command": "PowerShell here-string | .venv\\\\Scripts\\\\python.exe - (targeted A7 delete snippet)",
+        "exit_code": 1,
+        "cause": "Delete attempt and fresh readback ran; wrapper failed afterward while serializing because evidence direct_denial was null.",
+        "error_excerpt": "TypeError: 'NoneType' object does not support item assignment",
+        "action_result_serialization": "NOT_CAPTURED_BY_WRAPPER"
+      }
+    ],
+    "access_denied_events": [
+      {
+        "observed_by": "ct14_denied.py 3",
+        "exit_code": 0,
+        "timestamp_utc": "2026-11-25 14:12:33+00:00",
+        "metadata": "Документ.ПлатежноеПоручение"
+      },
+      {
+        "observed_by": "ct14_denied.py 3",
+        "exit_code": 0,
+        "timestamp_utc": "2026-11-25 14:13:52+00:00",
+        "metadata": "Документ.ПоступлениеТоваровУслуг"
+      }
+    ],
+    "delete_readback": {
+      "method": "separate fresh admin COM query using exact existing receipt marker; no delete retry",
+      "marker_count": 1,
+      "posted": false,
+      "nonzero_movements": {},
+      "process_guard": "NO_1C_PROCESSES"
+    },
+    "unattempted": {
+      "РКО_add": "NOT_RUN; first A6 create call raised before loop advanced",
+      "other_payment_docs": "NOT_RUN"
+    }
+  },
+  "rights_summary": {
+    "measurement_command": "& .\\.venv\\Scripts\\python.exe testlane\\onec_extension\\scripts\\ct14_effective_rights.py",
+    "exit_code": 0,
+    "roles": [
+      "CT14Писатель",
+      "ЗапускВнешнегоСоединения"
+    ],
+    "committed_objects": 57,
+    "mismatch_count": 0,
+    "extra_effective_beyond_committed": {},
+    "listed_but_not_effective": {},
+    "effective_forbidden_anywhere": {},
+    "marker_attribute_effective_rights": {
+      "Document.ПоступлениеТоваровУслуг.Attribute.CT14ИдентификаторИзменения": [],
+      "Document.ПоступлениеТоваровУслуг.Attribute.CT14ХешИзменения": []
+    }
+  },
+  "installation_evidence": {
+    "source": "reports/evidence/sprints/S19_CT14_DEPENDENCY_GUARD_20261125.json",
+    "active_extension_readback": {
+      "extensions": [
+        [
+          "CT14Cust",
+          true
+        ]
+      ],
+      "attr_count": 75,
+      "ct14_attrs": [
+        "CT14ИдентификаторИзменения",
+        "CT14ХешИзменения"
+      ],
+      "ct14_roles": [
+        "CT14Писатель"
+      ],
+      "query_on_attr": "OK"
+    },
+    "compiled_clone_db_pre_scenarios_sha256": "14E91C36632A1646B608596A5138FB0704BB698654D2B29A7C1E3E05919E47CE"
+  },
+  "clone_db_sha256_after": "1135CA27A5E1E713CD967124DB670DD7371975CA9252C8561C3E2530DFAFA614",
+  "clone_db_bytes_after": 4385914880,
+  "effective_rights_status": "PASS_BOUNDED: all 57 Rights.xml object rights match the live ПравоДоступа results; no extra, missing, or forbidden effective rights reported.",
+  "i1_overall": "PARTIAL: effective-rights measurement passed and A6/A7 denial evidence exists; RКО direct attempt was NOT_RUN, and wrapper exit failures are retained."
+}

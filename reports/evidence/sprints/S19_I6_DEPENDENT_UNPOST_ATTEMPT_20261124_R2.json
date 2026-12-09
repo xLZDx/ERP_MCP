@@ -1,0 +1,30 @@
+{
+  "cleanup": {
+    "attempted": false,
+    "not_needed": true,
+    "reason": "runner verified no writes were started"
+  },
+  "connect": "OK",
+  "cutoff_baseline_count": 1,
+  "cutoff_baseline_values": [
+    "2025-12-31 00:00:00+00:00"
+  ],
+  "error": "decoding to str: need a bytes-like object, int found",
+  "error_type": "TypeError",
+  "failed_step": "preflight",
+  "post_expense_attempted": false,
+  "prior_positive_before": {
+    "count": 1,
+    "movements": {},
+    "posted": false
+  },
+  "receipt_unpost_attempts": 0,
+  "scenario": "dependent_expense_blocks_receipt_unpost",
+  "standard_attributes_present": {
+    "Дата": true,
+    "Номер": true
+  },
+  "status": "ERROR",
+  "target": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_20261124",
+  "writes_started": false
+}

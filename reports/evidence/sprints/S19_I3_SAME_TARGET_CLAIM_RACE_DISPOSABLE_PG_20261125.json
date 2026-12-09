@@ -1,0 +1,24 @@
+{
+  "run_id": "S19-I3-SAME-TARGET-CLAIM-RACE-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "head_source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "worktree_test_blob": "e53212f6a44c9b85c72fc4db3fb0b7db233f01e7",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_concurrent_same_target_claim_waits_for_commit_then_refuses_second_claim",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_concurrent_same_target_claim_waits_for_commit_then_refuses_second_claim'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 17.41s",
+  "asserted_race": "Transaction one claims and holds the same target lock; a concurrent second claim waits for transaction one to commit and then is refused with LOCK_BUSY.",
+  "db_used": true,
+  "onec_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: invocation-owned PostgreSQL fixture returned successfully; zero Python processes matched this test path afterward; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched. Other Python test processes from a separate project were observed and left untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_SAME_TARGET_CLAIM_SERIALIZATION",
+  "limitations": [
+    "This is a persisted database claim/lock race; it does not test approval changes or target-version mutation within the race.",
+    "Does not establish atomic compare-and-write at the real writer effect boundary or concurrent 1C changes.",
+    "No real IdP, service runtime, write-port, COM or 1C was exercised.",
+    "This is one bounded I3 race component; I3 remains PARTIAL."
+  ]
+}

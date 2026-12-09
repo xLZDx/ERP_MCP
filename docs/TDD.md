@@ -14,9 +14,10 @@ The first production scope is 1C. ERP and Ferma production adapters reuse the sa
 later. Ferma is already part of the committed **test/assurance** scope as an independent synthetic
 scenario/oracle source; this does not make Ferma a production data adapter.
 
-The current scope is frozen except for the explicit 2026-10-22 test-only private writer rebaseline
-recorded in `SCOPE_FREEZE_BASELINE_2026-10-06.md` §8.2 and ADR-0009. No other feature/scenario/
-integration family is promoted.
+The scope is frozen except for the explicit 2026-10-22 test-only private writer rebaseline and the
+2026-11-28 remote L2 qualification installation wizard rebaseline recorded in
+`SCOPE_FREEZE_BASELINE_2026-10-06.md` §§8.2–8.3 and ADR-0009. No production write, adapter family,
+or general-purpose deployment capability is promoted.
 
 ## 2. Problem statement
 
@@ -294,6 +295,28 @@ evidence proves its outcome; timeout, restart or lease expiry never authorizes a
 and physical COM contracts require separate disposable qualification. Admission stays disabled and
 readiness stays `NOT_READY` until both qualify. This requirement does not change production NFR-S3
 or authorize a public write route. See ADR-0009 and the S12/S13/S14 phase-two contracts.
+
+### FR-L Remote L2 qualification installation wizard (operator rebaseline 2026-11-28)
+
+Provide a resumable, question-by-question installer for an isolated remote qualification host. It
+ships separate Windows 10/11 and Linux launchers (Windows uses Docker Desktop in Linux-containers
+mode; Linux uses Docker Engine/Compose) and guides the operator through private infrastructure placement, a disposable real-1C source using an
+approved least-privilege adapter, separate IdP data/Admin identities and exact source/company ACLs,
+OpenAI Secure MCP Tunnel setup, ChatGPT custom-app registration instructions, and Admin Control
+Center verification. It reports installation, reachability, authentication, authorization, tool
+discovery, and qualification as distinct evidence states. It must refuse production targets, keep
+database services private, use the approved secret provider, and keep public MCP read-only. Creating
+an OpenAI tunnel or ChatGPT custom app is a manual guided step unless a supported account API is
+verified; local tunnel health is not evidence of app registration. L2 evidence is not production
+approval. Before credentials/probes, verify owner-issued attestation for exact disposable clone
+identity and canonical full HTTPS publication URL including alias/path, expected metadata fingerprint,
+source identity, environment, owner and expiry against pinned trust. After a bounded metadata probe,
+refuse fingerprint/clone-marker mismatch before registration, grants or business reads. Start a
+minimal tunnel before OAuth metadata discovery, then validate exact origins, configure tunnel-client
+v0.0.21+ forwarding flags for split origins, and complete ChatGPT OAuth as the expected principal.
+Persist progress only in a private non-secret journal protected by an OS single-run lock; record
+intent/result around side effects and reconcile observed state before retry or crash recovery. Never
+blind-replay provisioning. See `docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md` and sprint RQW-01–03.
 
 ## 7. Non-functional requirements
 

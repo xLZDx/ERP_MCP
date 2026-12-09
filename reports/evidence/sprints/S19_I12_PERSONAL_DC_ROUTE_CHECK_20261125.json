@@ -1,0 +1,28 @@
+{
+  "schema": "erp-mcp-s19-i12-personal-dc-route-check-v1",
+  "observed_date": "2026-11-25",
+  "scope": "read-only route discovery only; no ERP business data, credentials, or 1C writes",
+  "direct_razer_mcp": {
+    "system_status": {"is_error": true, "error": "MCP -32603 Internal error"},
+    "sources_list": {"is_error": true, "error": "MCP -32603 Internal error"}
+  },
+  "personal_dc": {
+    "health": {"ok": true, "name": "Personal DC", "version": "0.1.0", "platform": "Windows-11-10.0.26300-SP0"},
+    "ssh_alias_hostname_checks": [
+      {"alias": "vmi3310527", "command": "hostname", "exit_code": 0, "stdout": "vmi3310527"},
+      {"alias": "vmi3515346", "command": "hostname", "exit_code": 0, "stdout": "vmi3515346"},
+      {"alias": "vmi3591507", "command": "hostname", "exit_code": 0, "stdout": "vmi3591507"}
+    ],
+    "ssh_config_read": {
+      "path": "C:\\Users\\koros\\.ssh\\config",
+      "result": "refused",
+      "error": "Protected path component: .ssh"
+    }
+  },
+  "assessment": {
+    "razer_alias_mapping": "NOT_ESTABLISHED",
+    "razer_absence": "NOT_ESTABLISHED",
+    "authenticated_target_binding": "NOT_ESTABLISHED",
+    "next_action": "continue only through a positively identified authorized Razer endpoint; do not infer a mapping from opaque aliases"
+  }
+}

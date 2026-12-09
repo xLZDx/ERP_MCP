@@ -404,6 +404,54 @@ def test_private_gateway_binds_the_exact_s14_port_and_apply_runs_off_loop(monkey
     assert loop_observations == [False]
 
 
+def test_private_gateway_refuses_test_unpost_before_service_or_com_apply(monkeypatch):
+    """Prove unsupported-operation fail-closed; this does not qualify dependent-document UNPOST."""
+    from business_ai_gateway.phase2.change.types import ChangeKind
+
+    env = _retarget_env(build_env())
+    snapshot = propose(env)
+    receipt = env.store.get(snapshot.change_id)
+    assert receipt is not None
+    unpost_proposal = SimpleNamespace(kind=ChangeKind.UNPOST)
+    unpost_receipt = replace(receipt, proposal=unpost_proposal)
+    monkeypatch.setattr(
+        env.change_service, "status",
+        lambda _requester, _change_id: Result.success(unpost_receipt),
+    )
+
+    service_apply_calls = []
+    original_apply = env.change_service.apply
+
+    def observed_service_apply(*args, **kwargs):
+        service_apply_calls.append((args, kwargs))
+        return original_apply(*args, **kwargs)
+
+    monkeypatch.setattr(env.change_service, "apply", observed_service_apply)
+    com_apply_calls = []
+    original_com_apply = S14ComDraftApplyPort.apply
+
+    def observed_com_apply(port, *args, **kwargs):
+        com_apply_calls.append((args, kwargs))
+        return original_com_apply(port, *args, **kwargs)
+
+    monkeypatch.setattr(S14ComDraftApplyPort, "apply", observed_com_apply)
+    lane_events = []
+    app = _gateway(env, s14_apply_port=_s14_port(_lane(events=lane_events)))
+
+    with _initialized_client(app) as (client, session):
+        response = _rpc(client, _headers(), "tools/call", {
+            "name": "apply", "arguments": {"change_id": str(snapshot.change_id)},
+        }, request_id=4, session=session)
+
+    assert response.status_code == 200, response.text
+    error = response.json()["result"]["structuredContent"]
+    assert error["isError"] is True
+    assert error["error"]["code"] == "SHAPE_NOT_QUALIFIED"
+    assert service_apply_calls == []
+    assert com_apply_calls == []
+    assert lane_events == []
+
+
 def test_s14_apply_port_calls_existing_executor_with_approved_test_claim(monkeypatch):
     import erp_mcp_s16.com_apply_port as s16_com
     env = _retarget_env(build_env())

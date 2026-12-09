@@ -1,0 +1,31 @@
+{
+  "run_id": "S19-I15-RLS-SCOPE-GRANTS-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_rls_tenant_isolation_and_scope_grants",
+  "source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "runner": "Existing test fixture with ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1 and ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE=1; fixture refuses inherited ERP_PHASE2_TEST_DSN and provisions a uniquely named loopback-only PostgreSQL cluster, then a per-test throwaway database.",
+  "inherited_dsn_present": false,
+  "docker_server_version": "29.9.2",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_rls_tenant_isolation_and_scope_grants'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 13.88s",
+  "disposable_lifecycle": {
+    "created_by_existing_fixture": true,
+    "throwaway_database_per_test": true,
+    "cleanup_result": "PASS: test command returned zero; fixture finally block verified ownership label and removed its unique container and anonymous volume; no new container remained after execution.",
+    "post_run_owned_containers": "All listed codex.g1.owner containers were created before 2026-11-19; none was touched.",
+    "post_run_pytest_process_count": 0
+  },
+  "db_used": true,
+  "onec_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "result": "PASS_BOUNDED_PERSISTED_RLS_SCOPE_GRANTS",
+  "limitations": [
+    "Exercises two tenant/company pairs only; not the full two-tenant by two-company matrix with distinct bases.",
+    "Does not test persisted queue-payload tampering.",
+    "Does not exercise service or write-port boundaries.",
+    "I15 overall remains NOT_RUN pending full scoped persisted-boundary evidence and GPT adjudication."
+  ]
+}

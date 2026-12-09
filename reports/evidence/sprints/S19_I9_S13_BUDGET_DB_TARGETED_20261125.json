@@ -1,0 +1,31 @@
+{
+  "run_id": "S19-I9-DB-933e8f5f-7037-4de7-bb3b-e71ef2f7a9e5",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "command": " .venv\\Scripts\\python.exe -m pytest -q -s tests/phase2/test_s13_budget_reservation_concurrency.py::test_amount_limit_boundary_admits_exactly_k_of_n_processes[limit-minus-one-unit] tests/phase2/test_s13_budget_reservation_concurrency.py::test_amount_limit_boundary_admits_exactly_k_of_n_processes[exactly-limit] tests/phase2/test_s13_budget_reservation_concurrency.py::test_amount_limit_boundary_admits_exactly_k_of_n_processes[limit-plus-one-unit] tests/phase2/test_s13_budget_reservation_concurrency.py::test_count_limit_boundary_admits_exactly_k_of_n_processes[count-limit-minus-one] tests/phase2/test_s13_budget_reservation_concurrency.py::test_count_limit_boundary_admits_exactly_k_of_n_processes[count-exactly-limit] tests/phase2/test_s13_budget_reservation_concurrency.py::test_count_limit_boundary_admits_exactly_k_of_n_processes[count-limit-plus-one] tests/phase2/test_s13_budget_reservation_concurrency.py::test_abandoned_reserver_releases_its_capacity_to_the_waiters[rollback] tests/phase2/test_s13_budget_reservation_concurrency.py::test_abandoned_reserver_releases_its_capacity_to_the_waiters[kill] tests/phase2/test_s13_budget_reservation_concurrency.py::test_same_change_claimed_by_several_processes_reserves_exactly_once",
+  "node_ids": [
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_amount_limit_boundary_admits_exactly_k_of_n_processes[limit-minus-one-unit]",
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_amount_limit_boundary_admits_exactly_k_of_n_processes[exactly-limit]",
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_amount_limit_boundary_admits_exactly_k_of_n_processes[limit-plus-one-unit]",
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_count_limit_boundary_admits_exactly_k_of_n_processes[count-limit-minus-one]",
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_count_limit_boundary_admits_exactly_k_of_n_processes[count-exactly-limit]",
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_count_limit_boundary_admits_exactly_k_of_n_processes[count-limit-plus-one]",
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_abandoned_reserver_releases_its_capacity_to_the_waiters[rollback]",
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_abandoned_reserver_releases_its_capacity_to_the_waiters[kill]",
+    "tests/phase2/test_s13_budget_reservation_concurrency.py::test_same_change_claimed_by_several_processes_reserves_exactly_once"
+  ],
+  "exit_code": 0,
+  "source_blobs": {
+    "tests/phase2/test_s13_budget_reservation_concurrency.py": "2b7ec864036a71e367efb5ba18c0a42b546f4271",
+    "tests/phase2/_pg_harness.py": "69764cca757c17cd3e397125439c89417e3acb0e",
+    "tests/phase2/_s13_budget_worker.py": "a97aba947989860a0708f86aeb43b14c8462f4ba",
+    "tests/phase2/test_change_ledger_sql.py": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+    "db/phase2/008_change_hardening_b.sql": "f6796963b3f327e0adbeacf7e7fb7d72226f7d12"
+  },
+  "lane": "existing _pg_harness.disposable_cluster; invocation-owned PostgreSQL 16; random owner label; loopback-only port; ephemeral DSN passed only to pytest child; each selected test creates/deletes unique g1x_* database",
+  "stdout_sanitized": ".........\n9 passed in 157.44s (0:02:37)\n",
+  "stderr_sanitized": "",
+  "cleanup_error": null,
+  "post_run_fixture_containers": [],
+  "scope_limit": "DB reservation concurrency/recovery only; does not exercise the I9 kill switch at an in-flight 1C COM effect or qualify production writer behavior",
+  "first_attempt": "Wrapper-only preflight stopped before cluster/test because explicit disposable-cluster opt-in was omitted; no node started and no container remained. Corrected wrapper set only ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1."
+}

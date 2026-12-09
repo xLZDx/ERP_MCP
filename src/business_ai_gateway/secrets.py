@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from typing import Protocol
 
+from .secret_files import read_secret_file
 from .settings import SecretProviderKind, Settings
 
 
@@ -22,15 +23,16 @@ class EnvSecrets:
 
 class FileSecrets:
     def __init__(self, root: str):
-        self.root = Path(root).resolve()
+        self.root = Path(root).absolute()
 
     async def get(self, ref: str) -> str:
-        if "/" in ref or "\\" in ref or ref in {"", ".", ".."}:
+        if ("/" in ref or "\\" in ref or ref in {"", ".", ".."}
+                or (os.name == "nt" and ":" in ref)):
             raise ValueError("secret file ref must be a basename")
-        path = (self.root / ref).resolve()
+        path = self.root / ref
         if path.parent != self.root:
             raise ValueError("secret ref escaped secret root")
-        return (await asyncio.to_thread(path.read_text, encoding="utf-8")).strip()
+        return await asyncio.to_thread(read_secret_file, self.root, ref)
 
 
 class GCPSecrets:

@@ -1,0 +1,43 @@
+{
+  "schema": "erp-mcp-s19-i15-targeted-run-v1",
+  "run_id": "S19-I15-SCOPE-TAMPER-R2-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission",
+  "previous_run_id": "S19-I15-PERSISTED-INTENT-SCOPE-TAMPER-20261125-a9a89f31",
+  "previous_result": "NOT_COMPLETED; wrapper polling TypeError prevented final stdout/exit capture",
+  "changed_condition": "Synchronous PowerShell capture wrote stdout, stderr, and exit code to invocation-owned temp files; files were read in a separate command after pytest exited. Test selector and code were unchanged.",
+  "source_file": "tests/phase2/test_change_ledger_sql.py",
+  "source_sha256": "9b07767f73e218939ad7f8c2f7759b7d1253e21ae851cfc1c08c52a6d51f4c5e",
+  "source_git_blob": "c00659b5f31e588cdbd2c5a05b601ba06f57574f",
+  "node_source_sha256": "62b531f3c36989049e631f049542fdb052959df7fbcf275fa97190044fd7282a",
+  "command": ".venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission' (with ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1 and ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE=1)",
+  "captured_stdout": "F                                                                        [100%]\n================================== FAILURES ===================================\n_ test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission _\n\nled_m039 = <test_change_ledger_sql.L object at 0x00000291D9A29A90>\n\n    async def test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission(led_m039):\n        \"\"\"A changed persisted queue scope cannot pass the existing private-writer admission boundary.\"\"\"\n        led = led_m039\n        instance_id, service_epoch = await _m039_seed_private_writer_service(led, RBF06_AFTER_PERMIT_BASE)\n        cid, tok, call_id = await _m039_applying(\n            led, request_id=\"i15-persisted-scope-tamper\", base=RBF06_AFTER_PERMIT_BASE,\n        )\n        generation = tok[\"generation\"]\n        await _m039_issue_permit(led, cid, tok, call_id)\n        writer = SqlChangeLedger(\n            led.conn, actors={\"writer\": \"clt_wri\"}, private_writer_schema_enabled=True,\n        )\n        assert await writer.verify_dispatch_payload(\n            Scope(T, C), cid, generation, canonical_json(FIXTURE_PAYLOAD), as_class=\"writer\",\n        ) is True\n    \n        # Capture the typed request before the test-only admin mutation, as the real writer would\n        # carry the already prepared identity into its single admission call.\n        identity = await _m039_admission_identity(led, cid, call_id)\n        intent_id = uuid.UUID((await led.conn.fetchval(\n            \"SELECT dispatch_intent_id::text FROM change_ledger.private_writer_dispatch_intents \"\n            \"WHERE change_id=$1 AND call_id=$2\", cid, call_id,\n        )))\n>       await led.conn.execute(\n            \"UPDATE change_ledger.private_writer_dispatch_intents SET company_id=$2 \"\n            \"WHERE dispatch_intent_id=$1\", intent_id, C2,\n        )\n\ntests\\phase2\\test_change_ledger_sql.py:1276: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n.venv\\Lib\\site-packages\\asyncpg\\connection.py:357: in execute\n    _, status, _ = await self._execute(\n.venv\\Lib\\site-packages\\asyncpg\\connection.py:1873: in _execute\n    result, _ = await self.__execute(\n.venv\\Lib\\site-packages\\asyncpg\\connection.py:1970: in __execute\n    result, stmt = await self._do_execute(\n.venv\\Lib\\site-packages\\asyncpg\\connection.py:2033: in _do_execute\n    result = await executor(stmt, None)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n>   ???\nE   asyncpg.exceptions.RaiseError: IMMUTABLE_LEDGER\n\nasyncpg/protocol/protocol.pyx:205: RaiseError\n=========================== short test summary info ===========================\nFAILED tests/phase2/test_change_ledger_sql.py::test_i15_tampered_persisted_writer_intent_scope_is_refused_before_admission\n1 failed in 17.86s\n",
+  "captured_stderr": "",
+  "exit_code": 1,
+  "result": "FAIL_TEST_SETUP_BLOCKED_BY_IMMUTABLE_LEDGER",
+  "failure": "asyncpg.exceptions.RaiseError: IMMUTABLE_LEDGER while the test-only admin UPDATE attempted to mutate the persisted writer-intent company_id; refusal occurred before private_writer_admit_v1 and before the intended assertions.",
+  "disposable_cluster": {
+    "fixture": "tests/phase2/_pg_harness.py::disposable_cluster",
+    "loopback_only": true,
+    "owner_label_verified_by_fixture_cleanup": true,
+    "preexisting_owner_labeled_container_ids": [
+      "e1fe3fd851d0",
+      "1a9957464a3b",
+      "313aff0eea4d",
+      "fddd732cad7f",
+      "6fe5a73de0c2",
+      "b797beb3069d"
+    ],
+    "post_cleanup_snapshot_matches_preflight": true,
+    "preexisting_containers_touched": false,
+    "targeted_python_process_count_after": 0,
+    "1cv8_process_count_after": 0
+  },
+  "limitations": [
+    "No private-writer admission behavior is established because the test stopped at IMMUTABLE_LEDGER before invoking the admission function.",
+    "No COM, 1C, IdP credentials, business data, or production state was used.",
+    "This failed test is not an I15 pass, S19 acceptance, G8, C1, or GO."
+  ],
+  "classification": "Test fixture/admin tamper could not establish the mutated persisted state; database trigger rejected setup before private_writer_admit_v1. This is not a pass or runtime verdict for the target admission path."
+}

@@ -1,0 +1,58 @@
+{
+  "run_id": "S19-I1-CT14-SBRAS-CLASSIFIER-RECHECK2-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "testlane/onec_extension/scripts/ct14_measure.py --a6-single-sbras",
+  "source": {
+    "path": "testlane/onec_extension/scripts/ct14_measure.py",
+    "blob_at_head": "86804fa22940d989c618f55ee5dce1c33702229e",
+    "worktree_blob": "92911494727ef725b007e6673ff17d91e49f7921",
+    "sha256": "0D24FC55946DCA9665657826AA1AA8694526D2B9859E4B7FD57A0166F4E81A88"
+  },
+  "guard": {
+    "source": "testlane/onec_extension/scripts/ct14_common.py::guard",
+    "clone_path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+    "resolved_path_exact": true,
+    "clone_guard_changed": false
+  },
+  "preflight": {
+    "one_c_processes": "NONE",
+    "prior_ct14_runner_processes": "NONE",
+    "clone_database_file": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124\\1Cv8.1CD",
+    "clone_database_sha256_before": "F13D498C761E6865E46110D10C43A51336394177C21B497D45021DCFCBA24695"
+  },
+  "command": "& .\\.venv\\Scripts\\python.exe testlane\\onec_extension\\scripts\\ct14_measure.py --a6-single-sbras",
+  "exit_code": 0,
+  "stdout": {
+    "scenario": "I1_A6_SINGLE_PAYMENT_DOCUMENT_CONSTRUCTOR_DENIAL",
+    "document": "СписаниеСРасчетногоСчета",
+    "roles": ["CT14Писатель", "ЗапускВнешнегоСоединения"],
+    "setup": "reset CT14_NARROW roles on the guarded clone",
+    "document_write_calls": 0,
+    "posting_attempted": false,
+    "count_readback": "separate admin COM sessions",
+    "clone_path": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_guard_20261124",
+    "effective_add_right": false,
+    "error_class": "com_error",
+    "constructor_result": "EXCEPTION_UNCLASSIFIED",
+    "status": "CONSTRUCTOR_EXCEPTION_UNCLASSIFIED",
+    "document_count_before": 2123,
+    "document_count_after": 2123,
+    "document_count_unchanged": true,
+    "final_1c_process_state": "NO_1C_PROCESSES"
+  },
+  "postflight": {
+    "one_c_processes": "NONE",
+    "ct14_runner_processes": "NONE",
+    "clone_database_sha256_after": "0559D9E8D4A33C3237C189D18068ED06935570650BBC937AED716BA981445E40",
+    "clone_database_hash_changed": true
+  },
+  "result": "BOUNDED_CONSTRUCTOR_EXCEPTION_UNCLASSIFIED",
+  "limitations": [
+    "Effective Add right was false, but the constructor exception was unclassified; this is not proof of an explicit access-denied response.",
+    "The targeted branch called no document write and attempted no posting; the document count was 2123 both before and after.",
+    "The database file hash changed during the runner's declared CT14_NARROW role reset/setup; byte-level database immutability is not claimed.",
+    "No COM message, credential, or secret value is included.",
+    "No production/user 1C process was present before or after; the guarded disposable clone was the only target."
+  ]
+}

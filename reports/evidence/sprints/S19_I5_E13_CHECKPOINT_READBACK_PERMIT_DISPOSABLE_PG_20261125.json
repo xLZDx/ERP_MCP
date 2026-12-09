@@ -1,0 +1,27 @@
+{
+  "run_id": "S19-I5-E13-CHECKPOINT-READBACK-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_begin_apply_then_permit_needs_a_real_readback_checkpoint_covering_the_head",
+  "source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "runner": "Invocation-owned loopback PostgreSQL cluster with per-test throwaway database using the existing led disposable fixture.",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_begin_apply_then_permit_needs_a_real_readback_checkpoint_covering_the_head'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 17.76s",
+  "bounded_assertions": [
+    "Missing checkpoint, missing read-back, TEST sink, wrong head hash, and stale pre-APPLYING checkpoint each refuse permit issuance.",
+    "A correct read-back checkpoint covering the current ledger head allows permit issuance exactly once."
+  ],
+  "db_used": true,
+  "onec_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: fixture returned successfully; post-run pytest process count 0; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_CHECKPOINT_BEFORE_PERMIT",
+  "limitations": [
+    "The checkpoint/read-back is generated within the disposable test fixture, not an independently operated production trust anchor.",
+    "No real external anchor, host rollback resistance, process crash recovery, or audit-before-real-effect was exercised.",
+    "No 1C/COM write port or runtime mutation boundary was exercised.",
+    "This is a bounded E13 component and does not close overall I5."
+  ]
+}

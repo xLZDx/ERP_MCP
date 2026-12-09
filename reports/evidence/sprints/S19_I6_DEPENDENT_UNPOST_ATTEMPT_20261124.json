@@ -1,0 +1,46 @@
+{
+  "cleanup": {
+    "complete": false,
+    "expense_error": "(-2147352567, 'Exception occurred.', (1001, '1C:Enterprise 8.3.27.2342', '{(1, 88)}: Wrong parameters of comparison operation. Cannot compare fields of\\nunbounded length and fields of incompatible types.\\nВЫБРАТЬ Д.Ссылка КАК Ссылка ИЗ Документ.ПоступлениеДопРасходов КАК Д ГДЕ Д.Комментарий <<?>>= &М', None, 0, 0), None)",
+    "expense_error_type": "com_error",
+    "final_verification_error": "(-2147352567, 'Exception occurred.', (1001, '1C:Enterprise 8.3.27.2342', '{(1, 88)}: Wrong parameters of comparison operation. Cannot compare fields of\\nunbounded length and fields of incompatible types.\\nВЫБРАТЬ Д.Ссылка КАК Ссылка ИЗ Документ.ПоступлениеДопРасходов КАК Д ГДЕ Д.Комментарий <<?>>= &М', None, 0, 0), None)",
+    "final_verification_error_type": "com_error",
+    "receipt": {
+      "reason": "dependent expense not verified absent",
+      "skipped": true
+    },
+    "receipt_marker_remaining": 0
+  },
+  "connect": "OK",
+  "cutoff_baseline": 1,
+  "error": "(-2147352567, 'Exception occurred.', (1001, '1C:Enterprise 8.3.27.2342', '{(1, 88)}: Wrong parameters of comparison operation. Cannot compare fields of\\nunbounded length and fields of incompatible types.\\nВЫБРАТЬ Д.Ссылка КАК Ссылка ИЗ Документ.ПоступлениеДопРасходов КАК Д ГДЕ Д.Комментарий <<?>>= &М', None, 0, 0), None)",
+  "error_type": "com_error",
+  "failed_step": "preflight",
+  "post_expense_attempted": false,
+  "preflight_cutoff_rows": [
+    "2025-12-31 00:00:00+00:00"
+  ],
+  "prior_positive_before": {
+    "count": 1,
+    "movements": {},
+    "posted": false
+  },
+  "receipt_unpost_attempts": 0,
+  "scenario": "dependent_expense_blocks_receipt_unpost",
+  "source_expense": {
+    "number": "0000-00000003",
+    "required_item_batch_qty_amount_accounts_filled": true,
+    "rows": 1
+  },
+  "source_receipt": {
+    "date": "2026-08-05 07:00:00+00:00",
+    "first_line_item_filled": true,
+    "first_line_quantity": "1",
+    "goods_rows": 10,
+    "number": "0000-00000166",
+    "org_vendor_contract_currency_filled": true
+  },
+  "status": "ERROR",
+  "target": "D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_20261124",
+  "writes_started": false
+}

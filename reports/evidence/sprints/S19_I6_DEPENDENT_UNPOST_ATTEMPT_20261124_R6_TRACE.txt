@@ -1,0 +1,19 @@
+S19 I6 dependent-unpost R6 execution trace
+
+Purpose: bind the already completed R6 outcome to the runner identity without rerunning it.
+
+Invocation recorded by the designated E2E runner:
+  $py=(Get-Command python).Source; Write-Output "Python=$py"; & $py 'D:\tmp\ct14_s19_i6_20261124\dependent_unpost_attempt_R6.py'
+Interpreter: C:\Python314\python.exe
+Runner SHA-256: 7deac346a470d5125be296594f6749edf4558fb5e06a74829a66d9da0d9aac4e
+Disposable target: D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_20261124
+Guarded clone identity: 818HA_s19_i6_20261124
+
+Execution start timestamp/timezone: NOT_RECORDED
+Git branch/HEAD at execution time: NOT_RECORDED (the current checkout later observed at main / 31b220f01a9d75cf896ee93eb720b2bd31688b16 is not run-time evidence)
+Disposable-clone baseline hash: NOT_RECORDED
+Evidence JSON write time: 2026-11-24T18:33:27.2941623Z / 2026-11-24T20:33:27.2941623+02:00 local; this is file-write time, not run-start time.
+
+Credential handling: the runner read the clone username from an external file and decrypted the password through DPAPI from outside Git. No credential value was embedded in the runner or printed in the captured output. This trace intentionally records no credential path or value.
+
+Outcome: see S19_I6_DEPENDENT_UNPOST_ATTEMPT_20261124_R6.json. The dependent-document unpost refusal did not occur. Cleanup evidence in that JSON confirms the test expense and receipt were removed, the original cutoff remained, and the prior positive fixture was unchanged. This trace supplies runner hash/target metadata only; it does not retroactively establish the missing start time, exact Git HEAD, or clone baseline hash.

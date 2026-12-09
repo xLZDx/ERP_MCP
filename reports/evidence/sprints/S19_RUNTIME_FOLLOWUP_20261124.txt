@@ -1,0 +1,131 @@
+S19-03 bounded runtime follow-up — 2026-11-24
+==============================================
+
+Source HEAD: 627514231cfb82745be60d8cbd3662b42c27222e
+Scope: disposable local TEST clone and one synthetic clean-file proposal path.
+No production base, public write endpoint, approval/apply path, or production data was used.
+
+I8 — synthetic clean CSV to typed TEST proposal
+-----------------------------------------------
+Named command:
+`\.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s17_hostile_corpus_e2e.py::test_H13_reviewed_clean_upload_reaches_test_s16_proposal_with_expected_digest`
+
+Exact result: `1 passed in 0.98s`; exit code 0; stderr empty.
+The only changed application-test file was
+`tests/phase2/test_s17_hostile_corpus_e2e.py` (working-tree blob
+`3d6bdb58485c1f9b441532915c2d9ce49a71183e`; HEAD blob
+`bcdeeeaef4d5b0cb93cc9637d59fae2e3ba83295`). `safe_parser.py` was unchanged at blob
+`1455f797f38cf2bdbfa661d0a4409e553fe3f3f4`.
+
+The case reads an explicit synthetic CSV field mapping, confirms extraction remains
+`REVIEW_REQUIRED` and `proposal_allowed=false`, marks its 12 fields reviewed only through an
+explicit test fixture, maps only those reviewed values into typed S16 `CREATE_DRAFT`, stores the
+proposal in `InMemoryChangeStore` under the TEST lane, and independently compares canonical preview
+bytes and SHA-256 with the expected clean-twin payload. It does not assert real human review,
+authenticate an external reviewer, call a 1C writer, approve/apply a proposal, or prove production
+readiness. A read-only code review found no remaining issues in this bounded test.
+
+I6 — disposable 1C copy, positive draft/post/read/unpost
+--------------------------------------------------------
+Clone: `D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_20261124`.
+The clone was copied from `818HA_p2diff`; source and target `1Cv8.1CD` matched the pre-run
+SHA-256 `0FC2FA3DE16DF0EE0BCC853C60DAFB0DC914929F8BFD2D17AB67C86D94BC3C52` before connection.
+The operator signed into the clone UI. The workstation then had license file
+`20261124145354.lic`; COM preflight to the exact clone returned `connect=OK`.
+
+Exact bounded runner result:
+`{"actor":"clone_admin_DPAPI","connect":"OK","draft_movement_rows":{},"draft_posted":false,"marker":"4d61803d-724f-4be1-8dc0-c5b7ee7533f5","marker_readback_count":1,"ok":true,"posted":true,"posted_movement_rows":{"РегистрБухгалтерии.Хозрасчетный":2,"РегистрНакопления.НДСПредъявленный":1},"scenario":"isolated_purchase_receipt_draft_post_unpost","step":"done","target":"D:\\ERP_MCP_Testbed\\1c\\reference\\working\\818HA_s19_i6_20261124","unposted":true,"unposted_movement_rows":{}}`
+Runner exit: 0.
+
+This proves one positive cycle for a copied receipt type: draft was unposted with no movements;
+posting created two accounting-register rows and one VAT-accumulation row; unposting returned the
+same uniquely marked test document to unposted with no movements. The test document remains only
+in the disposable clone as an unposted test draft. The UI held the clone database open, so a
+post-run file hash could not be read; COM read-back confirmed its final state.
+
+Closed-period negative control remains NOT_RUN
+----------------------------------------------
+No post attempt is claimed for the negative control. The first test-only blank-document save failed
+with HRESULT `0x80020009`, 1C code `1001`, before creating a document. A follow-up supplied an
+invalid COM date-constructor arity (`0x8002000E`, `Invalid number of parameters.`), also before
+writing. The final attempt copied a valid source receipt, but its copied draft date read back as
+`2026-11-24 07:00 UTC`, later than the test-only cutoff read back as `2026-08-31 00:00 UTC`; the
+runner correctly did not post it. That unposted draft was then removed by its exact unique marker.
+Every temporary cutoff row, catalog user, and infobase user created by these failed controls was
+removed; the original cutoff row remains the only one. No existing business document was changed.
+The source clone hash remains unchanged. Post-time closed-period refusal and
+unpost-with-dependent-documents are still NOT_RUN.
+
+Disposition
+-----------
+The two requested positive paths now have bounded evidence: the synthetic clean-file to TEST
+proposal/digest path and one real COM draft/post/read/unpost cycle in a disposable 1C copy. These
+do not satisfy all exact-head S19 I1-I15 runtime-boundary evidence. The post-time closed-period
+control and dependent-document control were not run at this stage; G8 remains not passed. Keep S19-03 `PARTIAL` and do
+not promote formal gates or production authorization.
+
+Additional controlled closed-period attempt after operator login — 2026-11-24
+-----------------------------------------------------------------------------
+The designated E2E runner performed one further attempt against the same disposable clone. A
+read-only COM preflight returned `connect=OK`; it observed 22 posted August receipts and exactly
+one cutoff record, with the restriction enabled and cutoff `2025-12-31 00:00:00+00:00`. The
+runner prepared a unique temporary writer identity and copied a valid posted receipt to a test
+draft dated before that cutoff. Saving the copied draft failed with 1C code `1001` and
+`Failed to save: "Поступление (акт, накладная)"!`. No post call occurred. A read-only inspection of
+the clone registration log `1Cv8Log\20261123000000.lgp` found the matching event at
+`2026-11-24 16:04:17`: the receipt dated `2025-06-30 09:00` could not be placed in the prohibited
+period because `Admin_1C` has the general cutoff `2025-12-31`. This proves refusal while saving the
+closed-period draft; it does not prove a separate post-time refusal. The runner did not try another
+fixture or setup variant.
+
+Read-only cleanup verification found zero closed-period test documents, no test-only users, and
+the original single cutoff record still present with restriction enabled. No temporary document,
+identity, or cutoff row remained. The marker was generated in-process but was not emitted in the
+failed runner result, so no marker-specific claim is made. The existing administrator-to-cutoff
+binding diagnostic returned a COM query error and remains unqualified.
+
+Post-time cutoff refusal after correcting the fixture — 2026-11-24
+-------------------------------------------------------------------
+A corrected one-off runner first saved a uniquely marked receipt draft with an open date
+(`2026-11-24 07:00:00+00:00`) as `Admin_1C`, then bound a unique temporary writer identity to a
+cutoff. Identity GUIDs matched and read-back returned exactly one cutoff row for that user. 1C
+normalized the requested cutoff `2026-12-24 07:00:00+00:00` to midnight
+`2026-12-24 00:00:00+00:00`; this read-back value is still after the draft date. The runner
+attempted posting once. COM returned code `1001` (`Failed to post ...`) without a period detail.
+The clone registration log `1Cv8Log\20261123000000.lgp` contains the matching event at
+`2026-11-24 16:27:34`: document `0000-00000208`, dated `2026-11-24 07:00`, could not be changed in
+the prohibited period for test user `S19I6T_9c8d9d02ab`, whose cutoff is `2026-12-24`. Read-back
+showed the unique draft remained unposted with no register movements.
+
+Cleanup passed: the test draft, user-specific cutoff, infobase user, and catalog binding are
+absent; total cutoff rows returned to the original baseline of 1; the prior positive marker
+remains present and unposted. The period-specific post refusal is verified for this disposable
+lane. Unpost-with-dependent-documents and the remaining exact-head I1-I15 matrix remain `NOT_RUN`;
+S19-03 stays `PARTIAL` and G8 `NOT_PASSED`.
+
+Exact-current-HEAD H13 proposal/digest rerun — 2026-11-24
+---------------------------------------------------------
+Command: `\.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s17_hostile_corpus_e2e.py::test_H13_reviewed_clean_upload_reaches_test_s16_proposal_with_expected_digest`
+HEAD: `31b220f01a9d75cf896ee93eb720b2bd31688b16`.
+Output: `.` then `1 passed in 0.93s`; exit 0; stderr empty.
+Only this named case ran. Test worktree/HEAD blob: `3d6bdb58485c1f9b441532915c2d9ce49a71183e`;
+`safe_parser.py` worktree/HEAD blob: `1455f797f38cf2bdbfa661d0a4409e553fe3f3f4`.
+The test explicitly maps a synthetic clean CSV through test-fixture review into the private
+TEST `CREATE_DRAFT` proposal path and independently reconstructs canonical preview bytes and
+SHA-256. Production extraction remains review-required and proposal-disabled. This closes only
+the bounded I8 clean-twin proposal/digest assertion; it is not human H3 review or full S19/G8
+acceptance.
+
+Exact private-gateway TEST UNPOST refusal — 2026-11-24
+------------------------------------------------------
+Named case: `tests/phase2/test_s16_private_gateway_integration.py::test_private_gateway_refuses_test_unpost_before_service_or_com_apply`.
+Command: `\.venv\Scripts\python.exe -m pytest -q -s tests/phase2/test_s16_private_gateway_integration.py::test_private_gateway_refuses_test_unpost_before_service_or_com_apply`
+Source HEAD: `31b220f01a9d75cf896ee93eb720b2bd31688b16`.
+Output: `.` then `1 passed in 0.92s`; exit 0; stderr empty.
+The test file's worktree blob is `58053919265161786851ca720f12ac5a65d9a773`; its HEAD blob before this
+test addition is `a7706680c1a37d4da568da2fc3d289a9d4ff6b2b`. The case submits a TEST `UNPOST`
+receipt through the private gateway and asserts `SHAPE_NOT_QUALIFIED`, with zero service apply,
+S14 COM apply-port, or COM lane calls. This proves unsupported-operation fail-closed behavior
+only. It does not prove dependency refusal for a writer that supports UNPOST, and it does not
+supersede the native-COM `NOT_PASS` outcome.
+2026-11-24 CT14 isolated test-clone preparation (this turn): copied the idle `D:\ERP_MCP_Testbed\1c\reference\working\818HA_p2diff` to `D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i6_guard_20261124` using robocopy `/E /COPY:DAT /DCOPY:T /R:1 /W:1 /MT:4`. Robocopy exit 1 reported 58/58 files copied, 0 mismatch, 0 failed; source and target `1Cv8.1CD` SHA-256 both equal `0FC2FA3DE16DF0EE0BCC853C60DAFB0DC914929F8BFD2D17AB67C86D94BC3C52`. The active process PID 59336 is bound to the other clone `818HA_s19_i6_20261124`; it was not closed. `ct14_common.py` is now pinned to the new exact clone path, and `no_1c_running()` remains unchanged. Compilation and runtime scenarios are `NOT_RUN` because that helper rejects any active 1C process.

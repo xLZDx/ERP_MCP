@@ -1,0 +1,39 @@
+{
+  "run_id": "S19-I9-KILL-SWITCH-PERSISTED-MODES-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "parameters": [
+    {
+      "node": "tests/phase2/test_change_ledger_sql.py::test_kill_switch_modes_refuse_admission_and_effect_steps_but_not_observation[STOP_ADMIT]",
+      "prior_exact_result": "NOT_FOUND",
+      "status": "PASS"
+    },
+    {
+      "node": "tests/phase2/test_change_ledger_sql.py::test_kill_switch_modes_refuse_admission_and_effect_steps_but_not_observation[STOP_EFFECTS]",
+      "prior_exact_result": "NOT_FOUND",
+      "status": "PASS"
+    },
+    {
+      "node": "tests/phase2/test_change_ledger_sql.py::test_kill_switch_modes_refuse_admission_and_effect_steps_but_not_observation[REVOKE]",
+      "prior_exact_result": "NOT_FOUND",
+      "status": "PASS"
+    }
+  ],
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_kill_switch_modes_refuse_admission_and_effect_steps_but_not_observation[STOP_ADMIT]' 'tests/phase2/test_change_ledger_sql.py::test_kill_switch_modes_refuse_admission_and_effect_steps_but_not_observation[STOP_EFFECTS]' 'tests/phase2/test_change_ledger_sql.py::test_kill_switch_modes_refuse_admission_and_effect_steps_but_not_observation[REVOKE]'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": "...                                                                      [100%]\n3 passed in 51.63s",
+  "persisted_ledger_switch": true,
+  "db_used": true,
+  "onec_used": false,
+  "service_runtime_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: invocation-owned fixture returned successfully; post-run pytest process count 0; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_LEDGER_SWITCH_STATES",
+  "limitations": [
+    "Covers persistent ledger switch/state transitions and refusal of admission/effect steps.",
+    "The test explicitly allows an already-dispatched call to complete under every mode.",
+    "Does not prove a live system switch or termination/refusal at a running COM/1C mutation boundary.",
+    "No in-flight COM mutation was run; full I9 remains for adjudication."
+  ]
+}

@@ -188,11 +188,55 @@ ASSURANCE: Real Reference 1C + Ferma Synthetic → Native reconciliation → ERP
 <button class="doc-link" data-target="doc-mvp-scope" data-cat="gates">MVP Scope</button>
 <button class="doc-link" data-target="doc-testbed" data-cat="quality">1C Testbed</button>
 <button class="doc-link" data-target="doc-vendor-upstreams" data-cat="adapter">Pinned Upstreams</button>
-<button class="doc-link" data-target="doc-package-manifest" data-cat="core">Package Manifest</button><button class="doc-link" data-target="doc-scope-freeze" data-cat="core">SCOPE FREEZE BASELINE 2026-10-06</button><button class="doc-link" data-target="doc-dad-coverage" data-cat="core">DAD 1C MCP REQUIREMENTS COVERAGE</button><button class="doc-link" data-target="doc-ferma-blueprint" data-cat="core">FERMA 1C SYNTHETIC TESTBED IMPLEMENTATION</button><button class="doc-link" data-target="doc-rsv-runbook" data-cat="core">RSV DATA BRIDGE</button><button class="doc-link" data-target="doc-pilot-evidence" data-cat="core">PILOT EVIDENCE GATE</button><button class="doc-link" data-target="doc-vendor-intake" data-cat="core">intake</button></aside><main><article class="doc-card searchable" id="doc-document-index" data-cat="core" data-title="Индекс документов">
+<button class="doc-link" data-target="doc-package-manifest" data-cat="core">Package Manifest</button><button class="doc-link" data-target="doc-scope-freeze" data-cat="core">SCOPE FREEZE BASELINE 2026-10-06</button><button class="doc-link" data-target="doc-dad-coverage" data-cat="core">DAD 1C MCP REQUIREMENTS COVERAGE</button><button class="doc-link" data-target="doc-ferma-blueprint" data-cat="core">FERMA 1C SYNTHETIC TESTBED IMPLEMENTATION</button><button class="doc-link" data-target="doc-rsv-runbook" data-cat="core">RSV DATA BRIDGE</button><button class="doc-link" data-target="doc-pilot-evidence" data-cat="core">PILOT EVIDENCE GATE</button><button class="doc-link" data-target="doc-vendor-intake" data-cat="core">intake</button><button class="doc-link" data-target="doc-adr-0007" data-cat="core">ADR-0007-admin-control-center</button><button class="doc-link" data-target="doc-adr-0008" data-cat="core">ADR-0008-hybrid-odata-com-analytics-balance</button><button class="doc-link" data-target="doc-adr-0009" data-cat="core">ADR-0009-private-test-writer</button></aside><main><article class="doc-card searchable" id="doc-document-index" data-cat="core" data-title="Индекс документов">
       <div class="doc-head"><div><span class="eyebrow">Документы</span><h2>Индекс документов</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/DOCUMENT_INDEX.md DOC_SOURCE_SHA256=07c4e1b4e24ef8272c0e97d6ac4eee7642304bb81cbb339063834d40f1a122ee DOC_RENDER_SHA256=61e146baf1fa94bbbeb9a26ee70e43f83ab01dec35d6a5f0694204f3ffa29db8 -->
+      <div class="md"><!-- DOC_SOURCE=docs/DOCUMENT_INDEX.md DOC_SOURCE_SHA256=f2569a7df80a2311e0cc884e1d67da11d248e6118c02daf9c172f895fc10af27 DOC_RENDER_SHA256=5b7d60f192d4628077486dd29d815aa5b9cc1e6c35dd9ff54eb62c08c8fccd09 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP — Normative Documentation Index</h1>
+<h2>Current program rebaseline — 2026-11-28</h2>
+<p>The operator authorized a full evidence-based program rebaseline across source,
+architecture, plans, reports, commits and branches. Current execution order is
+in <code>../PROJECT_PLAN.md</code>. The bounded REBASELINE, MAIN_CONSOLIDATION and
+REBASELINE_FOLLOWUP work is recorded closed. S16-04 is resumed as the current
+bounded task under the operator's 2026-11-22 authorization to wire a separate
+private TEST gateway/listener; the existing R1/public gateway remains read-only.
+The latest audit snapshot is
+<code>rebaseline/2026-11-20_BRANCH_AUDIT.md</code>; current worktree path/status data is in
+<code>rebaseline/2026-11-20_WORKTREE_CENSUS.json</code>, and the source-restricted
+decision-log comparison is in
+<code>rebaseline/2026-11-20_DECISION_LOG_DIFF_DIGESTS.json</code>. These records state
+evidence limits and do not imply that every unique branch delta has been
+semantically cleared.</p>
+<p>The initial project-document reconciliation recorded 107/112 baseline tasks as
+<code>ACCEPTED_BOUNDED</code>. As of 2026-11-23, the live 119-task registry records 115/119
+project-document acceptances, one superseded task outside ERP_MCP scope, and
+57/119 native-harness completions; these are separate measures. The remaining
+ERP_MCP product obligations are FIN-S1.2 (deferred to final project verification),
+S17-06 and S19-03 (<code>PARTIAL</code>).
+<code>REBASELINE_FOLLOWUP</code> closed bounded after PR #73 merged as
+<code>b991658159634553a48f7d21d4e0bd9b293aa1a4</code>. Restricted to the original 112-task
+baseline, project acceptance remains 107/112 and native-harness completion
+remains 55/112; keep the two measures distinct.
+Historical bounded acceptance does not establish runtime, product or production
+readiness.</p>
+<p>The operator explicitly rebaselined a remote L2 qualification installation wizard on 2026-11-28.
+Its requirements and journey are tracked as RQW-01–03; it does not authorize production deployment
+or 1C writes. See <code>SCOPE_FREEZE_BASELINE_2026-10-06.md</code> §8.3 and
+<code>sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md</code>.</p>
+<p>The live task ledger is local shared state resolved through the Git common
+directory; <code>rebaseline/LEDGER_LIFECYCLE.md</code> documents its bootstrap and backup
+rules. <code>rebaseline/LEDGER_BASELINE.json</code> is a dated recovery seed, not a live
+ledger or current approval. The 104 original task positions and all historical
+acceptance records remain preserved in the 112-task baseline; the six current
+rebaseline follow-up tasks are additional and separately identified.
+PR59's approved merge and bounded consolidation closeout remain documented in
+<code>rebaseline/2026-11-17/CONSOLIDATION_CLOSEOUT.md</code>; open PRs #41 and #42 are not
+safe whole-tree merge candidates. The global live report is
+<code>../reports/ERP_MCP_PROGRAM_STATUS_LIVE.ru.html</code>.</p>
+<p>This evidence reconciliation supersedes stale implementation-progress summaries,
+not the security, production read-only or disposable-writer qualification
+invariants below. Historical plans, reports and approvals retain their original
+scope, revision, environment and integration-line provenance.</p>
 <p><strong>Baseline:</strong> v1.1 — operator scope freeze
 <strong>Date:</strong> 2026-10-06
 <strong>Status:</strong> FROZEN — NO NEW SCOPE UNTIL CURRENT COMMITTED SCOPE CLOSES
@@ -356,13 +400,54 @@ change first.</p>
 <td>Browser control-plane design, implementation contract and operator runbook</td>
 </tr>
 <tr>
+<td><a href="sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md">Remote qualification wizard UI spec</a></td>
+<td>Operator rebaseline RQW-01–03: remote disposable-L2 install journey, topology, security states and acceptance</td>
+</tr>
+<tr>
 <td><a href="#doc-requirements-traceability">Requirements Traceability</a></td>
 <td>Requirement → design → DoD/evidence mapping</td>
 </tr>
 </tbody>
 </table>
 <h2>Existing normative/supporting documents</h2>
+<p>Current S19 residual register and production-canary preparation are supporting evidence only:
+<a href="phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md"><code>phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md</code></a>
+and <a href="phase2/S19_PRODUCTION_CANARY_RECIPE.md"><code>phase2/S19_PRODUCTION_CANARY_RECIPE.md</code></a>. The
+recipe is not executable and does not authorize production activity.</p>
 <ul>
+<li><a href="phase2/S12_S13_DISPOSABLE_QUALIFICATION_PREREQUISITES_2026-10-23.md">S12/S13 disposable qualification prerequisites</a> — entry conditions, acceptance-mapped COM fixture/STA/result, PostgreSQL deadline/lock-error, registry/replay/global-ID/grant scenarios including <code>S13-TOKEN-RANK-01</code>, <code>S13-COUNTER-RANK-01</code>, <code>S13-BUDGET-RANK-01</code>, <code>S13-BEGIN-APPLY-IDENTITY-01</code>, <code>S13-BEGIN-APPLY-LOCK-CALL-ID-01</code>, <code>S13-PROPOSE-RANK-01</code>, <code>S13-CHECKPOINT-ORDER-01</code>, <code>S13-DISPATCH-REQUIREMENT-01</code>, <code>S13-PHYSICAL-AUTHORITY-DISPATCH-01</code>, <code>S13-RECOVERY-ROWS-01</code>, <code>S13-UNIQUE-ARBITRATION-01</code>, <code>S13-OBSERVE-REPLAY-01</code>, <code>S13-EVIDENCE-REPLAY-01</code>, <code>S13-VERIFY-EVIDENCE-ID-01</code>, <code>S13-VERIFY-PAYLOAD-ID-01</code>, <code>S13-INVOCATION-CONTEXT-BINDING-01</code>, <code>S13-RECEIPT-LOOKUP-KEY-SHAPE-01</code>, <code>S13-TRUSTED-VALIDATION-TIME-01</code>, <code>S13-FK-RESOURCE-OWNER-SCOPE-01</code>, <code>S13-LEGACY-MUTATOR-CUTOVER-ACL-01</code> and <code>WP5-JSON-DECODER-01</code>, exact evidence and test-owner contract for disposable qualification; does not approve a migration or enable admission.</li>
+<li><a href="phase2/artifacts/WP2_EFFECTIVE_GRANTS_RECHECK_2026-10-22.md">WP2 effective-grants recheck</a> — read-only disposable PostgreSQL role/grant evidence, including the current continuation's direct control-role retry; does not measure S13 grants because <code>change_ledger</code> is absent.</li>
+<li><a href="phase2/artifacts/WP2_EFFECTIVE_GRANTS_RECHECK_2026-10-26.md">WP2 effective-grants recheck — 2026-10-26</a> — current read-only PostgreSQL catalog evidence; S13 grants remain <code>NOT_MEASURABLE</code> because the candidate schema and routines are absent.</li>
+<li><a href="phase2/artifacts/WP0_ACCESS_AND_SOURCE_RECHECK_2026-10-24.md">WP0 access and source recheck — 2026-10-24</a> — current SSH, local/remote MCP auth and listener observations, credential-file ACL remediation, and bounded COM diagnostics; no writer qualification or S13 grants are claimed.</li>
+<li><a href="phase2/artifacts/WP0_IVAN_STACK_STATUS_2026-10-26.md">WP0 Ivan stack status — 2026-10-26</a> — strict SSH status, local listener/OData-denial observations, authenticated source health, and a value-hidden two-copy read; no restart, native 1C PASS, writer, current COM license, or grant claim.</li>
+<li><a href="phase2/artifacts/WP0_WP2_CURRENT_TURN_RECHECK_2026-10-26.md">WP0/WP2 current-turn recheck — 2026-10-26</a> — read-only Ivan stack, local ERP MCP source health, and disposable PostgreSQL catalog evidence from this turn; S13 grants remain not measurable.</li>
+<li><a href="../reports/ERP_MCP_AUTONOMOUS_CHECKPOINT_2026-10-24.ru.html">Autonomous engineering checkpoint — 2026-10-24</a> — bilingual acceptance matrix and evidence-based next-step handoff; intermediate status, not project completion.</li>
+<li><a href="phase2/S13_POSTGRES_ADMISSION_SCHEMA_DESIGN_2026-10-22.md">S13 PostgreSQL admission schema design</a> — proposed durable admission/barrier contract and versioned SQL type/signature surface; no schema or routines are asserted installed.</li>
+<li><a href="phase2/S13_EVIDENCE_REGISTRATION_CONTEXT_DESIGN_2026-10-24.md">S13 evidence registration context boundary</a> — exact verifier, attempt-context, trusted-clock and build-provenance requirements before evidence registration can be composed; includes strict trust-snapshot JSON decoding; no registrar is enabled.</li>
+<li><a href="phase2/S13_PYTHON_UUID_CONTRACT_2026-10-25.md">S13 Python UUID contract</a> — shared canonical/nonzero UUID predicates and process-instance version/variant rules across Python admission, evidence, trust and storage boundaries; source-only and not runtime-qualified.</li>
+<li><a href="phase2/CHANGE_RECORD_172.md">Change record 172 — S13 cosign entries</a> — ungranted versioned T16 and anchor-gap cosign candidates, exact replay identities, parent locking and qualification state.</li>
+<li><a href="phase2/CHANGE_RECORD_173.md">Change record 173 — S13 witnessed failed-verification closure</a> — revoked T17 candidate and opt-in adapter route; FK-SCC/runtime qualification remains open.</li>
+<li><a href="phase2/CHANGE_RECORD_174.md">Change record 174 — S13 checkpoint permit-signature attachment</a> — revoked candidate and opt-in adapter route; deployed grants and lifecycle/key-revocation qualification remain open.</li>
+<li><a href="phase2/CHANGE_RECORD_175.md">Change record 175 — T16 witness cosign for entered conditional conflict</a> — ungranted nonterminal cosign extension; operator resolution and disposable qualification remain open.</li>
+<li><a href="phase2/CHANGE_RECORD_176.md">Change record 176 — typed S13 operator-resolution adapter contract</a> — historical adapter-only snapshot; its open items were advanced in change record 177 but remain unqualified.</li>
+<li><a href="phase2/CHANGE_RECORD_177.md">Change record 177 — T16 checkpoint holds and replay</a> — candidate T16 event/checkpoint/hold continuation, fail-closed replay, and remaining runtime qualification gaps.</li>
+<li><a href="phase2/CHANGE_RECORD_178.md">Change record 178 — private writer composition and outcome evidence</a> — dependency wiring and typed S12 outcome-bundle registration, without listener startup or runtime qualification.</li>
+<li><a href="phase2/CHANGE_RECORD_178.md">Change record 178 — private writer composition root</a> — explicit private-process dependency wiring, without listener startup or runtime qualification.</li>
+<li><a href="phase2/CHANGE_RECORD_179.md">Change record 179 — S12 COM manifest digest primitives</a> — deterministic value-minimizing property and operation manifest digests; does not supply or qualify the clone crosswalk.</li>
+<li><a href="phase2/CHANGE_RECORD_180.md">Change record 180 — unique Windows service SID for writer mutex</a> — fail-closed mutex-principal validation; Windows behavior remains untested.</li>
+<li><a href="phase2/CHANGE_RECORD_181.md">Change record 181 — private writer JWT caller policy</a> — verifier-backed private audience, write scope, and explicit client allowlist; no listener is wired.</li>
+<li><a href="phase2/CHANGE_RECORD_182.md">Change record 182 — loopback private writer ingress</a> — bounded authenticated dispatch/lookup ASGI adapter; socket binding and runtime qualification remain open.</li>
+<li><a href="phase2/CHANGE_RECORD_183.md">Change record 183 — exact private writer caller scope</a> — exact client-to-ledger/base grants and separate dispatch verification vs historical lookup authorization; provisioning and qualification remain open.</li>
+<li><a href="phase2/CHANGE_RECORD_276.md">Change record 276 — S13 legacy fence-check cutover</a> — candidate revokes the point-in-time writer preflight and blocks its S13 adapter route; effective grants and recovery-race qualification remain open.</li>
+<li><a href="phase2/CHANGE_RECORD_281.md">Change record 281 — prevent cross-base call-ID lookup disclosure</a> — candidate exact-call and barrier lookups return base-scoped absent results without revealing foreign-base existence; SQL/runtime qualification remains open.</li>
+<li><a href="phase2/CHANGE_RECORD_282.md">Change record 282 — bound S12 envelope decoder structure</a> — evidence-envelope preflight counts object keys and values under a lower structural-node budget before JSON allocation; parser resource qualification remains open.</li>
+<li><a href="phase2/CHANGE_RECORD_283.md">Change record 283 — bound private-writer JSON structure before decoding</a> — shared preflight bounds S12 evidence and private-ingress JSON trees before allocation; functional/E2E boundary qualification remains open.</li>
+<li><a href="phase2/CHANGE_RECORD_284.md">Change record 284 — revalidate the bounded stale-revocation prefix</a> — fixes candidate snapshot comparison for budget-limited S13 recovery batches; SQL review and disposable qualification remain open.</li>
+<li><a href="phase2/CHANGE_RECORD_285.md">Change record 285 — preserve combined recovery stage rank</a> — explicitly orders bounded S13 recovery arrays by the documented retry ranks; SQL review and disposable qualification remain open.</li>
+<li><a href="phase2/CHANGE_RECORD_286.md">Change record 286 — close lifecycle-fence and scope revalidation gaps</a> — nine S13 paths require lifecycle rows and 15 role-scope mutation routes recheck after lifecycle locking; SQL review and disposable qualification remain open.</li>
+<li><a href="phase2/S13_IVAN_PRIVATE_WRITER_SERVICE_DESIGN_2026-10-22.md">S13 Ivan private writer service design</a> — private licensed-lane writer boundary, serving-epoch and barrier-replay contract, including the process-local fatal-latch/terminal-mutation ordering; SQL, listener, and operational COM behavior remain unimplemented or unverified.</li>
+<li><a href="phase2/S13_SOURCE_FINAL_GRANT_AND_LOCK_INVENTORY_2026-10-22.md">S13 source grant and lock inventory</a> — source-derived API/grant/lock map, qualification cross-references and explicit unresolved proof gaps; not evidence of installed grants or a complete wait graph.</li>
+<li><a href="phase2/S13_SCOPE_FENCE_IMPLEMENTATION_DESIGN_2026-10-22.md">S13 scope-fence implementation design</a> — source-wide mutation/recovery lock order and crosswalk with dated candidate progress; migration 027 remains uninstalled and the design is not runtime proof.</li>
 <li><a href="#doc-compatibility">1C compatibility</a></li>
 <li><a href="#doc-adapter-census">Adapter census</a></li>
 <li><a href="#doc-adapter-intake-plan">Adapter intake plan</a></li>
@@ -383,8 +468,9 @@ change first.</p>
 <li><a href="#doc-adr-0004">ADR-0004 — Behavior-first capability routing</a></li>
 <li><a href="#doc-adr-0005">ADR-0005 — No direct 1C SQL integration</a></li>
 <li><a href="#doc-adr-0006">ADR-0006 — Copyleft adapter isolation</a></li>
-<li><a href="adr/ADR-0007-admin-control-center.md">ADR-0007 — Admin Control Center boundary and authorization</a></li>
-<li><a href="adr/ADR-0008-hybrid-odata-com-analytics-balance.md">ADR-0008 — Hybrid OData + COM analytics balance route</a></li>
+<li><a href="#doc-adr-0007">ADR-0007 — Admin Control Center boundary and authorization</a></li>
+<li><a href="#doc-adr-0008">ADR-0008 — Hybrid OData + COM analytics balance route</a></li>
+<li><a href="#doc-adr-0009">ADR-0009 — Isolated private writer for disposable 1C qualification</a></li>
 </ul>
 <h2>Change rule</h2>
 <p>A change to any invariant marked <strong>MUST</strong>, <strong>MUST NOT</strong>, <strong>HARD BOUNDARY</strong> or <strong>FAIL-CLOSED</strong>
@@ -399,16 +485,37 @@ requires:
 <p>While <code>SCOPE_FREEZE_BASELINE_2026-10-06.md</code> is active, every new issue/PR/task must cite the
 existing frozen requirement/gate it closes. A task without such a trace is scope expansion and is
 blocked until explicit operator rebaseline. Security/defect/DoD-evidence work required to complete
-an existing frozen requirement is scope-preserving.</p>
+an existing frozen requirement is scope-preserving.
+- <a href="phase2/CHANGE_RECORD_287.md">Change record 287 — hold serving authority across private-writer dispatch</a> — extends the base-scoped OS mutex across admitted COM calls and cancellation cleanup; two-process disposable qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_288.md">Change record 288 — keep serving mutex ownership off the event-loop thread</a> — dedicated owner thread, thread-independent logical lease, and close refusal while active; Windows cross-process qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_289.md">Change record 289 — drain private-writer operations before runtime close</a> — bounded dispatch/barrier drain, COM close, then mutex close; runtime shutdown acceptance remains not run.
+- <a href="phase2/CHANGE_RECORD_290.md">Change record 290 — bound the complete private-writer close sequence</a> — one close deadline and serialized retryable runtime close; timeout and concurrency acceptance remains not run.
+- <a href="phase2/CHANGE_RECORD_291.md">Change record 291 — drain accepted control operations during runtime shutdown</a> — drains accepted startup recovery/barriers, blocks readiness reopening and rejects new control work after shutdown; race acceptance remains not run.
+- <a href="phase2/CHANGE_RECORD_292.md">Change record 292 — keep Windows mutex waits off the service event loop</a> — awaitable authority acquire/release/close and fail-closed cancellation; Windows responsiveness acceptance remains not run.
+- <a href="phase2/CHANGE_RECORD_293.md">Change record 293 — make mutex owner-thread close single-flight</a> — preserves one close command across repeated cancellation/retry; Windows cancellation acceptance remains not run.
+- <a href="phase2/CHANGE_RECORD_294.md">Change record 294 — bind private ingress to prepared runtime lifecycle</a> — refuses unprepared ASGI startup and drains runtime after listener shutdown; host lifecycle acceptance remains not run.
+- <a href="phase2/CHANGE_RECORD_295.md">Change record 295 — require runtime ownership for every private ingress factory</a> — removes the lifecycle-free app-construction path; factory and shutdown acceptance remains not run.
+- <a href="phase2/CHANGE_RECORD_296.md">Change record 296 — reject mismatched resource FK owners before row locking</a> — validates selected FK owner scope/base across nine candidate paths; disposable acceptance remains not run.
+- <a href="phase2/CHANGE_RECORD_297.md">Change record 297 — bound revoke-stale resource plans</a> — caps frozen/revalidated resource rows and uses a total target lock order; recovery qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_298.md">Change record 298 — align hold plans to target registry identity</a> — deduplicates new holds by base and separates target-parent identity from target-lock references; qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_299.md">Change record 299 — bound combined anchor-check row plans</a> — enforces the aggregate target/open-hold plan limit and stable refusal class; qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_300.md">Change record 300 — revalidate release-claim mutation preconditions</a> — refuses stale parents and absent/non-owned target locks before mutation while preserving exact replay; qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_301.md">Change record 301 — preserve idempotent kill-switch OFF</a> — makes an already-OFF request a no-write/no-event return while keeping stopped-mode recovery fail-closed; qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_302.md">Change record 302 — make lease-generation comparison null-safe</a> — classifies a NULL generation as <code>TICKET_SUPERSEDED</code> before permit checks; qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_303.md">Change record 303 — refuse stale lease generations before child locks</a> — reviewed source order returns <code>TICKET_SUPERSEDED</code> before child locks; disposable SQL qualification remains not run.
+- <a href="phase2/CHANGE_RECORD_304.md">Change record 304 — reduce bounded trust-payload preflight overhead</a> — expanded offline decoder acceptance: 20 tests and 54 subtests passed; full WP5 signer/trust acceptance remains open.
+- <a href="phase2/CHANGE_RECORD_305.md">Change record 305 — add safe DPAPI signer-key provisioning primitive</a> — mocked provisioning acceptance passed; real Ivan-host provisioning, identity/scope registration and signer qualification remain open.
+- <a href="phase2/CHANGE_RECORD_306.md">Change record 306 — repair and qualify candidate S13 admission SQL</a> — migration 027 parses in a disposable cluster and three mapped SQL scenarios pass; full S13 qualification and effective installed grants remain open.
+- <a href="phase2/CHANGE_RECORD_307.md">Change record 307 — normalize private-writer ACLs across the candidate schema</a> — current-hash source reviews found no actionable ACL finding; seeded-role qualification and effective installed grants remain open.</p>
 <!-- NORMATIVE_SOURCE_END --></div>
     </article>
 <article class="doc-card searchable" id="doc-tdd" data-cat="core" data-title="TDD">
       <div class="doc-head"><div><span class="eyebrow">Требования</span><h2>TDD</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/TDD.md DOC_SOURCE_SHA256=eb781ef772d5fd33044536debf18ed83f901b5014f758bb0ffa3fd39ebae0c38 DOC_RENDER_SHA256=931d6fffbcf99ef22f7d6081c0d05162f81f3786497cb0c2e6e76030c3909d7e -->
+      <div class="md"><!-- DOC_SOURCE=docs/TDD.md DOC_SOURCE_SHA256=81680f80702618a8d0334206b133a295a1fbb1b07a2b590ed8f7d872ddae12ff DOC_RENDER_SHA256=8223e667e7a1d8fcfa95485b926ec3720c0a9feb93674e422889adc180b9a345 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>Technical Design Document — ERP_MCP 1C-first Production MVP</h1>
-<p><strong>Version:</strong> 1.1
-<strong>Date:</strong> 2026-10-06
+<p><strong>Version:</strong> 1.2
+<strong>Date:</strong> 2026-10-23
 <strong>Status:</strong> SCOPE-FROZEN FOR IMPLEMENTATION — see <code>SCOPE_FREEZE_BASELINE_2026-10-06.md</code></p>
 <h2>1. Purpose</h2>
 <p>ERP_MCP provides a production-grade, read-only AI integration layer for many 1C information bases.
@@ -417,8 +524,10 @@ source routing, secrets, audit and accounting semantics from the underlying 1C t
 <p>The first production scope is 1C. ERP and Ferma production adapters reuse the same control plane
 later. Ferma is already part of the committed <strong>test/assurance</strong> scope as an independent synthetic
 scenario/oracle source; this does not make Ferma a production data adapter.</p>
-<p>The current scope is frozen. New feature/scenario/integration families are blocked until the
-committed baseline is closed or explicitly rebaselined by the operator.</p>
+<p>The scope is frozen except for the explicit 2026-10-22 test-only private writer rebaseline and the
+2026-11-28 remote L2 qualification installation wizard rebaseline recorded in
+<code>SCOPE_FREEZE_BASELINE_2026-10-06.md</code> §§8.2–8.3 and ADR-0009. No production write, adapter family,
+or general-purpose deployment capability is promoted.</p>
 <h2>2. Problem statement</h2>
 <p>One AI user may need access to tens or hundreds of 1C companies. Company access changes regularly,
 different customers may run different 1C platform/configuration versions, and some bases expose
@@ -480,6 +589,8 @@ ERP/Ferma adapters without weakening their native authorization boundaries.</p>
 - act as a generic document-management/archive product beyond evidence required by frozen scenarios;
 - add new business-rule families during the active scope freeze without operator rebaseline;
 - promote historical test/write capability into the production MCP.</p>
+<p>The separate private disposable-clone writer authorized by ADR-0009 is test/assurance infrastructure,
+not a production 1C capability and not a model-facing tool.</p>
 <h2>5. Hard invariants</h2>
 <ol>
 <li><strong>READ-ONLY HARD BOUNDARY:</strong> no production tool can mutate 1C.</li>
@@ -629,6 +740,42 @@ persisted capability evidence; any error of the selected route fails closed and 
 routes return the same canonical rows with <code>route</code> provenance. Required tests: route selection (AVAILABLE, UNSUPPORTED
 with and without a binding, UNKNOWN), no runtime fallback, binding mismatch and company-not-in-binding denial, row
 outside the account set fails closed, bridge never accepts caller text. See ADR-0008.</p>
+<h3>FR-K Private disposable writer qualification (operator rebaseline 2026-10-22)</h3>
+<p>Provide a separate private service to qualify S12/S13/S14 change lifecycles only on marked disposable
+1C clones, initially <code>818HA_p2diff</code> on the licensed Ivan lane. It must use the least-privilege
+<code>CT14Писатель</code> identity; support only create-draft, read-back, post and unpost; and stay bound to
+loopback/Tailscale. It is never registered on public/model-facing MCP and must refuse production,
+real-company, immutable-reference and unknown base identities.
+Its private ingress must authenticate the caller and enforce an explicit least-privilege ACL; the
+disposable qualification must show unauthorized callers are refused before admission or COM.</p>
+<p>The durable boundary must enforce globally non-reusable call IDs, stable idempotency, stale lifecycle
+and process-serving epochs, authoritative outcome lookup, exact S12 signed-evidence recovery, T16
+signer independence, and a complete quiescence barrier. PostgreSQL transactions are bounded and end
+before COM invocation. Any call that may have entered COM remains unresolved until independent
+evidence proves its outcome; timeout, restart or lease expiry never authorizes a retry. The database
+and physical COM contracts require separate disposable qualification. Admission stays disabled and
+readiness stays <code>NOT_READY</code> until both qualify. This requirement does not change production NFR-S3
+or authorize a public write route. See ADR-0009 and the S12/S13/S14 phase-two contracts.</p>
+<h3>FR-L Remote L2 qualification installation wizard (operator rebaseline 2026-11-28)</h3>
+<p>Provide a resumable, question-by-question installer for an isolated remote qualification host. It
+ships separate Windows 10/11 and Linux launchers (Windows uses Docker Desktop in Linux-containers
+mode; Linux uses Docker Engine/Compose) and guides the operator through private infrastructure placement, a disposable real-1C source using an
+approved least-privilege adapter, separate IdP data/Admin identities and exact source/company ACLs,
+OpenAI Secure MCP Tunnel setup, ChatGPT custom-app registration instructions, and Admin Control
+Center verification. It reports installation, reachability, authentication, authorization, tool
+discovery, and qualification as distinct evidence states. It must refuse production targets, keep
+database services private, use the approved secret provider, and keep public MCP read-only. Creating
+an OpenAI tunnel or ChatGPT custom app is a manual guided step unless a supported account API is
+verified; local tunnel health is not evidence of app registration. L2 evidence is not production
+approval. Before credentials/probes, verify owner-issued attestation for exact disposable clone
+identity and canonical full HTTPS publication URL including alias/path, expected metadata fingerprint,
+source identity, environment, owner and expiry against pinned trust. After a bounded metadata probe,
+refuse fingerprint/clone-marker mismatch before registration, grants or business reads. Start a
+minimal tunnel before OAuth metadata discovery, then validate exact origins, configure tunnel-client
+v0.0.21+ forwarding flags for split origins, and complete ChatGPT OAuth as the expected principal.
+Persist progress only in a private non-secret journal protected by an OS single-run lock; record
+intent/result around side effects and reconcile observed state before retry or crash recovery. Never
+blind-replay provisioning. See <code>docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md</code> and sprint RQW-01–03.</p>
 <h2>7. Non-functional requirements</h2>
 <h3>Security</h3>
 <ul>
@@ -702,6 +849,9 @@ outside the account set fails closed, bridge never accepts caller text. See ADR-
 <p>The active scope freeze is not released merely because current code is green. The complete committed
 scope defined in <code>SCOPE_FREEZE_BASELINE_2026-10-06.md</code> must reach its declared acceptance level
 before new product scope is admitted.</p>
+<h2>Current implementation and evidence status — 2026-11-23</h2>
+<p>The 2026-10-23 frozen design above remains the normative product boundary. Later bounded engineering slices are tracked separately in <code>PROJECT_PLAN.md</code>; they do not amend the read-only production boundary or imply runtime qualification. As of 2026-11-23, <code>REBASELINE_FOLLOWUP</code> and S20 are closed; the live registry has 115/119 project-document acceptances, one superseded task outside ERP_MCP scope, and 57/119 native harness-done tasks. The original 112-task project baseline remains 107 accepted and 55 harness-done. Three product residuals remain: <code>FIN-S1.2</code> is deferred to final verification, while <code>S17-06</code> and <code>S19-03</code> remain partial.</p>
+<p>Release 2 remains <code>NO_GO</code>; production authorization remains <code>NONE</code>; G8 is not passed. In particular, do not infer 1C period closure from synthetic data, writer deployment from fake/private-ingress tests, H3 N=30 acceptance from deterministic verifier tests, or I1–I15 runtime coverage from the synthetic contract checker. The dated project plan and linked sprint evidence are the acceptance source for those slices.</p>
 <!-- NORMATIVE_SOURCE_END --></div>
     </article>
 <article class="doc-card searchable" id="doc-master-plan" data-cat="plan" data-title="Master Plan">
@@ -807,7 +957,7 @@ before new product scope is admitted.</p>
 </tbody>
 </table>
 </div>
-<!-- DOC_SOURCE=docs/MASTER_PLAN.md DOC_SOURCE_SHA256=98175950ee2beebf2e120ebdf18399cb989a37b4735cbc664e1f869cbfa5151f DOC_RENDER_SHA256=85603604372443117cd93958e20db8b70422b2095bef8a18b2a742f67e8c0cd9 -->
+<!-- DOC_SOURCE=docs/MASTER_PLAN.md DOC_SOURCE_SHA256=8cf9613d5b36b05240fbf75c3337fc01e8cc9bb7abd995cc0a0be7d32b0b4712 DOC_RENDER_SHA256=acea3721bf04c2494fc9c972067eed32d40cf7900d1d6136249826ac64c89df6 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Master Plan</h1>
 <p><strong>Version:</strong> 1.1
@@ -1006,6 +1156,15 @@ stays NO-GO.</p>
 - no semantic tool depends directly on a configuration-specific name outside a profile;
 - each tool has deterministic synthetic scenarios and reconciliation specification.</p>
 <h2>P5 — Real 1C testbed &amp; assurance</h2>
+<h3>P5-D — Remote L2 setup and qualification wizard (operator rebaseline 2026-11-28)</h3>
+<p>Provide separate Windows and Linux launchers for a resumable installer on an isolated remote host and guide the operator through a disposable
+real-1C copy, separate data-plane/Admin identity and grants, private dependencies, OpenAI tunnel,
+ChatGPT custom-app handoff, and Admin Control Center. Acceptance requires a named remote-machine
+qualification and negative ACL cases, including wrong-target attestation refusal before credentials,
+OAuth login through exact tunnel metadata origins, and restart/concurrency recovery from a protected
+non-secret journal. It advances L2 onboarding evidence only; production GO remains governed by D0–D18
+and the P9 release gate. Requirements: TDD FR-L / OPS-4; scope and safety limits:
+Scope Freeze §8.3. The UI/security contract is <code>docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md</code>.</p>
 <p>L1: Fake1C mandatory in CI.</p>
 <p>L2 is split into two complementary frozen tracks.</p>
 <h3>P5-A — Real Reference</h3>
@@ -1032,6 +1191,15 @@ stays NO-GO.</p>
 <li>controlled multi-company, edge-case and scale scenarios;</li>
 <li>three-plane reconciliation.</li>
 </ul>
+<h3>P5-C — Private disposable-writer qualification (operator rebaseline 2026-10-22)</h3>
+<p>This is an isolated test/assurance boundary authorized by <a href="#doc-adr-0009">ADR-0009</a>,
+not a production write feature. Build the private writer on the licensed Ivan lane, bound to
+loopback/Tailscale and initially to the disposable <code>818HA_p2diff</code> clone. Keep the public MCP and
+production 1C surface read-only. Use only <code>CT14Писатель</code> and the create-draft/read-back/post/unpost
+lifecycle. Qualify PostgreSQL admission and physical COM behavior independently for global stable
+call-ID idempotency, stale epochs, authoritative outcome lookup, signed recovery and complete
+quiescence. Keep admission disabled and lifecycle <code>NOT_READY</code> until both tracks pass. Scope and
+negative target requirements are in Scope Freeze §8.2 and <code>S13-PRIVATE-WRITER-1</code>.</p>
 <p>L3: controlled target/server-mode production-parity environment.</p>
 <p>Exit:
 - &gt;=10 mandatory native-report cases for each production semantic profile, with the broader frozen
@@ -1123,6 +1291,9 @@ environment evidence and accountable release approval remain external gates.</p>
 - never let ERP/1C data contaminate expected/oracle calculation.</p>
 <p>This does not defer Ferma's already accepted P5-B test/oracle role; P5-B is active committed test
 scope, not a production Ferma adapter.</p>
+<h2>Current program disposition — 2026-11-23</h2>
+<p>The roadmap's engineering slices through S20 are recorded as bounded sprint outcomes in <code>PROJECT_PLAN.md</code>; <code>REBASELINE_FOLLOWUP</code> and S20 are closed. The live registry contains 119 task IDs: 115 project-document acceptances, one task superseded outside ERP_MCP scope, and 57 native-harness tasks in <code>done</code>. On the original 112-task baseline, project acceptance remains 107/112 and native-harness completion remains 55/112. Three product residuals remain: <code>FIN-S1.2</code> (deferred to final project verification), <code>S17-06</code> (N=30/external-receipt qualification partial), and <code>S19-03</code> (exact-head I1–I15 runtime/G8 evidence partial). <code>S16-04</code> is accepted bounded; <code>R2-US-047</code> is superseded as unrelated PDCC scope.</p>
+<p>These engineering outcomes do not satisfy the release gates. Release 2 remains <code>NO_GO</code>, production authorization is <code>NONE</code>, and G8 has not passed. P8's remaining observability/operations qualification and P9's real pilot, accounting reconciliation, and release-owner evidence remain required under <code>DEFINITION_OF_DONE.md</code>; no production deployment or 1C write is claimed.</p>
 <h2>Dependency graph</h2>
 <pre><code>P0
  ↓
@@ -1146,7 +1317,7 @@ requirement/gate. Work that cannot do so waits for explicit operator rebaseline.
     </article>
 <article class="doc-card searchable" id="doc-data-model" data-cat="architecture" data-title="Data Model">
       <div class="doc-head"><div><span class="eyebrow">Данные</span><h2>Data Model</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/DATA_MODEL.md DOC_SOURCE_SHA256=07256de4b87f059fcd2aace07da5026b1f1cd719b297556c31b8240e876517ef DOC_RENDER_SHA256=dd23bbf58ffc1e75b6f7443a4dcc4aeaf3bc640024885b9259c201e2a85c4559 -->
+      <div class="md"><!-- DOC_SOURCE=docs/DATA_MODEL.md DOC_SOURCE_SHA256=cde3801b6100b7cddec1d621cc2ac3bd97ac7d80c9d66566ec334f84136ebad4 DOC_RENDER_SHA256=7ecc524e060a77d27e7fd66498600e189644b0e6ac1464fc68e46f09f821ff90 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Data Model</h1>
 <p><strong>Version:</strong> 1.1
@@ -1214,6 +1385,13 @@ contain one or many organizations. They must not be conflated.</p>
 - timestamps.</p>
 <p>Unique:
 - <code>(source_id, external_ref)</code>.</p>
+<p>The Admin control-plane schema also stores two nullable, one-way bindings for the S17 workbench:
+<code>bag.sources.tenant_id</code> maps a registered source to its durable change-ledger tenant, and
+<code>bag.companies.ledger_company_id</code> maps the exact Admin company UUID to the ledger's separate company
+key. They are not inferred from source IDs, company UUIDs, tokens, or request payloads. Legacy rows
+remain unbound. A global <code>PLATFORM_ADMIN</code> with recent step-up assigns each binding through the
+audited, expected-version API; database triggers refuse reassignment. A reader must still apply the
+current exact-company allow/deny policy before disclosing any ledger result.</p>
 <p>The gateway returns business data only within authorized source/company scope.</p>
 <h2>5. Access model</h2>
 <p><code>access_grants</code> supports source scope and optional company scope. Schema migration 003 adds
@@ -1538,7 +1716,7 @@ Index approval windows bound read authorization, not physical/legal retention gu
     </article>
 <article class="doc-card searchable" id="doc-governance" data-cat="governance" data-title="Governance">
       <div class="doc-head"><div><span class="eyebrow">Управление</span><h2>Governance</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/GOVERNANCE.md DOC_SOURCE_SHA256=60695f60393820440d9a0b6afc5f3ade05c4795f525efa5ad27885fa73dea603 DOC_RENDER_SHA256=a8571cb4ee86f966bb453cb6e7d7fd161552bffd6d96454b7b789d59389f773a -->
+      <div class="md"><!-- DOC_SOURCE=docs/GOVERNANCE.md DOC_SOURCE_SHA256=29bc2cc23e08caa598a8c61465af4fe83678ed1b92e02ed66b5313c7cdf7e932 DOC_RENDER_SHA256=cfb0c544e06c10d757d7a67d00597dca7ce283296143c558e850bd977dae3259 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Engineering Governance</h1>
 <p><strong>Version:</strong> 1.1
@@ -1594,8 +1772,16 @@ MUST NOT start until operator rebaseline.</p>
   read-only MCP tool (<code>accounting.read</code>, three parameters, no write) with an OData primary route and a COM fallback
   route behind a separate loopback bridge process; the route is chosen from persisted capability evidence before
   execution and never switches after an OData failure. Traces to DAD-SMALL-03, DAD-BIZ-02, DAD-BIZ-08. Record:
-  <a href="adr/ADR-0008-hybrid-odata-com-analytics-balance.md">ADR-0008</a>, Scope Freeze §2.1. Production deployment stays NO-GO;
+  <a href="#doc-adr-0008">ADR-0008</a>, Scope Freeze §2.1. Production deployment stays NO-GO;
   production topology and licensing for the COM host are open.</li>
+<li><strong>2026-10-22 — private test-only writer on the licensed Ivan lane (explicit operator decision).</strong> Scope: a separate
+  loopback/Tailscale-bound writer used only on marked disposable 1C clones, initially <code>818HA_p2diff</code>, to qualify
+  S12/S13/S14 stable call identity, stale-epoch rejection, outcome lookup and the quiescence barrier. It is not
+  registered on public/model-facing MCP, does not weaken the production read-only invariant, and does not promote
+  §4.3's deferred production write plane. The approved CT14 lifecycle is create-draft/read-back/post/unpost; hard
+  delete, administrator identity, production/real-company writes and arbitrary COM execution remain forbidden.
+  Record: Scope Freeze §8.2, <a href="#doc-adr-0009">ADR-0009</a>, and requirement <code>S13-PRIVATE-WRITER-1</code>.</li>
+<li><strong>2026-11-28 — remote 1C qualification installation wizard (explicit operator rebaseline).</strong> Scope: resumable, guided L2 setup for an isolated remote disposable 1C copy, including infrastructure, signed exact-target binding, OAuth/ACL, Secure MCP Tunnel, manual ChatGPT app instructions, recovery journal and Admin Control Center checks. No production targets or production write path are added. See Scope Freeze §8.3 and <a href="sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md">the UI/security contract</a>.</li>
 </ul>
 <h2>3. Change classes</h2>
 <h3>C0 — Documentation/non-behavioral</h3>
@@ -1719,7 +1905,7 @@ rollback affecting customer access.</p>
     </article>
 <article class="doc-card searchable" id="doc-definition-of-done" data-cat="gates" data-title="Definition of Done">
       <div class="doc-head"><div><span class="eyebrow">Гейты</span><h2>Definition of Done</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/DEFINITION_OF_DONE.md DOC_SOURCE_SHA256=95f249a69398ec08d2707eca7c48d99a90708a56aa96af9f40cf2b9ed4221f2e DOC_RENDER_SHA256=0029f9de3fb01b973cb35fa10d00fd9406e11b8273eeb3ae97231c69a594f52b -->
+      <div class="md"><!-- DOC_SOURCE=docs/DEFINITION_OF_DONE.md DOC_SOURCE_SHA256=d6b60d7df11a4600a1b48cab9cf55a9640a2aa15d7ae4f884e23acb6f6630f67 DOC_RENDER_SHA256=3230dc97cdba0dd128133b8a4e09ac536e8c0cbeae0247d689b39a0f9c9c1d78 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Definition of Done — 1C Production MVP</h1>
 <p><strong>Version:</strong> 1.1
@@ -1886,6 +2072,12 @@ profile, and the broader frozen DAD scenario families must reach their declared 
 <li>secret provider configured;</li>
 <li>health/readiness integrated;</li>
 <li>deployment manifest/version pinned.</li>
+<li>The guided remote L2 qualification installer's Windows 10/11 (Docker Desktop/Linux containers)
+  and Linux (Docker Engine/Compose) packages both pass on fresh isolated remote hosts; output
+  distinguishes L2 setup evidence from production approval and cannot select a production
+  1C target. An owner-issued exact full publication URL/alias and clone attestation is verified
+  before credentials/network; wrong, expired, mismatched and production-class targets are refused.
+  The bounded OData metadata fingerprint must match before registration, grants or business reads.</li>
 </ul>
 <h2>D17 — Operations and support</h2>
 <ul>
@@ -1896,6 +2088,12 @@ profile, and the broader frozen DAD scenario families must reach their declared 
 <li>adapter/source diagnostic procedure;</li>
 <li>capability refresh/schema drift procedure;</li>
 <li>audit investigation procedure.</li>
+<li>Resumable question-by-question qualification wizard and operator handoff for OpenAI tunnel,
+  ChatGPT custom-app and Admin Control Center setup; external account/UI actions are separately
+  evidenced and never inferred from local service health. The minimal tunnel is started before OAuth
+  metadata discovery; ChatGPT OAuth is exercised through exact metadata-derived tunnel origins.
+  Journal/lock recovery is qualified for concurrent runs, retries,
+  and crashes on each side of an external provisioning effect without duplicate work or false PASS.</li>
 </ul>
 <h2>D18 — Pilot closure</h2>
 <ul>
@@ -1906,6 +2104,28 @@ profile, and the broader frozen DAD scenario families must reach their declared 
 <li>high/blocker risks closed or explicitly accepted;</li>
 <li>exact production release SHA approved.</li>
 </ul>
+<h2>D19 — Isolated private disposable-writer qualification (non-production)</h2>
+<p>This gate applies only to <code>S13-PRIVATE-WRITER-1</code> under ADR-0009 and does not alter D5 or the
+production GO criteria. It passes only when:</p>
+<ul>
+<li>the private service is absent from public/model-facing MCP registration and the production
+  process/package inventory, and rejects production, real-company, immutable-reference and unknown
+  base identities;</li>
+<li>the selected loopback/Tailscale ingress authenticates the caller and enforces an explicit
+  least-privilege ACL; positive and negative disposable-lane cases prove an authorized caller is
+  accepted and an unauthenticated or unauthorized caller is refused before admission/COM;</li>
+<li>PostgreSQL admission has effective least-privilege grants, tenant/company enforcement, global
+  call-ID idempotency, stale lifecycle/serving-epoch rejection, exact evidence recovery and complete
+  barrier behavior proven on a disposable schema;</li>
+<li>physical COM create-draft/read-back/post/unpost behavior is qualified separately on a marked
+  disposable clone under <code>CT14Писатель</code>; SQL tests do not substitute for COM evidence;</li>
+<li>crash, lost response, stale epoch, duplicate call, uncertain outcome and quiescence cases are
+  executed by the designated functional/E2E roles; unresolved calls preserve holds and never retry;</li>
+<li>exact-head database, security and reliability reviews close all valid BLOCKER/MAJOR findings;</li>
+<li>no secret, private business row, or immutable-reference data enters repository evidence.</li>
+</ul>
+<p>Until D19 passes, private writer admission remains disabled and lifecycle remains <code>NOT_READY</code>.
+Passing D19 authorizes only disposable test-lane use; it is not a production write approval.</p>
 <h2>Cross-cutting scope-freeze closure</h2>
 <p>Before the operator considers lifting/rebaselining the freeze:</p>
 <ul>
@@ -1917,12 +2137,15 @@ profile, and the broader frozen DAD scenario families must reach their declared 
 <li>External Evidence dependencies return explicit evidence states rather than guessed PASS;</li>
 <li>no locally actionable blocker/high risk is hidden as “future”;</li>
 <li>deferred write/legacy/production ERP-Ferma lanes have not been silently promoted;</li>
+<li>the explicit ADR-0009 test-only writer rebaseline is not treated as production write scope;</li>
 <li>Command Center and normative docs match exact release evidence.</li>
 </ul>
 <p>SC08 rebaseline 2026-10-07: no production DoD gate change; SC08 adds one read-only candidate tool
 whose evidence is synthetic L1 only and never native reconciliation. See the explicit operator
 rebaseline in <code>SCOPE_FREEZE_BASELINE_2026-10-06.md</code> §8.1 and the
 <a href="SC08_DUPLICATE_COUNTERPARTY_CONTRACT.md">SC08 contract</a>.</p>
+<p>ADR-0009 rebaseline 2026-10-22 adds D19 for isolated disposable-writer qualification only; D0–D18
+and the production terminal condition remain unchanged.</p>
 <h2>Final terminal condition</h2>
 <p><strong>PRODUCTION GO</strong> only when D0–D18 mandatory gates are green for the target environment.</p>
 <p>Allowed intermediate labels:
@@ -1950,11 +2173,11 @@ pre-pilot mandatory gates satisfied.</p>
     </article>
 <article class="doc-card searchable" id="doc-architecture" data-cat="architecture" data-title="Architecture">
       <div class="doc-head"><div><span class="eyebrow">Архитектура</span><h2>Architecture</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/ARCHITECTURE.md DOC_SOURCE_SHA256=122ea899dda7e5a63020e0afd9fe3585cdb5a71785bb321e64ec6eb49b4e1393 DOC_RENDER_SHA256=55bd0856bc7c660aa6891e7c47afbc0d0ec4895ab26ee0110c32da58a3883de2 -->
+      <div class="md"><!-- DOC_SOURCE=docs/ARCHITECTURE.md DOC_SOURCE_SHA256=116182a8aa6d1e319b5286798b7be86a42bb6ef66c46b979851d53ca5065bfb1 DOC_RENDER_SHA256=2f9784ab080031e2ba21258e83c262919ade8c4ed8fb96a1c34fa59b292cda35 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Architecture</h1>
-<p><strong>Version:</strong> 1.1
-<strong>Date:</strong> 2026-10-06
+<p><strong>Version:</strong> 1.2
+<strong>Date:</strong> 2026-10-23
 <strong>Status:</strong> SCOPE-FROZEN FOR IMPLEMENTATION</p>
 <h2>1. Architecture principles</h2>
 <ol>
@@ -2115,6 +2338,14 @@ optional external evidence.</p>
   native observer + normal ERP_MCP observer -&gt; independent comparison.</li>
 </ul>
 <p>Test-only write capabilities are isolated from the production gateway.</p>
+<p>Under the explicit ADR-0009 rebaseline, the test plane may also use a separate private writer on
+marked disposable clones. The S16 application is composed as its own private MCP/approval ASGI app;
+its HTTPS listener binds only a configured private numeric address (loopback by default), forwards
+the MCP session-manager lifecycle, and authenticates each request before dispatch. The operator
+authorized this separate gateway/listener wiring on 2026-11-22. It is absent from public R1 MCP and
+all public tunnels. It uses only the approved CT14 lifecycle. PostgreSQL admission and physical COM
+qualification are separate gates; until both pass, admission remains disabled and lifecycle remains
+<code>NOT_READY</code>. The production control/data planes remain read-only.</p>
 <h2>4. Trust boundaries</h2>
 <h3>TB-1 Client → ERP_MCP</h3>
 <p>Threats:
@@ -2292,6 +2523,31 @@ unlimited access.</p>
 <li>no credentials in process arguments/logs;</li>
 <li>private authenticated channel to control plane.</li>
 </ul>
+<h3>Pattern D — remote L2 qualification host</h3>
+<p>The remote qualification wizard defaults to a dedicated gateway VM in the organization's private
+network. The VM may be on the same private network as 1C but does not have to run on the 1C server.
+Separate launchers target Windows 10/11 with Docker Desktop in Linux-containers mode and Linux with
+Docker Engine/Compose; both run the same shared wizard logic. Existing Windows 1C-host scripts are
+not the Windows gateway installer and remain a separate testbed path.
+PostgreSQL and Redis may be colocated for a disposable qualification install or hosted as separate
+private services; neither service port is internet-facing. Before credentials or probes, the
+installer verifies an owner-issued attestation binding exact clone identity, HTTPS origin,
+canonical full HTTPS publication URL including alias/path, expected metadata fingerprint, source
+identity, environment class, owner and expiry against pinned trust. A bounded metadata probe must
+match the signed fingerprint before source registration, grants or business reads. The gateway then
+reaches only that exact approved OData source or an approved private adapter. Windows COM remains on an
+approved Windows host. The Admin Control Center is a separate HTTPS control-plane route backed by
+the real Admin IdP. <code>tunnel-client</code> runs on a host that can reach the gateway and establishes
+outbound HTTPS to OpenAI; exact MCP resource and authorization-server metadata origins are validated
+and forwarded only through pinned v0.0.21+ origin flags when split. It does not expose PostgreSQL,
+Redis, the 1C endpoint, or the Admin API through the ChatGPT MCP tool surface. User OAuth/OIDC and
+source/company ACL remain required for the real-data MCP path. The L2 topology and acceptance journey are defined in
+<code>docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md</code>; completing them is not production authorization.</p>
+<p>Current installer checkpoint: the Windows ZIP and Linux tar.gz package the same CLI and dependency
+Compose file. They can provision PostgreSQL 16 and Redis 7 inside a unique internal-only Docker
+network with a persistent PostgreSQL volume and no host-published ports. The gateway, migrations,
+Admin Control Center, real IdP, 1C adapter/source registration, tunnel-client, and ChatGPT app are
+not deployed by this checkpoint. No external connection or accountant ACL has been qualified.</p>
 <h2>11. Future ERP/Ferma boundaries</h2>
 <p>ERP:
 - call ERP reporting/API layer;
@@ -2328,11 +2584,14 @@ Effective access is queried for one exact principal/source, with at most 200 com
 grant evidence entries per company; all matching grants still determine deny precedence.
 Group membership uses verified caller claims or a future trusted directory. Other subjects'
 memberships remain unknown. Company navigation expansion is unavailable until separately proven.</p>
+<h2>14. Current as-built qualification boundary — 2026-11-22</h2>
+<p>The frozen architecture above remains the design authority. Since its 2026-10-23 baseline, separately reviewed bounded engineering work has been integrated through S20, including isolated S16 approval/MCP code, S17 intake/workbench, S18 recovery, S19 residual-checking, and S20 bounded operation-duration metrics. The S16-04 implementation now composes its private MCP and approval routes separately from public R1, and the named test has exercised request authentication, request-scoped identity, exact tool schemas, and an ephemeral loopback HTTPS listener. Independent code reviews are in progress. This bounded test does not claim a deployed listener, real 1C write, or production readiness.</p>
+<p>Current unresolved architecture evidence is tracked in <code>PROJECT_PLAN.md</code>: S16-04 is accepted within its bounded private TEST composition; S17-06 lacks a qualified external verifier, fixed N=30 dataset and authenticated lane receipt; S19-03 lacks exact-head I1–I15 runtime results and G8 evidence. FIN-S1.2 remains deferred to final project verification. The full program also remains <code>NO_GO</code> for production. See the task rows for the evidence boundary and next action; do not treat test doubles or code presence as runtime qualification.</p>
 <!-- NORMATIVE_SOURCE_END --></div>
     </article>
 <article class="doc-card searchable" id="doc-integration" data-cat="architecture" data-title="Integration Contract">
       <div class="doc-head"><div><span class="eyebrow">Интеграция</span><h2>Integration Contract</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/INTEGRATION.md DOC_SOURCE_SHA256=cf150d61b09abed1ecd20a43c6a9a34076b336c3b1860efcc27e6ff8e5bd1f14 DOC_RENDER_SHA256=f4b84608bcaf8ff78336c8f18e6aec22831691618db082b9a0a184e630196610 -->
+      <div class="md"><!-- DOC_SOURCE=docs/INTEGRATION.md DOC_SOURCE_SHA256=cdeef7b745556eaefca7ae775be1db9165f3f8af82c2f016bdf95f327e885160 DOC_RENDER_SHA256=551bab4450451dd23860f653ef54adfbd28b2420742d7e8e1f949c02ebda92b9 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Integration Contract</h1>
 <p><strong>Version:</strong> 1.1
@@ -2357,6 +2616,10 @@ to close already frozen requirements may be implemented.</p>
 - <code>onec_capabilities</code>;
 - <code>onec_metadata_summary</code>;
 - <code>onec_find_entities</code>.</p>
+<p><code>onec_find_entities</code> returns the existing entity/property fields by default. Callers may pass
+<code>include_property_types=true</code> to additionally receive each property's OData metadata type; omitted
+or false preserves the existing response shape. This option is metadata-only and does not read
+business rows or imply that an OData type has an approved COM write mapping.</p>
 <p>Generic raw read tools may exist for controlled diagnostics/development, but production user value
 should increasingly flow through semantic tools.</p>
 <p>Public tools must never accept:
@@ -2425,7 +2688,7 @@ should increasingly flow through semantic tools.</p>
 <h4><code>native_query.read</code></h4>
 <p>Allowed only on an explicitly approved adapter that guarantees read-only execution.</p>
 <p>Requirements:
-- SELECT/ВЫБРАТЬ-only equivalent validation;
+- SELECT-equivalent query syntax only;
 - no arbitrary server-side code;
 - timeout/row/byte caps;
 - audit fingerprint;
@@ -2939,7 +3202,7 @@ invalidation after connection changes.</p>
     </article>
 <article class="doc-card searchable" id="doc-observability-sre" data-cat="operations" data-title="Observability &amp; SRE">
       <div class="doc-head"><div><span class="eyebrow">Операции</span><h2>Observability &amp; SRE</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/OBSERVABILITY_SRE.md DOC_SOURCE_SHA256=93b78ef4d8b2661aa26865e1f75cb1d95b055f54fd86bcf91f58e30c527dc4ef DOC_RENDER_SHA256=f6cbfc3aacf43e02af3683fc17885fb974a49e228c742ea1e114ab09c7c2a6ab -->
+      <div class="md"><!-- DOC_SOURCE=docs/OBSERVABILITY_SRE.md DOC_SOURCE_SHA256=079a605a6a091cde1ba650d9d06a95f2bf4507c849714d9b37542f0980b1af64 DOC_RENDER_SHA256=c270c72df2c834fcac6f96f8c5b23daaf3367e3ab62a389b866c015f7fb33654 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Observability and SRE Contract</h1>
 <p><strong>Version:</strong> 1.1
@@ -3057,6 +3320,12 @@ individual duration samples at one hour to prevent overflow. HTTP status labels 
 100–599; malformed statuses map to 500 without changing downstream response messages. Trace span
 names and tool/dependency/adapter/outcome values use fixed allowlists; unknown/free-text values
 become <code>other</code>, never raw private data.</p>
+<p>MCP tool-call duration is also exposed as the <code>erp_mcp_operation_duration_seconds</code> summary with
+only a fixed registered-tool label and aggregate sum/count. It is recorded by the shared MCP
+observation middleware on success, protocol refusal/error, and cancellation; individual call
+samples are never retained. The audit append layer remains the sole owner of tool/outcome counters,
+and the duration observer never adds a second outcome count. This is per-process engineering
+telemetry, not durable audit evidence or production qualification.</p>
 <p>Audit operation outcomes are emitted AFTER the INSERT completes, not before. Failed or cancelled
 append emits the original operation's error, reserved <code>tool="audit",outcome="error"</code> and
 <code>dependency="audit",outcome="error"</code>; failures still propagate, never substitute a successful
@@ -3189,7 +3458,7 @@ storage and retrying with a new request; never bypass audit or replay a read as 
     </article>
 <article class="doc-card searchable" id="doc-risk-register" data-cat="risk" data-title="Risk Register">
       <div class="doc-head"><div><span class="eyebrow">Риски</span><h2>Risk Register</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/RISK_REGISTER.md DOC_SOURCE_SHA256=b7d0244f1a40d31b356b0519c9471fc18e7adce724a79eaea1f028409895ca78 DOC_RENDER_SHA256=6594adbf9c0963f59678c50a9aa0e806942d332524d1778c48542b25ed8003ef -->
+      <div class="md"><!-- DOC_SOURCE=docs/RISK_REGISTER.md DOC_SOURCE_SHA256=6a4d1125394c29ea333288343c2f5d2ffe815af4e91bd3d54ac72f6d74d004da DOC_RENDER_SHA256=dd0467fe23d992ae5b7ddae687647f469872475f693bfbc49fa35d73c005b285 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Risk Register</h1>
 <p><strong>Version:</strong> 1.1
@@ -3487,6 +3756,14 @@ storage and retrying with a new request; never bypass audit or replay a read as 
 <td>separate package/credential/target marker, production inventory negative tests</td>
 <td>production tool/package inventory test</td>
 </tr>
+<tr>
+<td>R-36</td>
+<td>Private S13 writer reaches a non-disposable base or repeats/forgets an uncertain COM effect</td>
+<td>Medium</td>
+<td>Critical</td>
+<td>ADR-0009 boundary; disposable fingerprint allowlist; loopback/Tailscale only; CT14 least privilege; stable global call ID; stale-epoch refusal; authoritative lookup; signed recovery; unresolved hold + quiescence barrier; D19</td>
+<td>independent PostgreSQL and COM disposable qualification, exact-head security/reliability/database review, production inventory negatives</td>
+</tr>
 </tbody>
 </table>
 <h2>Risk acceptance</h2>
@@ -3499,7 +3776,7 @@ storage and retrying with a new request; never bypass audit or replay a read as 
     </article>
 <article class="doc-card searchable" id="doc-threat-model" data-cat="security" data-title="Threat Model">
       <div class="doc-head"><div><span class="eyebrow">Безопасность</span><h2>Threat Model</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/THREAT_MODEL.md DOC_SOURCE_SHA256=5f0210ae282f4d246965fb41a7cf222d780a6683eaa76ddb1af9c018060b48ff DOC_RENDER_SHA256=7069f5fefc9148382518cefdd3fd4cefa48ab78e4de2dcfdf49d011120ec74cb -->
+      <div class="md"><!-- DOC_SOURCE=docs/THREAT_MODEL.md DOC_SOURCE_SHA256=7a58667a94f878bab10c56f505f1449d643184ce50f9c1f7b8cbba1dfc1ec5fb DOC_RENDER_SHA256=0d63337664d98f4344c5eb4101c6dd57eb0fce99db6b916208296ffb506c818c -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Threat Model</h1>
 <p><strong>Version:</strong> 1.1
@@ -3662,14 +3939,24 @@ designated for testing.</p>
 - fingerprints and bounded sanitized summaries only.</p>
 <h2>Test-only write boundary</h2>
 <p>Threat:
-- Ferma seeder or historical write helper becomes callable from production MCP.</p>
+- Ferma seeder, historical helper, or private writer becomes callable from production MCP or targets a non-disposable base.
+- Duplicate/uncertain COM dispatch creates a second business effect or recovery falsely declares quiescence.</p>
 <p>Controls:
-- separate package/process/credentials;
-- synthetic/test target marker;
+- separate private package/process and least-privilege write identity;
+- authenticated private caller identity and least-privilege loopback/Tailscale ingress ACL, with
+  unauthorized callers refused before admission or COM;
+- exact synthetic/disposable target marker and base fingerprint checked before admission and COM;
 - deny production source IDs;
+- bind only to loopback/Tailscale; never expose the service through the public tunnel or model-facing MCP;
+- stable globally unique call ID, stale-epoch rejection, authoritative outcome lookup, signed recovery,
+  and a complete quiescence barrier; timeouts never authorize retries;
+- keep holds and lifecycle <code>NOT_READY</code> while any call outcome is unresolved;
 - no production tool registration;
-- package/tool inventory negative tests;
+- production package/process/tool inventory negative tests;
+- separate disposable PostgreSQL and physical COM qualification, with independent database/security/reliability review;
 - no generic arbitrary mutation API.</p>
+<p>ADR-0009 permits this boundary only for marked disposable clones. It does not authorize production
+write behavior or alter the production read-only invariant.</p>
 <h2>SC08 duplicate-counterparty candidate tool (explicit operator rebaseline 2026-10-07)</h2>
 <p>Tool <code>counterparty_duplicate_candidates</code> is a name-based, read-only candidate detector; semantics are
 frozen in <a href="SC08_DUPLICATE_COUNTERPARTY_CONTRACT.md">SC08 contract</a>.</p>
@@ -3777,11 +4064,11 @@ explicit operator rebaseline.</p>
     </article>
 <article class="doc-card searchable" id="doc-requirements-traceability" data-cat="core" data-title="Requirements Traceability">
       <div class="doc-head"><div><span class="eyebrow">Трассировка</span><h2>Requirements Traceability</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/REQUIREMENTS_TRACEABILITY.md DOC_SOURCE_SHA256=9b744f6acd4f5a300ebd1ca8cffcac92156bc32dad8003be21fa03eb0b35b81a DOC_RENDER_SHA256=c952c136cbe3f6854d6b0b564c3ff3be204ed61b347543cd1bbfcd945f10a0f6 -->
+      <div class="md"><!-- DOC_SOURCE=docs/REQUIREMENTS_TRACEABILITY.md DOC_SOURCE_SHA256=88e08ec34239c4a1871f59e4f4205f2b687557d16f7ed20e4ea52afa117ff19c DOC_RENDER_SHA256=7b3579aa617cb6ac8c7b030644a17639deed3a6fa5f7b94d9c898d6723750cee -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>Requirements Traceability Matrix</h1>
-<p><strong>Version:</strong> 1.1
-<strong>Date:</strong> 2026-10-06</p>
+<p><strong>Version:</strong> 1.2
+<strong>Date:</strong> 2026-10-23</p>
 <p>This matrix connects requirements to architecture, implementation areas and release gates.</p>
 <table>
 <thead>
@@ -3980,6 +4267,12 @@ explicit operator rebaseline.</p>
 <td>D15–D18</td>
 </tr>
 <tr>
+<td>OPS-4</td>
+<td>Separate Windows and Linux resumable L2 wizard packages verify owner-issued exact clone attestation before credentials/probes; preserve private dependency placement, OAuth/ACL, tunnel/app handoff, Admin checks, crash-safe non-secret journal and distinct evidence states; no production target/write path</td>
+<td>TDD FR-L, Scope Freeze §8.3, <code>docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md</code></td>
+<td>D16/D17 plus exact-target, OAuth-through-tunnel, ACL and resume/recovery L2 evidence on both supported packages; production GO remains separate</td>
+</tr>
+<tr>
 <td>SCOPE-1</td>
 <td>No new product scope while operator freeze is active</td>
 <td>Scope Freeze Baseline, Governance §2A</td>
@@ -3994,8 +4287,14 @@ explicit operator rebaseline.</p>
 <tr>
 <td>HYB-1</td>
 <td>Operator rebaseline 2026-10-07: hybrid OData + COM read route for balances with analytics, one read-only tool <code>accounting_balance_by_analytics</code>; closes the "analytics balance" gap of DAD-SMALL-03 / DAD-BIZ-02 / DAD-BIZ-08. Evidence status: see core/DECISION_LOG.md 2026-10-07 entries; live parity status is recorded there (parity vs cross-copy comparison)</td>
-<td><a href="adr/ADR-0008-hybrid-odata-com-analytics-balance.md">ADR-0008</a>, Scope Freeze §2.1, TDD FR-J</td>
+<td><a href="#doc-adr-0008">ADR-0008</a>, Scope Freeze §2.1, TDD FR-J</td>
 <td>D5/D7/D9; evidence: tests/test_analytics_balance_routing.py, tests/test_com_bridge.py</td>
+</tr>
+<tr>
+<td>S13-PRIVATE-WRITER-1</td>
+<td>Operator rebaseline 2026-10-22: private test-only writer on the licensed Ivan lane for marked disposable clones, initially <code>818HA_p2diff</code>; private COM boundary, stable globally unique call identity, stale epochs, authoritative outcome lookup, signed recovery and quiescence; never public MCP or production</td>
+<td><a href="#doc-adr-0009">ADR-0009</a>, Scope Freeze §8.2, TDD FR-K, S12/S13/S14 contracts</td>
+<td>D19; functional/E2E database and COM qualification, production inventory negatives, and database/security/reliability reviews on exact tested head; status NOT_RUN/NOT_IMPLEMENTED until evidence is recorded</td>
 </tr>
 <tr>
 <td>DAD-1</td>
@@ -4157,7 +4456,7 @@ requirement has no row here, update this matrix as part of the same change.</p>
     </article>
 <article class="doc-card searchable" id="doc-compatibility" data-cat="adapter" data-title="Compatibility">
       <div class="doc-head"><div><span class="eyebrow">1C</span><h2>Compatibility</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/COMPATIBILITY.md DOC_SOURCE_SHA256=4e48ac868a8f13e3f0d3fd8e7513b3d858452a674a26f7a291af4f930c77ca19 DOC_RENDER_SHA256=ab6e98e39194b4371d1ac869a9b064b3b56d22634e76768c45ba3b1ed3428fa5 -->
+      <div class="md"><!-- DOC_SOURCE=docs/COMPATIBILITY.md DOC_SOURCE_SHA256=a82566f4b096b00e4a7b6ea86b9692541345163913e8c7770a873ddece2685a2 DOC_RENDER_SHA256=7a17ca04e3564d84017709cd94ceaaa637a4928907ae63464ca36252efed7306 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>1C compatibility and capability negotiation</h1>
 <p>ERP_MCP does not assume that every 1C installation has the same platform version,
@@ -4222,8 +4521,9 @@ feature <em>should</em> exist.</p>
 <p>8.2 and older installations require a separate fallback bridge and are not silently treated as
 OData-compatible.</p>
 <h2>Configuration versions</h2>
-<p>Configuration names/versions (БП, УТ, ERP, ЗУП, КА, industry/custom builds) do not determine the
-low-level transport. The live metadata determines available objects.</p>
+<p>Configuration families (Accounting (BP), Trade Management (UT), ERP, Payroll and HR (ZUP),
+Comprehensive Automation (KA), and industry/custom builds) do not determine the low-level
+transport. Live metadata determines the available objects.</p>
 <p>Business semantics are a separate layer and must be reconciled against the actual configuration:
 accounts, registers, dimensions, VAT logic, extensions and custom objects are not assumed globally.</p>
 <!-- NORMATIVE_SOURCE_END --></div>
@@ -4591,7 +4891,7 @@ not a production-ready adapter release.</p>
     </article>
 <article class="doc-card searchable" id="doc-security" data-cat="security" data-title="Security Model">
       <div class="doc-head"><div><span class="eyebrow">Безопасность</span><h2>Security Model</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=SECURITY.md DOC_SOURCE_SHA256=4d46bed4286665211090da93a79df26c547dc6d373b87baeafd95f3dc65a9d21 DOC_RENDER_SHA256=1d8a016aea2b275319ece11f5851cac249724dedd7e120c9a27924f5c88359eb -->
+      <div class="md"><!-- DOC_SOURCE=SECURITY.md DOC_SOURCE_SHA256=1bf009682afcc9ca841570417d2b1d6c3f0ca1b8a32773f7d20f5eea37218e4f DOC_RENDER_SHA256=3deecc258bb5649402d23e3f4adb04e6e79ff850a20efdcceb7b50266ec52c91 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>Security model</h1>
 <p>ERP_MCP is <strong>read-only by construction</strong> for the 1C Day-1 production MVP.</p>
@@ -4615,6 +4915,9 @@ not a production-ready adapter release.</p>
 <li>Source credentials never appear in MCP results.</li>
 <li>External evidence is untrusted read-only input; it cannot change authorization/policy or trigger
   production 1C mutation.</li>
+<li>ADR-0009 does not weaken this production invariant. Its separately authorized private writer is
+  test-only, confined to marked disposable clones on loopback/Tailscale, absent from public/model-
+  facing MCP, and gated by D19; it must refuse production and real-company bases.</li>
 <li>Raw private reference bases/documents/credentials/private Drive links never enter Git/public CI.</li>
 <li>Test-only Ferma/1C seed/write code and credentials are isolated from production MCP routes.</li>
 <li>Missing evidence never authorizes a guessed accounting/tax/payroll PASS.</li>
@@ -5169,7 +5472,7 @@ catalog of 1C MCP projects. It is a discovery source, not a runtime dependency.<
 
 </code></pre>
 <!-- NORMATIVE_SOURCE_END --></div>
-    </article><article class="doc-card searchable" id="doc-scope-freeze" data-cat="core" data-title="SCOPE FREEZE BASELINE 2026-10-06"><div class="doc-head"><h2>SCOPE FREEZE BASELINE 2026-10-06</h2></div><div class="md"><!-- DOC_SOURCE=docs/SCOPE_FREEZE_BASELINE_2026-10-06.md DOC_SOURCE_SHA256=6a22d38bcd16b3ce338e88232e6ac5218c461308da18806ce70d2a9708ee4b69 DOC_RENDER_SHA256=7a0372dc1e675b7f723635270b8935357d0fb992756d1fdaf3e6e29325cd6172 -->
+    </article><article class="doc-card searchable" id="doc-scope-freeze" data-cat="core" data-title="SCOPE FREEZE BASELINE 2026-10-06"><div class="doc-head"><h2>SCOPE FREEZE BASELINE 2026-10-06</h2></div><div class="md"><!-- DOC_SOURCE=docs/SCOPE_FREEZE_BASELINE_2026-10-06.md DOC_SOURCE_SHA256=92baf1e7b3312ee14e730a1f0f1fa36575296d2c16d3c0ee5242e20b14b3d192 DOC_RENDER_SHA256=d8543a43eadd0955deb3db784ddf1febecf1f6499d7a476866c569115320eaec -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Scope Freeze Baseline — 2026-10-06</h1>
 <p><strong>Status:</strong> FROZEN
@@ -5436,6 +5739,73 @@ no new permission key (<code>accounting.read</code>), no migration, no tax-id ma
 reconciliation claim, and it does not lift the production NO-GO. Everything else in §4 stays deferred.
 Closing requirement IDs: the SC08 half of Amendment A1 of <code>docs/E2E_ACCEPTANCE_CONTRACT.md</code> is
 retired by Amendment A2 once GPT-PM approves it.</p>
+<h3>8.2 2026-10-22 — isolated private writer for disposable test qualification</h3>
+<p>The operator explicitly authorized one private write boundary to qualify the existing S12/S13/S14
+change lifecycle and controlled P5 real-1C/Ferma test assurance. This is a <strong>test-only</strong> lane
+rebaseline, not promotion of the deferred production write plane in §4.3. It closes the gap between
+the already accepted disposable RW-clone/posting evidence in §3.6 and the need to prove durable
+admission, call identity, recovery, and a physical COM boundary on the licensed Ivan lane.</p>
+<p>Scope and hard limits:</p>
+<ul>
+<li>The first target is the disposable <code>818HA_p2diff</code> clone; only explicitly marked disposable copies
+  may be used. Never target the immutable reference/golden base, any real company base, or production.</li>
+<li>The writer is a separate private service on Ivan's licensed lane, bound to loopback/Tailscale and
+  protected by authenticated caller identity and least-privilege ingress ACL, never exposed through
+  the public tunnel or model-facing MCP. Public MCP and the production 1C surface remain read-only;
+  no write tool or arbitrary mutation API is added to that surface.</li>
+<li>Use the least-privilege <code>CT14Писатель</code> identity. Only the approved create-draft, read-back, post,
+  and unpost lifecycle is in scope; no hard delete, administrator identity, caller-supplied URL,
+  caller-supplied code, or general-purpose COM execution is permitted.</li>
+<li>S13 must provide stable call-ID idempotency, stale-epoch rejection, authoritative outcome lookup,
+  signed evidence recovery, and a quiescence barrier. PostgreSQL and physical COM boundaries are
+  independently qualified; neither substitutes for the other. Admission stays disabled and
+  lifecycle <code>NOT_READY</code> until both pass their disposable acceptance gates.</li>
+<li>This rebaseline does not authorize staging-environment deployment, production writes, real-money
+  actions, irreversible deletion, or a production GO decision. The optional WP9 lane remains out of
+  the critical path.</li>
+</ul>
+<p>Normative implementation/design: <a href="#doc-adr-0009">ADR-0009</a>,
+<code>docs/phase2/S12_CONTRACT_FREEZE_V2_2026-10-16.md</code>, and the S13/S14 design and qualification
+documents. The acceptance trace is <code>S13-PRIVATE-WRITER-1</code> in
+<code>docs/REQUIREMENTS_TRACEABILITY.md</code>. Production DoD remains unchanged; isolated writer qualification
+has its own non-production gate.</p>
+<h3>8.3 2026-11-28 — remote 1C qualification installation wizard</h3>
+<p>The operator explicitly requested a question-by-question installer for a remote machine that prepares
+the isolated L2 qualification topology and guides the operator through disposable-1C connectivity,
+identity and permissions, Secure MCP Tunnel, ChatGPT custom-app setup, and Admin Control Center
+verification. This is a bounded qualification/onboarding rebaseline, not a production release.</p>
+<p>Scope and hard limits:</p>
+<ul>
+<li>Provide a resumable wizard for an isolated remote L2 target and preserve the existing L1 synthetic
+  path as a separately labelled demo. The wizard must distinguish gateway, PostgreSQL, Redis,
+  optional Windows sidecar, 1C, IdP, Admin UI, and tunnel-client placement and required network paths.</li>
+<li>Connect only to an operator-approved disposable 1C copy over an approved least-privilege adapter.
+  Before credentials or probes, verify an owner-issued attestation binding exact clone identity,
+  canonical full publication URL including alias/path, expected OData metadata fingerprint, source
+  identity, environment class, owner and expiry against a pinned trust key/registry. Unknown,
+  expired or mismatched targets refuse before network access. After the bounded metadata probe, a
+  fingerprint/clone-marker mismatch refuses before registration, grants or business reads. Production
+  targets are not an option; no public MCP 1C mutation or write capability is added.</li>
+<li>Configure separate runtime, admin, and migration database roles; keep PostgreSQL/Redis private;
+  configure real data-plane and admin identities separately; enforce exact source/company grants and
+  audit. Credentials are stored only through an approved secret provider.</li>
+<li>The OpenAI tunnel client may be installed/configured by the wizard, but creating the OpenAI tunnel
+  and ChatGPT custom MCP app remain explicit account/UI steps unless a supported API is verified.
+  The wizard must show copyable exact instructions and never claim those steps succeeded from tunnel
+  health alone.</li>
+<li>Verify protected-resource and authorization-server metadata origins and configure exact OAuth
+  trusted-origin/forwarding-origin values; separate origins require tunnel-client v0.0.21 or newer.
+  Start a minimal tunnel before metadata discovery, restart it with final exact-origin flags, and
+  complete a real ChatGPT OAuth login before recording a real-data connection as qualified.</li>
+<li>Resume only from a private local journal with an OS-level single-run lock, intent/result records,
+  and observed-state reconciliation after crashes. The journal contains no secrets; retries do not
+  blindly repeat provisioning and automatic cleanup never deletes resources.</li>
+<li>L2 installation and authentication/ACL evidence do not equal native accounting reconciliation or
+  production GO. The completion report preserves each distinct state and lists <code>NOT_RUN</code> evidence.</li>
+</ul>
+<p>Acceptance is tracked by sprint <code>REMOTE_QUALIFICATION_WIZARD</code> (RQW-01–03). The screen, state,
+topology, privacy, and refusal contract is
+<a href="sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md">Remote 1C Qualification Wizard UI Specification</a>.</p>
 <!-- NORMATIVE_SOURCE_END --></div></article>
 <article class="doc-card searchable" id="doc-dad-coverage" data-cat="core" data-title="DAD 1C MCP REQUIREMENTS COVERAGE"><div class="doc-head"><h2>DAD 1C MCP REQUIREMENTS COVERAGE</h2></div><div class="md"><!-- DOC_SOURCE=docs/DAD_1C_MCP_REQUIREMENTS_COVERAGE.md DOC_SOURCE_SHA256=2caeeaf25d544b6e42c245bf80f93e006a9848c9d399985931f8a6dc92e75f8c DOC_RENDER_SHA256=d9312c5edb8b53b7ba8139337c4d0f314160dab4a2350f7ecd36bfebb554d428 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
@@ -8883,6 +9253,275 @@ native report, production IdP, or restore-drill evidence; therefore its status r
 }
 
 </code></pre>
+<!-- NORMATIVE_SOURCE_END --></div></article><article class="doc-card searchable" id="doc-adr-0007" data-cat="core" data-title="ADR-0007-admin-control-center"><div class="doc-head"><h2>ADR-0007-admin-control-center</h2></div><div class="md"><!-- DOC_SOURCE=docs/adr/ADR-0007-admin-control-center.md DOC_SOURCE_SHA256=ffcfa654e59ac7ac2ec14c79c117c9f30aef9f0ddf87905ffcf7ca922364e55d DOC_RENDER_SHA256=34d38cd231f1eb58727063de1d814f4aa23c8cedd7ef7a3c2b6dc103568d66d5 -->
+<!-- NORMATIVE_SOURCE_BEGIN -->
+<h1>ADR-0007 — Admin Control Center boundary and authorization</h1>
+<p><strong>Status:</strong> ACCEPTED
+<strong>Date:</strong> 2026-10-06
+<strong>Change class:</strong> C3</p>
+<h2>Context</h2>
+<p>ERP_MCP already has a source/company registry, OIDC principals, access grants, capability drift
+state, semantic profiles and operator CLI. It did not have a browser admin API, delegated
+platform-admin authorization, or business capability RBAC.</p>
+<p>The operator approved implementation in a separate feature branch intended for later merge to
+<code>main</code>. The existing read-only 1C and least-privilege invariants remain non-negotiable.</p>
+<h2>Decision</h2>
+<ol>
+<li>Add an Admin Control Center with a narrow <code>/admin/v1</code> control-plane API.</li>
+<li>Admin API authorization uses the same trusted OIDC issuer/JWKS but a distinct audience and
+   required admin scope from the MCP <code>onec:read</code> data-plane authorization.</li>
+<li>Platform administration is DB-backed with fixed roles:
+   <code>PLATFORM_ADMIN</code>, <code>SOURCE_ADMIN</code>, <code>ACCESS_ADMIN</code>, <code>PROFILE_ADMIN</code>, <code>AUDITOR</code>.</li>
+<li>Identity provisioning remains external to ERP_MCP; only stable subject/group references are
+   stored.</li>
+<li>Platform roles, source/company data scope and business capabilities remain separate.</li>
+<li>The initial Admin API slice is read-only and may reuse the runtime read-only DB connection.
+   Any web mutation slice requires a dedicated least-privilege control-API credential/role.</li>
+<li>Grant and role revocation exposed to the web must use exact IDs, never broad matching.</li>
+<li>Source connection tests require an egress-controlled GET/HEAD-only probe with redirects
+   disabled and server-side secret resolution.</li>
+<li>Company-only grants do not authorize generic <code>onec_read</code>; company-aware data-plane
+   enforcement is a separate gate.</li>
+<li>Business capability UI remains disabled until every mapped operation enforces capabilities
+    server-side.</li>
+</ol>
+<h2>Consequences</h2>
+<p>The first implementation slice can safely expose read-only control-plane state while keeping
+mutations behind existing operator tooling. Later C3 slices add attributable admin audit,
+idempotency, exact-ID mutations, a dedicated control API DB role and browser session/BFF
+hardening.</p>
+<h2>Evidence required</h2>
+<ul>
+<li>negative auth tests for admin audience/scope;</li>
+<li>platform-role authorization matrix;</li>
+<li>DB privilege tests;</li>
+<li>migration forward/restore analysis;</li>
+<li>SSRF/source-probe tests before source onboarding mutation;</li>
+<li>existing ERP_MCP test suite remains green.</li>
+</ul>
+<!-- NORMATIVE_SOURCE_END --></div></article>
+<article class="doc-card searchable" id="doc-adr-0008" data-cat="core" data-title="ADR-0008-hybrid-odata-com-analytics-balance"><div class="doc-head"><h2>ADR-0008-hybrid-odata-com-analytics-balance</h2></div><div class="md"><!-- DOC_SOURCE=docs/adr/ADR-0008-hybrid-odata-com-analytics-balance.md DOC_SOURCE_SHA256=ec8a37641267256524feefd82c00e282f62e7ca28c07fd5cede7a8766b45745a DOC_RENDER_SHA256=f09ca13c53c378e287bdfc793a5008ff38c7fbed2def3a103a4456cff5ee87eb -->
+<!-- NORMATIVE_SOURCE_BEGIN -->
+<h1>ADR-0008 — Hybrid OData + COM read route for balances with analytics</h1>
+<p><strong>Status:</strong> ACCEPTED (GPT-PM plan APPROVE <code>erp_mcp-integration-candidate-2026-10-07T14-18-25-002Z-789f07</code>, plan hash <code>10a152d9…13ce</code>)
+<strong>Date:</strong> 2026-10-07
+<strong>Change class:</strong> C3
+<strong>Operator decision:</strong> 2026-10-07, hybrid OData + COM "to cover all cases". This is an explicit operator rebaseline for the COM fallback route (see §9); the tool itself traces to the frozen requirements DAD-SMALL-03, DAD-BIZ-02 and DAD-BIZ-08.</p>
+<h2>Context</h2>
+<p>Account totals are available (<code>accounting_balance_and_turnovers</code>) but several frozen DAD requirements need balances
+<strong>by analytics</strong> (counterparty, contract, item, warehouse): the 221/523 and 224/521 exclusivity check, supplier and
+customer debt per counterparty, 211 positions per item and warehouse, reconciliation acts.</p>
+<p>Live evidence on the real reference publication (read-only, reader identity): <code>AccountingRegister_Хозрасчетный</code> exposes
+the function imports <code>Balance</code>, <code>ExtDimensions</code> and <code>RecordsWithExtDimensions</code>; <code>Balance(Period=…, AccountCondition=…,
+Condition=…)</code> returns <code>Account_Key</code>, <code>ExtDimension1..3</code> with their <code>_Type</code>, split debit/credit balances and the company
+dimension. An earlier audit statement that this route does not exist was wrong (only entity sets had been listed) and is
+corrected in the decision log.</p>
+<p>OData publication is not guaranteed on every client base, and a base may publish the register without the function.
+ADR-0004 already says routing comes from observed capability evidence. ADR-0005 lists a COM/native-query bridge as an
+approved integration boundary.</p>
+<h2>Decision</h2>
+<ol>
+<li>A new semantic concept <code>account.balance_by_analytics</code> and a read-only MCP tool
+   <code>accounting_balance_by_analytics(source_id, company_id, as_of)</code>. The account set, analytics slot meanings and field
+   projection belong to the validated semantic profile, never to the caller. Capability scope is <code>accounting.read</code>.</li>
+<li><strong>Two routes, one canonical contract.</strong> OData (primary) and COM (fallback) return identical canonical rows and carry
+   a <code>route</code> provenance field. Company scope, ACL, bounds and audit are identical on both routes.</li>
+<li><strong>The route is decided before execution</strong>, only from persisted evidence:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>OData capability for the exact current metadata fingerprint</th>
+<th>COM binding</th>
+<th>Route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AVAILABLE (<code>balance</code> on the mapped register, live metadata evidence, same fingerprint)</td>
+<td>any</td>
+<td>OData</td>
+</tr>
+<tr>
+<td>proven UNSUPPORTED/ABSENT (the register is in the live profile and the method is recorded absent for the same fingerprint)</td>
+<td>matching and approved</td>
+<td>COM</td>
+</tr>
+<tr>
+<td>proven UNSUPPORTED/ABSENT</td>
+<td>none/mismatch/invalid</td>
+<td><code>CAPABILITY_UNSUPPORTED</code></td>
+</tr>
+<tr>
+<td>UNKNOWN (no profile, stale fingerprint, register not listed, evidence not live) or drift not acknowledged</td>
+<td>any</td>
+<td>fail closed, no OData business rows, no COM call</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>No runtime fallback.</strong> Any error from the selected OData route (timeout, 401/403, 404, 5xx, malformed response,
+   provenance mismatch, truncation anomaly) fails closed. It never switches the request to COM. "Unavailable" is not
+   "unsupported".</li>
+<li>The caller cannot pass or influence route, bridge id, COM path, secret reference or query text. The tool schema has
+   exactly three parameters; the profile owns everything else.</li>
+<li><strong>COM binding</strong> (operator-approved, server-side): exact <code>source_id</code>; <code>binding_id</code> and <code>version</code>; clone/base identity;
+   <code>configuration_fingerprint</code> and <code>metadata_fingerprint</code>; <code>source_base_url_sha256</code>; <code>credential_identity</code> (the source
+   username secret reference); reader secret references (resolved only in the bridge, never returned); allowed
+   company external references; <code>status</code>; approval instant. A change of <code>Source.base_url</code>, the source credential identity,
+   the configuration fingerprint or the metadata fingerprint invalidates the binding until re-approval. A request for a
+   company that the binding does not list is denied before any COM call. Audit records <code>selected_route</code>,
+   binding id/version and profile fingerprint, and the route-selection reason code.</li>
+<li><strong>The COM fallback is a separate local bridge process</strong>, never a library inside the gateway: loopback only, bearer
+   token, one fixed code-owned query template (balance of the accounting register by analytics), structured validated
+   parameters only (account keys from the approved profile, as-of instant, company reference), no caller text, no write, no
+   generic execute, reader identity from a secret reference, row cap, timeout, one connection per binding, sanitized
+   errors. RSV <code>query</code>, <code>execute_query</code> and <code>reveal</code> stay denied (ADR-0005 and the P6 disposition are unchanged).</li>
+<li><strong>Parity proof</strong> (OData result equals COM result) is claimed only with: a dedicated disposable clone with an immutable
+   run identity; a separate OData publication physically bound to the same clone; the COM binding on that exact clone;
+   a manifest with clone identity, publication identity, metadata fingerprint and pre/post fingerprints; proof before
+   comparison that both sides address the same database (the publication descriptor's infobase path is the COM clone
+   path); neither side uses the reference clone. Without a separate publication the result is reported as
+   <strong>cross-copy comparison</strong>, never as parity proof. The harness refuses a mismatched pair before reading data.</li>
+</ol>
+<h2>Canonical contract</h2>
+<p>Mapping (<code>account.balance_by_analytics</code>), validated at confirmation and at runtime:</p>
+<pre><code>{
+  "entity_set": "AccountingRegister_&lt;Name&gt;",
+  "method": "balance",
+  "company_scope": {"field": "&lt;Property&gt;", "value_type": "guid|string"},
+  "accounts": [{"code": "521.1", "account_key": "&lt;guid&gt;"}],
+  "account_field": "Account_Key",
+  "analytics": [
+    {"slot": 1, "role": "counterparty", "ref_field": "ExtDimension1", "type_field": "ExtDimension1_Type",
+     "expected_type": "Catalog.Контрагенты"}
+  ],
+  "amount_fields": {"debit": "&lt;Property&gt;", "credit": "&lt;Property&gt;"},
+  "currency_field": "&lt;Property&gt;|null",
+  "required_register_capabilities": [{"entity_set": "AccountingRegister_&lt;Name&gt;", "method": "balance"}]
+}
+</code></pre>
+<ul>
+<li>1 to 16 accounts; keys are GUIDs; the code is display metadata verified by the operator when confirming.</li>
+<li>1 to 3 analytics slots with roles from a fixed vocabulary (<code>counterparty</code>, <code>contract</code>, <code>item</code>, <code>warehouse</code>,
+  <code>cash_desk</code>, <code>employee</code>, <code>bank_account</code>, <code>other</code>); <code>expected_type</code> is optional and, when set, a row with another type
+  fails closed.</li>
+<li>Amounts are the <strong>split</strong> debit/credit balance fields (the signed <code>…Balance</code> fields place a debit balance as a
+  negative credit), parsed as <code>Decimal</code>; non-finite or non-numeric values fail closed.</li>
+</ul>
+<p>Canonical row: <code>account</code> (code from the profile), <code>account_key</code>, <code>analytics</code> (list of <code>{slot, role, ref, type}</code> with
+<code>type</code> normalised to <code>Catalog.&lt;Name&gt;</code> style), <code>balance_debit</code>, <code>balance_credit</code> (decimal strings), <code>currency_ref</code>.
+Response: <code>rows</code>, <code>row_count</code>, <code>truncated</code>, <code>as_of</code>, <code>route</code>, <code>route_reason</code>, profile and metadata provenance.
+A row whose account is outside the approved set, whose company dimension differs from the requested company, or that
+carries no company dimension at all, fails closed (<code>COMPANY_SCOPE_MISMATCH</code> / <code>SOURCE_RESPONSE_INVALID</code>) on both routes.
+A page that is exactly as large as the cap is reported <code>truncated: true</code> even when the source says it is complete.
+The COM route serves only the register and company field the bridge template queries (<code>AccountingRegister_Хозрасчетный</code>,
+<code>Организация_Key</code>); any other mapping answers <code>CAPABILITY_UNSUPPORTED</code>. <code>as_of</code> is limited to the years 1990-2100. If the source page information is absent or
+inconsistent the call fails closed; a truncated page is returned with <code>truncated: true</code> and is never presented as
+complete.</p>
+<h3>Bridge wire contract (gateway client ↔ bridge)</h3>
+<p><code>POST /v1/balance_by_analytics</code> with <code>Authorization: Bearer &lt;token&gt;</code> and JSON body
+<code>{binding_id, binding_version, source_id, as_of, company_external_ref, account_keys[], max_rows}</code> →
+<code>{binding_id, binding_version, source_id, base_identity:{clone_identity, metadata_fingerprint}, rows:[{account_key,
+company_ref, analytics:[{ref,type}×3], debit, credit, currency_ref}], truncated}</code>; <code>company_ref</code> must equal the
+requested company on every row (the bridge and the gateway both compare it). <code>GET /v1/identity</code> returns the binding identity
+without business data. The bridge holds its own binding table (id → source, version, base location, reader secret
+reference, allowed companies) and refuses any request that does not match it exactly.</p>
+<h2>Consequences</h2>
+<ul>
+<li>Per-counterparty and per-item balances become available on bases with OData and on bases without it.</li>
+<li>A second integration boundary exists on the Windows host that must be deployed, licensed and monitored; production
+  topology and licensing for 30–150 bases are <strong>open</strong> and documented in the runbook, not decided here.</li>
+<li>COM-only sources (no OData publication at all) need a source kind in the registry; that is a follow-up and is out of
+  this ADR's implementation scope. This ADR covers bases that publish OData metadata and prove the function absent.</li>
+<li>The bridge is a new adapter family: see §9.</li>
+</ul>
+<h2>What the bridge may never do</h2>
+<p>Write; execute caller text; accept a path, secret reference or user from the caller; bind to the reference clone in
+tests or the parity proof; return a secret; answer for a source or company it was not bound to; be called as an
+automatic fallback of an OData failure.</p>
+<h2>9. Scope-freeze note</h2>
+<p><code>SCOPE_FREEZE_BASELINE_2026-10-06.md</code> freezes new adapter families. The operator's explicit decision of 2026-10-07 is the
+rebaseline authority for the COM fallback of this one capability; the freeze document records it. No other scope is
+added by this ADR.</p>
+<h2>Addendum 2026-10-08: machine two-source validation (test lane)</h2>
+<p><code>account.balance_by_analytics</code> for account 521.1 may be validated from ten labelled machine cross-copy comparisons
+(<code>MACHINE_TWO_SOURCE_RECONCILIATION</code>) in the test lane only. This does not change section 8: a comparison between
+different physical copies is not parity proof and is never labelled native. Responses are labelled
+<code>VALIDATED_MACHINE_RECONCILED</code>; all other consumers of validated profiles stay native-only. Details and limits are in
+<code>docs/SEMANTIC_PROFILES.md</code>.</p>
+<!-- NORMATIVE_SOURCE_END --></div></article>
+<article class="doc-card searchable" id="doc-adr-0009" data-cat="core" data-title="ADR-0009-private-test-writer"><div class="doc-head"><h2>ADR-0009-private-test-writer</h2></div><div class="md"><!-- DOC_SOURCE=docs/adr/ADR-0009-private-test-writer.md DOC_SOURCE_SHA256=faf40e349365bedae5aff8622d2b2c9d86e7e26122d75f47bc4567a23250714e DOC_RENDER_SHA256=f4c929824e992406c0213560766f1efab3cffe82486a77d586535218298c3326 -->
+<!-- NORMATIVE_SOURCE_BEGIN -->
+<h1>ADR-0009 — Isolated private writer for disposable 1C qualification</h1>
+<p><strong>Status:</strong> Accepted by explicit operator decision, 2026-10-22; implementation and qualification are incomplete.</p>
+<h2>Context</h2>
+<p>The production 1C data plane is read-only by construction (ADR-0001). The accepted P5 assurance
+scope nevertheless includes a separate disposable read/write clone for controlled test-only
+historical/future write validation. The S12/S13/S14 contracts need a real persistence boundary and
+physical COM call boundary to qualify stable call identity, crash recovery, stale-epoch rejection,
+authoritative outcome lookup and quiescence. Existing clone rights evidence does not establish an
+implemented or qualified service boundary.</p>
+<p>The operator explicitly authorized the bounded private writer described in Scope Freeze §8.2 and
+selected the licensed Ivan lane, a COM connector, and disposable clone <code>818HA_p2diff</code> as the first
+qualification target.</p>
+<h2>Decision</h2>
+<p>Build one separate private writer service for test-only disposable 1C clones. Bind it to loopback or
+Tailscale and keep it off the public tunnel and model-facing MCP. The production read-only tool
+inventory, gateway routes, and production 1C permissions remain unchanged.</p>
+<p>The service contract must provide:</p>
+<ul>
+<li>stable call-ID idempotency and global call-ID non-reuse;</li>
+<li>stale lifecycle and serving-epoch rejection before physical invocation;</li>
+<li>authoritative lookup by the original call ID after any uncertain response;</li>
+<li>a complete quiescence barrier that retains holds for unresolved calls;</li>
+<li>separate bounded PostgreSQL transactions that never span COM I/O;</li>
+<li>exact signed S12 evidence and T16 recovery authorization before terminal recovery;</li>
+<li>an isolated physical COM boundary using only the least-privilege <code>CT14Писатель</code> identity.</li>
+</ul>
+<p>The only approved 1C operations are create draft, read back, post, and unpost as separate governed
+changes. Hard delete, administrator credentials, arbitrary caller-provided URLs/code, generic COM
+execution, production or real-company writes, and registration as a public MCP mutation tool are
+out of scope. Start on disposable <code>818HA_p2diff</code>; any additional target must be positively identified
+as a marked disposable clone before a call is possible.</p>
+<h2>Security and qualification gates</h2>
+<ul>
+<li>Base identity and configuration fingerprint are checked at the service boundary; a mismatch
+  refuses before COM.</li>
+<li>The selected loopback/Tailscale ingress authenticates each caller and enforces an explicit
+  least-privilege ACL. Disposable qualification proves both an authorized call path and refusal of
+  unauthenticated/unauthorized callers before admission or COM.</li>
+<li>PostgreSQL admission and the physical COM writer are separate trust boundaries. SQL fencing alone
+  does not prove the COM barrier; COM evidence alone does not prove durable admission or database
+  grants.</li>
+<li>A call that may have entered COM is never retried with a new call ID. Missing, ambiguous, stale,
+  or contradictory evidence leaves the call unresolved and its hold in place.</li>
+<li>Runtime admission remains disabled and lifecycle remains <code>NOT_READY</code> until the disposable
+  PostgreSQL and physical COM acceptance suites, least-privilege review, and applicable security,
+  reliability, and database reviews pass on the exact candidate.</li>
+<li>The disposable service must be absent from the production process/tool/package inventory and must
+  refuse any production source/base identity.</li>
+</ul>
+<h2>Consequences</h2>
+<ul>
+<li>This is a narrow test/assurance rebaseline for <code>S13-PRIVATE-WRITER-1</code>; it does not lift the
+  production scope freeze or promote the deferred production write plane.</li>
+<li>PostgreSQL schema, adapter, authenticated process binding, grants/RLS, physical COM implementation,
+  tests and runtime qualification are still required. No service or readiness transition is implied
+  by this decision record.</li>
+<li>Production DoD D5 remains unchanged. A separate non-production D19 gate records writer isolation
+  and disposable qualification.</li>
+<li>Technical host/connection ownership is the Ivan stack (<code>ERP_MCP_Ivan_Stack</code>); the operator is the
+  accountable task owner and Codex is the local executor. No individual human contact for the future
+  writer implementation is named.</li>
+</ul>
+<h2>Traceability</h2>
+<ul>
+<li>Scope Freeze §3.6 and §8.2</li>
+<li>P5 controlled disposable assurance scope in <code>docs/MASTER_PLAN.md</code></li>
+<li><code>S13-PRIVATE-WRITER-1</code> in <code>docs/REQUIREMENTS_TRACEABILITY.md</code></li>
+<li>S12 freeze, S13 PostgreSQL admission design, S13 Ivan writer design, and CT14 clone evidence</li>
+</ul>
 <!-- NORMATIVE_SOURCE_END --></div></article></main></section>
 <section class="panel" id="execution-log" style="margin-top:22px"><h3>Журнал выполнения мастер-промта</h3><p><strong>Шаг 1 — bootstrap:</strong> DONE · 2026-10-05. Рабочая копия обновлена до актуального origin HEAD <code>d7d058ae8d12b54670c084488afc1e200ca42c4c</code>; ветка <code>bootstrap/1c-day1-production</code>; PR #1 открыт; последняя опубликованная зелёная CI-проверка до этой работы относится к SHA <code>c4d5a0e7173c208a4103b9feebe2ab8b26898d68</code>. Командный центр скопирован из <code>D:\Downloads\ERP_MCP_ENGINEERING_COMMAND_CENTER.html</code>.</p><p><strong>Шаг 2 — нормативная перепроверка и GAP-анализ:</strong> DONE · 2026-10-05. Сверены P0–P9, D0–D18 и requirements traceability. Подробная классификация: <code>reports/IMPLEMENTATION_GAP_ANALYSIS.md</code>.</p><p><strong>Шаг 3 — P1: company scope и audit provenance:</strong> DONE · 2026-10-05. Добавлены миграция 003, раздельная модель компаний, company-scoped allow/deny, fail-closed ограничения для общего OData, MCP-инструмент списка компаний, команды администрирования, поля audit provenance, version-aware мигратор и проверка DB-привилегий в CI. Локально: 32 passed, 1 skipped; Ruff, compileall, Bandit, pip-audit прошли.</p><p><strong>Шаг 4 — CI import path:</strong> DONE · CI run <code>37355521467</code> на <code>1912314</code> прошёл полностью: Ruff, Bandit, compileall, миграции PostgreSQL, проверка DB grants, pytest и pip-audit. Это закрыло прежний Linux collection failure.</p><p><strong>Шаг 5 — P1 auth и отказные сценарии:</strong> DONE LOCAL · JWT positive/negative tests добавлены; пустой subject теперь отклоняется; Redis сбой остаётся fail-closed. Локально после pytest path fix: 42 passed, 1 skipped. Полный свежий CI на <code>1912314</code> зелёный.</p><p><strong>Шаг 6 — P1 PostgreSQL ACL integration:</strong> DONE · Тест на PostgreSQL проверил выдачу только разрешённой компании, приоритет deny, запрет company-only grant для unscoped source access и немедленный эффект отзыва. Тест использует транзакцию с откатом. CI run <code>37355876333</code> на SHA <code>3be80d981da03820e0b5bdc38dfd18fc7d26b070</code> прошёл: <code>43 passed, 1 skipped</code>; миграции, DB grants, Ruff, Bandit, compileall и pip-audit также PASS. Локально: 42 passed, 2 skipped (PostgreSQL test ожидаемо пропущен без CI DATABASE_URL).</p><p><strong>Шаг 7 — P1 runtime-role audit enforcement:</strong> DONE · PostgreSQL integration assertions с `SET LOCAL ROLE business_ai_app` проверили registry read, audit insert и отказ в UPDATE/DELETE audit и UPDATE source. CI run <code>37356701516</code> на implementation commit <code>1590b89d6b50257b94847a46515bd6dcb7fdd813</code> прошёл: <code>44 passed, 1 skipped</code>.</p><p><strong>Шаг 8 — P1 audit provenance round-trip:</strong> DONE · PostgreSQL integration test вызывает реальный `Audit.write` под `business_ai_app` и подтверждает сохранённые request/company/source IDs, query fingerprint, adapter/policy/metadata fingerprints, response bytes, outcome и detail_code, а также невозможность UPDATE/DELETE. CI run <code>37357024926</code> на <code>da7a25ea453e776d5f46cdefee9673e244ca2d94</code> прошёл: <code>44 passed, 1 skipped</code>. Проверен error-event path; полная сверка success/denial handler population остаётся.</p><p><strong>Шаг 9 — P1 admin-role boundary:</strong> DONE · PostgreSQL integration test для `business_ai_admin` подтвердил разрешённые source/company/grant INSERT/UPDATE и отказ в audit INSERT/source DELETE. Транзакция теста откатывается. CI run <code>37357432914</code> прошёл: <code>45 passed, 1 skipped</code>.</p><p><strong>Шаг 10 — P2 metadata drift lifecycle:</strong> DONE · Добавлена миграция 004: previous fingerprint, `UNKNOWN/STABLE/DRIFTED`, sticky drift до явного ack и временные метки. Drift появляется в `onec_capabilities` и audit; admin CLI `capability-ack-drift` требует ожидаемый текущий fingerprint. PostgreSQL baseline→change→sticky→stale ack rejection→admin ack→stable прошёл CI run <code>37358444084</code> на <code>c72167438418876d3526b9eedffc744cceb8b90a</code>: <code>47 passed, 1 skipped</code>.</p><p><strong>Шаг 11 — P2 read fail-closed on drift:</strong> DONE · `onec_read` запрещён при `DRIFTED`, пока администратор не подтвердит текущий fingerprint. Позитивная stable/unknown и негативная DRIFTED проверки прошли. CI run <code>37358947196</code> на <code>6af970d13c082dd98315146c4bea77e917f21d21</code> завершён: <code>49 passed, 1 skipped</code>, включая DB миграции, DB privileges, Ruff, Bandit, compileall, pytest и pip-audit.</p><p><strong>Шаг 12 — P2 route-selection regression tests:</strong> DONE · Локально Ruff + целевой набор: <code>4 passed</code>; CI run <code>37359877826</code> на <code>3c5cb6a</code> полностью зелёный: <code>51 passed, 1 skipped</code>, миграции PostgreSQL, privilege checker, Ruff, Bandit, compileall и pip-audit прошли. Проверено: без безопасного маршрута возвращается UNSUPPORTED; fallback выбирается только при явно заданных kind/base URL. Production fallback/COM/legacy и normalized bindings остаются открытыми.</p><p><strong>Шаг 13 — P1 MCP audit outcome coverage:</strong> DONE · Через зарегистрированный MCP tool проверены success, ACL denial, Redis/rate-limit outage denial и 1C adapter failure. Deny/failure сначала пишут audit-событие; при ACL/Redis отказе вызов 1C не выполняется. CI run <code>37360482223</code> на <code>7b29ab0</code> зелёный: <code>55 passed, 1 skipped</code>, весь workflow PASS.</p><p><strong>Шаг 14 — P2 fallback fail-closed regression:</strong> DONE · Для явно настроенного, но ещё не реализованного HTTP/query fallback adapter возвращает явную NotImplementedError и не делает сетевых вызовов. CI run <code>37360919808</code> на <code>e3b1a17</code> зелёный: <code>56 passed, 1 skipped</code>, весь workflow PASS. Сам bridge всё ещё не реализован.</p><p><strong>Шаг 15 — P1 actual Redis TCP outage check:</strong> DONE · Проверен установленный Redis-клиент на loopback TCP порту без listener. Rate limiter выбрасывает Redis connection/timeout exception и не даёт unlimited fallback. CI run <code>37361430688</code> на <code>133f640</code> зелёный: <code>57 passed, 1 skipped</code>, весь workflow PASS. Redis service не останавливался и не менялся.</p><p><strong>Шаг 16 — pinned OData upstream build/test preflight:</strong> DONE LOCAL · Exact submodule SHA <code>cf5f0d1cfb28cc24d0c9d374ad4a17d83dfe24c5</code> в ephemeral Node <code>24.18.0</code> container: client + metadata packages built; client <code>428 passed, 1 skipped</code>, metadata <code>53 passed</code>. Vendor submodule read-only, build artifacts остались в tmpfs. Добавлена repeatable GitHub Actions job; CI pending.</p><p><strong>Шаг 17 — P3 pinned read-only OData sidecar:</strong> DONE LOCAL / CI PENDING · Python sidecar routing + exact pinned OData client now cover query, keyed get, count and allowlisted register reads. Negative tests reject mutation operations, unsafe keys/hosts, unconfirmed Dr/Cr register methods, unbounded turnover periods and bad provenance. Verification: Python <code>61 passed, 5 skipped</code>; Ruff, compileall, Bandit pass; sidecar <code>9/9</code>; upstream client <code>428 passed, 1 skipped</code>, metadata <code>53/53</code>; live register GET FunctionImports проверяются закреплённым metadata parser, неподтверждённые методы fail closed; image builds and is healthy as UID <code>10001</code> without published ports. Pinned reuse audit completed for the four mandatory upstreams; no COM rewrite or GPL code copied. Hosted CI/image smoke is pending.</p><p><strong>Шаг 18 — local image smoke и публикация P3 batch:</strong> DONE LOCAL · Smoke по CI-сценарию подтвердил health=healthy, UID <code>10001</code>, опубликованных портов нет. Batch зафиксирован локально коммитом <code>df492e2</code>; <code>git push</code> не прошёл из-за DNS: <code>github.com</code> не разрешается в этой среде. Коммит ещё не на origin, hosted CI ждёт публикации.</p><p><strong>Текущий статус:</strong> DEV READY только для локальной разработки. Latest hosted CI run <code>37375751454</code> на <code>de03524</code> полностью PASS (gateway/database + pinned OData build/tests/image smoke). Профили остаются candidate/unvalidated для любой базы до real 1C metadata, mapping review и native-report reconciliation. Открыты company-filtered business reads, complete audit/ops proof и canonical accounting tools. PR #1 MERGED в main commit <code>8481c0e</code>. P4 vertical slice шага 25 локально проверен, hosted CI ещё ожидается. Production GO не подтверждён.</p><p><strong>Шаг 21 — source-specific register capability rule:</strong> DONE LOCAL / HOSTED CI PENDING · Migration 005 сохраняет capability evidence per source; Python adapter и sidecar разрешают только подтверждённые source/register/method. Live metadata capability profile повторно проверяется перед вызовом. Для отсутствующего/устаревшего подтверждения `DrCrTurnovers` возвращает `CAPABILITY_UNSUPPORTED`; альтернативные имена не угадываются и speculative data request не отправляется. Добавлены internal adapter contract, migration/persistence tests, положительный fixture с подтверждённым FunctionImport и отрицательный fixture без DrCrTurnovers. Проверки: Python <code>67 passed, 5 skipped</code>; sidecar <code>11/11</code>; pinned client <code>428 passed, 1 skipped</code>; metadata <code>53/53</code>; PostgreSQL <code>4/4</code>; Ruff, compileall, Bandit PASS. Пересобранный image: health 200, UID <code>10001</code>, ports не опубликованы. Upstream протокол не изменён.</p><p><strong>Шаг 22 — semantic profiles/presets foundation:</strong> DONE LOCAL / HOSTED CI PENDING · По pinned Aprovodka SHA <code>7b62c90e1fe74324605dc28d76f195200bb97252</code> повторно проверены preset types, BP 3.0/UT 11/ZUP 3.1/ERP 2 presets и tests; upstream confidence не считается доказательством для customer base, поэтому catalog помечен CANDIDATE_ONLY. Migration 006 добавляет per-source/company versioned semantic profiles и mappings с provenance/fingerprints. Только exact scope/schema profile со статусом VALIDATED и 10 passing native reconciliation cases может применяться; drift триггером помечает профиль STALE. Недоказанная operation по-прежнему возвращает CAPABILITY_UNSUPPORTED. Проверки: full Python <code>73 passed, 6 skipped</code>; disposable PostgreSQL migrations 001–006, privilege checker и integration <code>5/5</code>; Ruff/compileall/Bandit PASS. Canonical accounting tools, validated mappings и реальная native 1C reconciliation ещё не реализованы.</p><p><strong>Шаг 23 — operator semantic profile lifecycle:</strong> DONE / HOSTED CI PASS · Добавлены operator-only create/add-mapping/validate/retire команды и append-only profile event log (migration 007). Create требует live metadata + drift STABLE; validation требует точного source/company/schema/capability fingerprints, source-confirmed register dependencies и минимум 10 уникальных passing native-report ссылок. Evidence хранит ссылки и manifest fingerprint, не native report contents; mapping evidence ограничен refs/notes, JSON до 256 KB. Локально: Python <code>74 passed, 7 skipped</code>; migrations 001–007, DB privilege checker, PostgreSQL integration <code>6/6</code>; Ruff, compileall, Bandit PASS. Профильные mappings/presets остаются candidate до реальной конфигурации и сверки; canonical accounting MCP tools не включены.</p><p><strong>Шаг 24 — pinned semantic preset candidate data:</strong> DONE / HOSTED CI PASS · Из exact Aprovodka SHA <code>7b62c90e1fe74324605dc28d76f195200bb97252</code> проверены preset-файлы/types/tests; выбранные имена сущностей BP 3.0/UT 11/ZUP 3.1/ERP 2 хранятся с kind/confidence/repo/SHA/path и только <code>CANDIDATE_ONLY</code>. Ни upstream confidence, ни профиль не дают разрешения на OData вызов: остаётся обязательна source-specific capability с подтверждением точного operation. Добавлено MIT-уведомление и DB assertion candidate-only. Проверки: Python <code>74 passed, 7 skipped</code>; migrations 001–007, DB privilege checker, PostgreSQL <code>6/6</code>; Ruff, compileall, Bandit, pip-audit и diff-check PASS. Переход к валидации сущностей/учётной семантики требует реальной базы 1С и native reports.</p><p><strong>Шаг 25 — company-scoped account-turnover semantic vertical slice:</strong> DONE LOCAL / CI PENDING · Использованы семантические правила pinned Aprovodka <code>7b62c90e1fe74324605dc28d76f195200bb97252</code>; OData/register исполнение осталось в pinned sidecar <code>cf5f0d1cfb28cc24d0c9d374ad4a17d83dfe24c5</code>. Добавлен <code>accounting_balance_and_turnovers</code>: точный source/company grant, validated exact-company profile, confirmed/high mapping, current schema/capability, company filter только из профиля + registry external_ref и семь canonical field projections. Запросы без подтверждения блокируются до register data call. Migrations 008–009: explicit mapping confirmation, stale/audit при post-validation mutation, profile fingerprint в audit. Проверки: Python <code>80 passed, 7 skipped</code>; PostgreSQL 001–009, privilege checker, integration <code>6/6</code>; Ruff/compileall/Bandit PASS. Результат локально проверен; phase PR/hosted CI pending; remaining canonical domains и real 1C native-report reconciliation открыты.</p></section>
 <section class="panel" id="p4-step26" style="margin:22px"><h3>Шаг 26 — P4: company-scoped sales и purchase documents</h3><p><strong>DONE · local + hosted CI PASS (run 37380789434) · 2026-10-06.</strong> Добавлены <code>sales_documents</code> и <code>purchase_documents</code> поверх evidence-backed semantic mappings. Каждый инструмент требует точный source/company grant и актуальный validated profile; EntitySet, company filter, projection и date ordering берутся только из подтверждённого mapping. Строки нормализуются в семь canonical document fields, размер страницы ограничен; audit сохраняет profile/metadata fingerprints. OData transport остаётся в pinned sidecar. Локально: Python <code>83 passed, 7 skipped</code>; PostgreSQL 16 migrations 001–009, privilege policy и integration <code>6/6</code>; Ruff, compileall, Bandit, pip-audit, diff-check PASS. Остальные P4 domains и native 1C reconciliation открыты.</p></section><div class="footer">ERP_MCP Engineering Command Center · generated from normative baseline v1.0 · self-contained HTML · execution progress tracked in this copy</div></div><script>

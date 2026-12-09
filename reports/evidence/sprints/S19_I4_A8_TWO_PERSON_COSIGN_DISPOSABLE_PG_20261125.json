@@ -1,0 +1,30 @@
+{
+  "run_id": "S19-I4-A8-TWO-PERSON-COSIGN-PG-20261125-a9a89f31",
+  "date": "2026-11-25",
+  "head": "a9a89f312e9e360ed84423b345a8884640698469",
+  "head_source_blob": "81d889faf61d9b8af454be78a5d717dd8b8276e0",
+  "worktree_test_blob": "e53212f6a44c9b85c72fc4db3fb0b7db233f01e7",
+  "node": "tests/phase2/test_change_ledger_sql.py::test_a8_two_person_cosign_compares_persons_and_capabilities_under_an_enforced_registry",
+  "prior_exact_node_result": "NOT_FOUND in reports/evidence/sprints before execution",
+  "command": "$env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS='1'; $env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE='1'; try { & .\\.venv\\Scripts\\python.exe -m pytest -q --show-capture=no 'tests/phase2/test_change_ledger_sql.py::test_a8_two_person_cosign_compares_persons_and_capabilities_under_an_enforced_registry'; $code=$LASTEXITCODE } finally { Remove-Item Env:ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE -ErrorAction SilentlyContinue }; exit $code",
+  "exit_code": 0,
+  "stdout": ".                                                                        [100%]\n1 passed in 17.02s",
+  "bounded_assertions": [
+    "After principal registry enforcement, two role names mapped to the same person cannot close the failed-verify hold.",
+    "A distinct person without recovery_witness capability is refused.",
+    "A witness with required capability but operator lacking operator capability is refused.",
+    "Only distinct synthetic persons with the required capabilities close the hold; failed attempts do not consume the cosign."
+  ],
+  "db_used": true,
+  "onec_used": false,
+  "idp_used": false,
+  "secrets_or_dsn_values_recorded": false,
+  "disposable_cleanup": "PASS: invocation-owned fixture returned successfully; zero Python processes matched test path afterward; all remaining codex.g1.owner containers predate 2026-11-25 and were untouched.",
+  "result": "PASS_BOUNDED_PERSISTED_SYNTHETIC_PERSON_AND_CAPABILITY_COSIGN",
+  "limitations": [
+    "Person mappings and capabilities are synthetic database fixtures, not real IdP/person-directory records.",
+    "This tests recovery-witness cosigning for failed-verify closure, not the normal approval UI/session boundary.",
+    "No real service runtime, write-port, COM or 1C effect was exercised.",
+    "I4 overall remains PARTIAL pending real authenticated identity and effect-boundary evidence."
+  ]
+}
