@@ -584,9 +584,10 @@ class Registry:
         source_id: str, company_id: UUID, concept: str,
         *, bypass_db_shadow: bool = False,
     ) -> dict:
-        """Shared pinned-provider lookup; a DB profile of any live status shadows it unless bypassed.
+        """Shared pinned-provider lookup; a DB profile of any live status shadows it.
 
-        ``bypass_db_shadow`` is used only by the test-lane preferred-concept branch (never in production).
+        ``bypass_db_shadow`` is used only by the test-lane preferred-concept branch (never in production)
+        and lifts the shadow only for VALIDATED profiles; any other live status still refuses.
         """
         unavailable = f"no validated {concept} profile exists for this exact source/company"
         if self.production or provider is None:
@@ -614,13 +615,15 @@ class Registry:
               JOIN bag.semantic_mappings m ON m.profile_id=p.profile_id
               WHERE p.source_id=$1 AND p.company_id=$2 AND m.canonical_concept=$3
                 AND p.status <> 'RETIRED'
+                AND ($4::boolean IS NOT TRUE OR p.status <> 'VALIDATED')
             )
             """,
             source_id,
             company_id,
             concept,
+            bypass_db_shadow,
         )
-        if shadowed and not bypass_db_shadow:
+        if shadowed:
             raise SemanticProfileUnavailable(unavailable)
         try:
             if source_id not in provider.listed_sources():

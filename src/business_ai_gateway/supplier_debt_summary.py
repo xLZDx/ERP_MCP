@@ -188,15 +188,18 @@ def summarize_counterparty_accounts(
     if truncated or len(rows) >= max_rows:
         return {**base, "status": "INCOMPLETE", "reason": "SOURCE_TRUNCATED"}
     names = names or {}
-    accounts: dict[str, dict[str, dict[str, Any]]] = {}
+    accounts: dict[str, dict[tuple[str, str | None], dict[str, Any]]] = {}
     for row in rows:
         code = row.get("account")
         if not isinstance(code, str) or not code or len(code) > 32:
             raise ValueError("COUNTERPARTY_SUMMARY_INVALID_ACCOUNT")
         counterparty = next(a for a in row["analytics"] if a["role"] == "counterparty")
         ref = _uuid(counterparty["ref"])
+        currency = row.get("currency_ref")
+        currency = _uuid(currency) if currency is not None else None
         item = accounts.setdefault(code, {}).setdefault(
-            ref, {"debit": Decimal(0), "credit": Decimal(0), "contracts": set()}
+            (ref, currency),
+            {"debit": Decimal(0), "credit": Decimal(0), "contracts": set()},
         )
         item["debit"] = _MATH.add(item["debit"], _money(row.get("balance_debit")))
         item["credit"] = _MATH.add(item["credit"], _money(row.get("balance_credit")))
@@ -206,23 +209,27 @@ def summarize_counterparty_accounts(
     out = []
     for code in sorted(accounts):
         entries = []
-        for ref, value in accounts[code].items():
+        for (ref, currency), value in accounts[code].items():
             candidate = names.get(ref)
             entries.append({
                 "counterparty_ref": ref,
                 "counterparty_name": candidate if isinstance(candidate, str) and candidate.strip() else None,
+                "currency_ref": currency,
                 "balance_debit": format(value["debit"], "f"),
                 "balance_credit": format(value["credit"], "f"),
                 "contract_refs": sorted(value["contracts"]),
             })
         entries.sort(key=lambda e: (-(Decimal(e["balance_debit"]) + Decimal(e["balance_credit"])),
-                                    e["counterparty_ref"]))
+                                    e["counterparty_ref"], e["currency_ref"] or ""))
+        currencies = {e["currency_ref"] for e in entries}
+        mixed = len(currencies) > 1
         out.append({
             "account": code,
-            "counterparty_count": len(entries),
-            "total_balance_debit": _sum_amounts(entries, "balance_debit"),
-            "total_balance_credit": _sum_amounts(entries, "balance_credit"),
+            "counterparty_count": len({e["counterparty_ref"] for e in entries}),
+            "currency_status": "MIXED_NO_AGGREGATION" if mixed else
+                               ("UNKNOWN" if None in currencies else "IDENTIFIED"),
+            "total_balance_debit": None if mixed else _sum_amounts(entries, "balance_debit"),
+            "total_balance_credit": None if mixed else _sum_amounts(entries, "balance_credit"),
             "counterparties": entries,
         })
-    return {**base, "status": "COMPLETE", "currency_status": "UNKNOWN", "source_row_count": len(rows),
-            "accounts": out}
+    return {**base, "status": "COMPLETE", "source_row_count": len(rows), "accounts": out}

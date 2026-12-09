@@ -1094,13 +1094,14 @@ def build_account_turnovers_arguments(
             chosen = [item for item in scope if item["code"] == account_code]
             if not chosen:
                 raise ValueError("account_code is not declared by the profile")
-        # A wide declared scope with no selected account is not turned into an unbounded OR filter: the
-        # company-scoped register read runs without an account condition (bounded by max rows).
-        if len(chosen) <= MAX_TURNOVER_FILTER_ACCOUNTS:
-            arguments["AccountCondition"] = " or ".join(
-                f"{mapping['account_field']} eq guid'{UUID(item['account_key'])!s}'"
-                for item in chosen
-            )
+        # A declared scope wider than one source filter is never silently widened to "all accounts":
+        # the caller must select one declared account, so the profile's account scope stays enforced.
+        if len(chosen) > MAX_TURNOVER_FILTER_ACCOUNTS:
+            raise ValueError("account_code is required: this profile declares a wide account scope")
+        arguments["AccountCondition"] = " or ".join(
+            f"{mapping['account_field']} eq guid'{UUID(item['account_key'])!s}'"
+            for item in chosen
+        )
     return register_set, method, arguments
 
 

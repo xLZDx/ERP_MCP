@@ -21,7 +21,9 @@
 param(
     [string]$LaneEnv = 'D:\ERP_MCP_Testbed\real1c_e2e\env.json',
     [string]$CredDir = (Join-Path $env:LOCALAPPDATA 'ERP_MCP\cloudflared\razer'),
+    [ValidateSet('razer-erp-mcp-idp.sptr.space')]
     [string]$IdpHost = 'razer-erp-mcp-idp.sptr.space',
+    [ValidateSet('razer-erp-mcp.sptr.space')]
     [string]$GatewayHost = 'razer-erp-mcp.sptr.space',
     [switch]$DryRun
 )
@@ -52,6 +54,15 @@ try {
     $wanted = @{ $IdpHost = $idpPort; $GatewayHost = $gwPort }
     $current = (Invoke-RestMethod -Uri $uri -Headers $headers -Method Get -TimeoutSec 20).result.config
 
+    # Both hostnames must be present exactly once with a plain http://127.0.0.1:<port> origin; anything
+    # else is refused instead of being reported as "in sync".
+    foreach ($h in $wanted.Keys) {
+        $matches_ = @($current.ingress | Where-Object { $_.hostname -eq $h })
+        if ($matches_.Count -ne 1 -or $matches_[0].service -notmatch '^http://127\.0\.0\.1:\d+$') {
+            throw ('ingress rule for ' + $h + ' is missing, duplicated or has an unsupported origin')
+        }
+    }
+
     $changes = @()
     foreach ($rule in $current.ingress) {
         if ($rule.hostname -and $wanted.ContainsKey($rule.hostname) -and $rule.service -match '^http://127\.0\.0\.1:\d+$') {
@@ -76,9 +87,11 @@ try {
     $body = @{ config = $current } | ConvertTo-Json -Depth 10
     $null = Invoke-RestMethod -Uri $uri -Headers $headers -Method Put -ContentType 'application/json' -Body $body -TimeoutSec 20
     $after = (Invoke-RestMethod -Uri $uri -Headers $headers -Method Get -TimeoutSec 20).result.config
-    foreach ($rule in $after.ingress) {
-        if ($rule.hostname -and $wanted.ContainsKey($rule.hostname) -and $rule.service -match '^http://127\.0\.0\.1:\d+$' -and
-            $rule.service -cne ('http://127.0.0.1:' + $wanted[$rule.hostname])) { throw 'ingress still differs after update' }
+    foreach ($h in $wanted.Keys) {
+        $verified = @($after.ingress | Where-Object { $_.hostname -eq $h })
+        if ($verified.Count -ne 1 -or $verified[0].service -cne ('http://127.0.0.1:' + $wanted[$h])) {
+            throw ('ingress for ' + $h + ' still differs after update')
+        }
     }
     Write-Log ('updated ingress: idp=' + $idpPort + ' gateway=' + $gwPort)
     exit 0
