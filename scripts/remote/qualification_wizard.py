@@ -37,6 +37,9 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_ROOT = PACKAGE_ROOT / "runtime"
 SOURCE_MANIFEST = RUNTIME_ROOT / "SOURCE_MANIFEST.sha256"
 _SOURCE_MANIFEST_DIGEST: str | None = None
+# The Docker daemon the operator approved: set once by bind_docker_target(); every later Docker/Compose
+# call is pinned to its endpoint and re-checks its daemon ID before running.
+_BOUND_DOCKER_TARGET: dict[str, str] | None = None
 MAX_SOURCE_FILE_BYTES = 64 * 1024 * 1024
 MAX_SOURCE_BUNDLE_BYTES = 512 * 1024 * 1024
 DEPENDENCY_SECRETS = ("postgres_owner_password", "redis_password")
@@ -430,7 +433,27 @@ def docker_client_environment(*, include_gateway: bool = False) -> dict[str, str
     allowed = DOCKER_CLIENT_ENV_ALLOWLIST
     if include_gateway:
         allowed += GATEWAY_ENV_ALLOWLIST + ("ERP_MCP_QUALIFICATION_GATEWAY_PORT",)
-    return {name: os.environ[name] for name in allowed if name in os.environ}
+    environment = {name: os.environ[name] for name in allowed if name in os.environ}
+    if _BOUND_DOCKER_TARGET is not None:
+        # An explicit DOCKER_HOST wins over any context, so the approved endpoint cannot be redirected.
+        environment["DOCKER_HOST"] = _BOUND_DOCKER_TARGET["endpoint"]
+        environment.pop("DOCKER_CONTEXT", None)
+    return environment
+
+
+def assert_bound_docker_daemon() -> None:
+    """Re-check the approved daemon ID immediately before any privileged Docker/Compose side effect."""
+    if _BOUND_DOCKER_TARGET is None:
+        return
+    try:
+        completed = subprocess.run(
+            ["docker", "info", "--format", "{{.ID}}"], capture_output=True, text=True,
+            timeout=20, env=docker_client_environment(),
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise WizardError("Не удалось подтвердить Docker-демон перед операцией; операция остановлена.") from exc
+    if completed.returncode or completed.stdout.strip() != _BOUND_DOCKER_TARGET["daemon_id"]:
+        raise WizardError("Docker-демон отличается от подтверждённого оператором; операция остановлена.")
 
 
 def compose_environment(
@@ -500,7 +523,7 @@ def source_manifest_digest() -> str:
 def verify_runtime_source_bundle() -> str:
     """Verify every tracked Docker build input before any gateway image build."""
     global _SOURCE_MANIFEST_DIGEST
-    if RUNTIME_ROOT.is_symlink():
+    if RUNTIME_ROOT.is_symlink() or _is_junction(RUNTIME_ROOT):
         raise WizardError("Каталог исходников gateway является ссылкой; комплект отклонён.")
     root = RUNTIME_ROOT.resolve()
     try:
@@ -548,7 +571,10 @@ def verify_runtime_source_bundle() -> str:
     # The manifest must describe the WHOLE Docker build context: any extra file, link or junction
     # (for example an unlisted module or SQL migration copied by a recursive COPY) is refused.
     actual: set[str] = set()
-    for current, directories, files in os.walk(RUNTIME_ROOT, followlinks=False):
+    def _walk_error(error: OSError) -> None:
+        raise WizardError("Каталог исходников gateway не удалось полностью обойти; комплект отклонён.") from error
+
+    for current, directories, files in os.walk(RUNTIME_ROOT, followlinks=False, onerror=_walk_error):
         current_path = Path(current)
         for name in (*directories, *files):
             entry = current_path / name
@@ -575,12 +601,14 @@ def run_compose_files(
     for compose_file in files:
         command.extend(("--file", str(compose_file)))
     command.extend(arguments)
+    assert_bound_docker_daemon()
     environment = compose_environment(project_name, secret_dir, gateway_env_names=gateway_env_names)
     result = subprocess.run(
         command, cwd=DEPENDENCY_COMPOSE.parent, env=environment,
         capture_output=True, text=True, timeout=600, input=input_text,
     )
-    if allow_sudo and result.returncode and os.name != "nt" and shutil.which("sudo"):
+    if (allow_sudo and _BOUND_DOCKER_TARGET is None and result.returncode
+            and os.name != "nt" and shutil.which("sudo")):
         diagnostic = f"{result.stdout or ''}\n{result.stderr or ''}".lower()
         if "permission denied" in diagnostic or "permissionerror" in diagnostic:
             subprocess.run(["sudo", "-v"], timeout=60, check=True, env=environment)
@@ -645,6 +673,13 @@ def build_gateway_image(journal: dict, save: Callable[[], None], secret_dir: Pat
         ).strip()
         if label != source_digest:
             raise WizardError("Тег gateway image уже принадлежит другому исходнику; существующий образ оставлен без изменений.")
+        if deployment.get("gateway_build_verified_sha256") != source_digest:
+            deployment["gateway_image_state"] = "FAILED"
+            save()
+            raise WizardError(
+                "Существующий gateway image не подтверждён проверенной сборкой (возможна отклонённая сборка); "
+                "автоматическое принятие запрещено, нужна отдельно разрешённая чистая пересборка."
+            )
     else:
         _reset_source_manifest_cache()
         if verify_runtime_source_bundle() != source_digest:
@@ -656,8 +691,16 @@ def build_gateway_image(journal: dict, save: Callable[[], None], secret_dir: Pat
             "--profile", "gateway", "build", "gateway",
         )
         _reset_source_manifest_cache()
-        if verify_runtime_source_bundle() != source_digest:
-            raise WizardError("Исходники gateway изменились во время сборки; образ не принят.")
+        try:
+            if verify_runtime_source_bundle() != source_digest:
+                raise WizardError("Исходники gateway изменились во время сборки; образ не принят.")
+        except WizardError:
+            deployment["gateway_image_state"] = "FAILED"
+            deployment.pop("gateway_build_verified_sha256", None)
+            save()
+            raise
+        deployment["gateway_build_verified_sha256"] = source_digest
+        save()
         image_id = run_docker(["image", "inspect", "--format", "{{.Id}}", image], timeout=30).strip()
         label = run_docker(
             ["image", "inspect", "--format",
@@ -719,6 +762,19 @@ def validate_gateway_configuration(project_name: str, image_id: str, secret_dir:
         arguments, timeout=120, allow_sudo=False, include_gateway_env=True,
         environment_overrides=qualification_database_environment(project_name, secret_dir),
     )
+
+
+def write_pinned_gateway_override(secret_dir: Path, image_id: str) -> Path:
+    """Compose override that makes the gateway service use the exact verified image ID, never the tag."""
+    if not re.fullmatch(r"sha256:[a-f0-9]{64}", image_id):
+        raise WizardError("ID gateway image недопустим; запуск остановлен.")
+    path = secret_dir / "gateway.pinned.compose.yml"
+    content = f"services:\n  gateway:\n    image: {image_id}\n    pull_policy: never\n"
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o600)
+    with os.fdopen(fd, "w", encoding="ascii", newline="\n") as stream:
+        stream.write(content)
+    return path
 
 
 def gateway_container_state(
@@ -903,13 +959,21 @@ def ensure_gateway_service(
     try:
         _reset_source_manifest_cache()
         assert_gateway_image(project_name, image_id, source_manifest_digest())
+        pinned_override = write_pinned_gateway_override(secret_dir, image_id)
         run_compose_files(
-            project_name, secret_dir, (DEPENDENCY_COMPOSE, GATEWAY_COMPOSE),
+            project_name, secret_dir, (DEPENDENCY_COMPOSE, GATEWAY_COMPOSE, pinned_override),
             "--profile", "gateway", "up", "--detach", "--no-build", "gateway",
             gateway_env_names=GATEWAY_ENV_ALLOWLIST,
         )
         observed = gateway_container_state(project_name, image_id, secret_dir)
     except (WizardError, OSError, subprocess.SubprocessError):
+        try:  # best effort: never leave an unexpected gateway container running
+            run_compose_files(
+                project_name, secret_dir, (DEPENDENCY_COMPOSE, GATEWAY_COMPOSE),
+                "--profile", "gateway", "stop", "gateway", gateway_env_names=GATEWAY_ENV_ALLOWLIST,
+            )
+        except (WizardError, OSError, subprocess.SubprocessError):
+            pass
         stages["gateway"] = "FAILED"
         journal["overall_status"] = "GATEWAY_FAILED"
         operation["state"] = "OBSERVED"
@@ -1078,11 +1142,13 @@ def run_docker(
     environment_overrides: dict[str, str] | None = None,
 ) -> str:
     command = ["docker", *arguments]
+    assert_bound_docker_daemon()
     environment = docker_client_environment(include_gateway=include_gateway_env)
     if environment_overrides:
         environment.update(environment_overrides)
     result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, env=environment)
-    if allow_sudo and result.returncode and os.name != "nt" and shutil.which("sudo"):
+    if (allow_sudo and _BOUND_DOCKER_TARGET is None and result.returncode
+            and os.name != "nt" and shutil.which("sudo")):
         diagnostic = f"{result.stdout or ''}\n{result.stderr or ''}".lower()
         if "permission denied" in diagnostic or "permissionerror" in diagnostic:
             subprocess.run(["sudo", "-v"], timeout=60, check=True)
@@ -1179,13 +1245,16 @@ def record_operator_reported_stages(journal: dict, save: Callable[[], None], sta
 
 def docker_target_identity() -> dict[str, str]:
     """Identify the Docker daemon that will receive every privileged command; refuse remote targets."""
-    endpoint = (os.environ.get("DOCKER_HOST") or "").strip()
+    host_override = (os.environ.get("DOCKER_HOST") or "").strip()
+    if host_override and (os.environ.get("DOCKER_CONTEXT") or "").strip():
+        raise WizardError("Заданы одновременно DOCKER_HOST и DOCKER_CONTEXT; цель Docker неоднозначна, удалите один из них.")
+    endpoint = host_override
     try:
         if not endpoint:
             endpoint = run_docker(
                 ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"], timeout=15, allow_sudo=False,
             ).strip()
-        daemon_id = run_docker(["info", "--format", "{{.ID}}"], timeout=20).strip()
+        daemon_id = run_docker(["info", "--format", "{{.ID}}"], timeout=20, allow_sudo=False).strip()
     except (WizardError, OSError, subprocess.SubprocessError) as exc:
         raise WizardError("Не удалось определить Docker-демон текущего сервера; запустите Docker и повторите.") from exc
     local = endpoint.startswith(("unix://", "npipe://"))
@@ -1195,6 +1264,13 @@ def docker_target_identity() -> dict[str, str]:
     if not local or not daemon_id:
         raise WizardError("Docker указывает не на локальный демон этого сервера; удалённые контексты запрещены.")
     return {"endpoint": endpoint, "daemon_id": daemon_id}
+
+
+def bind_docker_target(approved: dict[str, str]) -> None:
+    """Pin every later Docker/Compose call to the approved endpoint and daemon ID."""
+    global _BOUND_DOCKER_TARGET
+    _BOUND_DOCKER_TARGET = {"endpoint": approved["endpoint"], "daemon_id": approved["daemon_id"]}
+    assert_bound_docker_daemon()
 
 
 def docker_preflight() -> dict:
@@ -1294,6 +1370,7 @@ def collect_plan(journal: dict, save: Callable[[], None], state_dir: Path) -> No
             save()
         elif bound != target:
             raise WizardError("Docker-демон изменился с момента подтверждения сервера; продолжение запрещено.")
+        bind_docker_target(answers["docker_target"])
         if not answers.get("state_dir"):
             answers["state_dir"] = str(state_dir)
             save()
