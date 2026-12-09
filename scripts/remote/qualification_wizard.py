@@ -673,7 +673,8 @@ def build_gateway_image(journal: dict, save: Callable[[], None], secret_dir: Pat
         ).strip()
         if label != source_digest:
             raise WizardError("Тег gateway image уже принадлежит другому исходнику; существующий образ оставлен без изменений.")
-        if deployment.get("gateway_build_verified_sha256") != source_digest:
+        proof = deployment.get("gateway_build_proof")
+        if proof != {"source_sha256": source_digest, "image_id": image_id}:
             deployment["gateway_image_state"] = "FAILED"
             save()
             raise WizardError(
@@ -681,6 +682,9 @@ def build_gateway_image(journal: dict, save: Callable[[], None], secret_dir: Pat
                 "автоматическое принятие запрещено, нужна отдельно разрешённая чистая пересборка."
             )
     else:
+        # A new build invalidates any earlier proof before a single build step runs.
+        deployment.pop("gateway_build_proof", None)
+        save()
         _reset_source_manifest_cache()
         if verify_runtime_source_bundle() != source_digest:
             raise WizardError("Исходники gateway изменились перед сборкой; сборка остановлена.")
@@ -696,18 +700,27 @@ def build_gateway_image(journal: dict, save: Callable[[], None], secret_dir: Pat
                 raise WizardError("Исходники gateway изменились во время сборки; образ не принят.")
         except WizardError:
             deployment["gateway_image_state"] = "FAILED"
-            deployment.pop("gateway_build_verified_sha256", None)
+            deployment.pop("gateway_build_proof", None)
             save()
             raise
-        deployment["gateway_build_verified_sha256"] = source_digest
-        save()
-        image_id = run_docker(["image", "inspect", "--format", "{{.Id}}", image], timeout=30).strip()
-        label = run_docker(
-            ["image", "inspect", "--format",
-             "{{index .Config.Labels \"com.erp-mcp.qualification.source-sha256\"}}", image], timeout=30,
-        ).strip()
+        try:
+            image_id = run_docker(["image", "inspect", "--format", "{{.Id}}", image], timeout=30).strip()
+            label = run_docker(
+                ["image", "inspect", "--format",
+                 "{{index .Config.Labels \"com.erp-mcp.qualification.source-sha256\"}}", image], timeout=30,
+            ).strip()
+        except (WizardError, OSError, subprocess.SubprocessError):
+            deployment["gateway_image_state"] = "FAILED"
+            deployment.pop("gateway_build_proof", None)
+            save()
+            raise
+        if re.fullmatch(r"sha256:[a-f0-9]{64}", image_id) and label == source_digest:
+            # Proof binds the verified source digest AND the exact image ID produced by this build.
+            deployment["gateway_build_proof"] = {"source_sha256": source_digest, "image_id": image_id}
+            save()
     if not re.fullmatch(r"sha256:[a-f0-9]{64}", image_id) or label != source_digest:
         deployment["gateway_image_state"] = "FAILED"
+        deployment.pop("gateway_build_proof", None)
         save()
         raise WizardError("Собранный образ gateway не прошёл сверку идентификатора и исходников.")
     deployment["gateway_image_id"] = image_id
