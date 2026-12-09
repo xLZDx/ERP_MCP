@@ -299,7 +299,8 @@ or authorize a public write route. See ADR-0009 and the S12/S13/S14 phase-two co
 ### FR-L Remote L2 qualification installation wizard (operator rebaseline 2026-11-28)
 
 Provide a resumable, question-by-question installer for an isolated remote qualification host. It
-guides the operator through private infrastructure placement, a disposable real-1C source using an
+ships separate Windows 10/11 and Linux launchers (Windows uses Docker Desktop in Linux-containers
+mode; Linux uses Docker Engine/Compose) and guides the operator through private infrastructure placement, a disposable real-1C source using an
 approved least-privilege adapter, separate IdP data/Admin identities and exact source/company ACLs,
 OpenAI Secure MCP Tunnel setup, ChatGPT custom-app registration instructions, and Admin Control
 Center verification. It reports installation, reachability, authentication, authorization, tool

@@ -1,0 +1,76 @@
+name: ${COMPOSE_PROJECT_NAME:?qualification project is required}
+
+services:
+  gateway:
+    image: ${COMPOSE_PROJECT_NAME}-gateway:qualification
+    profiles: ["gateway"]
+    build:
+      context: ${ERP_MCP_QUALIFICATION_RUNTIME_ROOT:?runtime source bundle is required}
+      dockerfile: Dockerfile
+      labels:
+        com.erp-mcp.qualification.source-sha256: ${ERP_MCP_QUALIFICATION_SOURCE_MANIFEST_SHA256:?source manifest fingerprint is required}
+    environment:
+      # The image is built now, but any accidental attempt to start it remains fail-closed
+      # until production OAuth, database roles, secret provider and exact-source policy exist.
+      - BAG_ENVIRONMENT=production
+      # Only these settings cross the host/container boundary. Values come from the
+      # protected environment of the wizard process and are never written to its journal.
+      - BAG_PUBLIC_MCP_URL
+      - BAG_OAUTH_ENABLED
+      - BAG_OAUTH_ISSUER
+      - BAG_OAUTH_AUDIENCE
+      - BAG_OAUTH_ADDITIONAL_AUDIENCES
+      - BAG_OAUTH_REQUIRED_SCOPE
+      - BAG_OAUTH_JWKS_URL
+      - BAG_OAUTH_ALGORITHMS
+      - BAG_DATABASE_URL
+      - BAG_ADMIN_DATABASE_URL
+      - BAG_MIGRATION_DATABASE_URL
+      - BAG_ADMIN_CONTROL_DATABASE_URL
+      - BAG_CHANGE_LEDGER_DATABASE_URL
+      - BAG_REDIS_URL
+      - BAG_SOURCE_HOST_ALLOWLIST
+      - BAG_SOURCE_EGRESS_CIDRS
+      - BAG_SIDECAR_EGRESS_CIDRS
+      - BAG_ODATA_SIDECAR_URL
+      - BAG_ODATA_SIDECAR_TOKEN
+      - BAG_SECRET_PROVIDER
+      - BAG_SECRET_FILE_ROOT
+      - BAG_GCP_PROJECT_ID
+      - BAG_ADMIN_API_ENABLED
+      - BAG_ADMIN_MUTATIONS_ENABLED
+      - BAG_ADMIN_UI_ENABLED
+      - BAG_ADMIN_OAUTH_AUDIENCE
+      - BAG_ADMIN_OAUTH_REQUIRED_SCOPE
+      - BAG_ADMIN_OIDC_AUTHORIZATION_URL
+      - BAG_ADMIN_OIDC_TOKEN_URL
+      - BAG_ADMIN_OIDC_CLIENT_ID
+      - BAG_ADMIN_OIDC_CLIENT_SECRET
+      - BAG_ADMIN_OIDC_REDIRECT_URI
+      - BAG_ADMIN_SOURCE_ALLOWED_HOSTS
+      - BAG_ADMIN_SOURCE_ALLOWED_CIDRS
+      - BAG_CAPABILITY_OBSERVATION_DATABASE_URL
+      - BAG_CAPABILITY_ACCEPTANCE_DATABASE_URL
+    volumes:
+      - type: bind
+        source: ${ERP_MCP_QUALIFICATION_SOURCE_SECRET_DIR:?source secret directory is required}
+        target: /run/secrets
+        read_only: true
+    # Publish only to host loopback so a co-located tunnel-client can reach MCP.
+    # Remote tunnel-client hosts must use an independently secured HTTPS route.
+    ports: ["127.0.0.1:${ERP_MCP_QUALIFICATION_GATEWAY_PORT:-8765}:8000"]
+    networks: [qualification_internal]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    read_only: true
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+networks:
+  qualification_internal:
+    internal: true

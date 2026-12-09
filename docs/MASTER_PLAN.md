@@ -176,7 +176,7 @@ Exit:
 
 ### P5-D — Remote L2 setup and qualification wizard (operator rebaseline 2026-11-28)
 
-Provide a resumable installer for an isolated remote host and guide the operator through a disposable
+Provide separate Windows and Linux launchers for a resumable installer on an isolated remote host and guide the operator through a disposable
 real-1C copy, separate data-plane/Admin identity and grants, private dependencies, OpenAI tunnel,
 ChatGPT custom-app handoff, and Admin Control Center. Acceptance requires a named remote-machine
 qualification and negative ACL cases, including wrong-target attestation refusal before credentials,

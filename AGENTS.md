@@ -21,6 +21,7 @@ normative document precedence and change-control rules.
 
 ## Working rules
 
+- Before every action, reread `core/LESSONS_LOG.md` and check the operator's current purpose limits for the exact tool; tool availability or earlier task authorization does not widen them.
 - Prefer reuse of the pinned upstreams in `vendor/UPSTREAMS.md` before writing protocol code.
 - Every non-trivial change must identify affected requirements and DoD gates.
 - Add or update tests with behavior changes, especially negative security tests.

@@ -444,6 +444,9 @@ Allowed only with:
 
 The remote qualification wizard defaults to a dedicated gateway VM in the organization's private
 network. The VM may be on the same private network as 1C but does not have to run on the 1C server.
+Separate launchers target Windows 10/11 with Docker Desktop in Linux-containers mode and Linux with
+Docker Engine/Compose; both run the same shared wizard logic. Existing Windows 1C-host scripts are
+not the Windows gateway installer and remain a separate testbed path.
 PostgreSQL and Redis may be colocated for a disposable qualification install or hosted as separate
 private services; neither service port is internet-facing. Before credentials or probes, the
 installer verifies an owner-issued attestation binding exact clone identity, HTTPS origin,
@@ -458,6 +461,12 @@ and forwarded only through pinned v0.0.21+ origin flags when split. It does not 
 Redis, the 1C endpoint, or the Admin API through the ChatGPT MCP tool surface. User OAuth/OIDC and
 source/company ACL remain required for the real-data MCP path. The L2 topology and acceptance journey are defined in
 `docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md`; completing them is not production authorization.
+
+Current installer checkpoint: the Windows ZIP and Linux tar.gz package the same CLI and dependency
+Compose file. They can provision PostgreSQL 16 and Redis 7 inside a unique internal-only Docker
+network with a persistent PostgreSQL volume and no host-published ports. The gateway, migrations,
+Admin Control Center, real IdP, 1C adapter/source registration, tunnel-client, and ChatGPT app are
+not deployed by this checkpoint. No external connection or accountant ACL has been qualified.
 
 ## 11. Future ERP/Ferma boundaries
 

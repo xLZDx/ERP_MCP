@@ -511,7 +511,7 @@ an existing frozen requirement is scope-preserving.
     </article>
 <article class="doc-card searchable" id="doc-tdd" data-cat="core" data-title="TDD">
       <div class="doc-head"><div><span class="eyebrow">Требования</span><h2>TDD</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/TDD.md DOC_SOURCE_SHA256=6cc4a7db8fe28ae31f87ef2d4aad1a9f366631639406e8be46ad8462c55adb53 DOC_RENDER_SHA256=72de64e0eac0d12dc2945a544b0e403fd0a2ab31d45713aa6e94a42e089b62ec -->
+      <div class="md"><!-- DOC_SOURCE=docs/TDD.md DOC_SOURCE_SHA256=81680f80702618a8d0334206b133a295a1fbb1b07a2b590ed8f7d872ddae12ff DOC_RENDER_SHA256=8223e667e7a1d8fcfa95485b926ec3720c0a9feb93674e422889adc180b9a345 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>Technical Design Document — ERP_MCP 1C-first Production MVP</h1>
 <p><strong>Version:</strong> 1.2
@@ -758,7 +758,8 @@ readiness stays <code>NOT_READY</code> until both qualify. This requirement does
 or authorize a public write route. See ADR-0009 and the S12/S13/S14 phase-two contracts.</p>
 <h3>FR-L Remote L2 qualification installation wizard (operator rebaseline 2026-11-28)</h3>
 <p>Provide a resumable, question-by-question installer for an isolated remote qualification host. It
-guides the operator through private infrastructure placement, a disposable real-1C source using an
+ships separate Windows 10/11 and Linux launchers (Windows uses Docker Desktop in Linux-containers
+mode; Linux uses Docker Engine/Compose) and guides the operator through private infrastructure placement, a disposable real-1C source using an
 approved least-privilege adapter, separate IdP data/Admin identities and exact source/company ACLs,
 OpenAI Secure MCP Tunnel setup, ChatGPT custom-app registration instructions, and Admin Control
 Center verification. It reports installation, reachability, authentication, authorization, tool
@@ -956,7 +957,7 @@ before new product scope is admitted.</p>
 </tbody>
 </table>
 </div>
-<!-- DOC_SOURCE=docs/MASTER_PLAN.md DOC_SOURCE_SHA256=476f2e1578bd536e1f2761e20f52872534ebe3a9ad3802310324bcb5f5945d75 DOC_RENDER_SHA256=d1a1724dd5af8fb4c30242fd2240a258bdf8a62081339923004024b4b6b2300a -->
+<!-- DOC_SOURCE=docs/MASTER_PLAN.md DOC_SOURCE_SHA256=8cf9613d5b36b05240fbf75c3337fc01e8cc9bb7abd995cc0a0be7d32b0b4712 DOC_RENDER_SHA256=acea3721bf04c2494fc9c972067eed32d40cf7900d1d6136249826ac64c89df6 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Master Plan</h1>
 <p><strong>Version:</strong> 1.1
@@ -1156,7 +1157,7 @@ stays NO-GO.</p>
 - each tool has deterministic synthetic scenarios and reconciliation specification.</p>
 <h2>P5 — Real 1C testbed &amp; assurance</h2>
 <h3>P5-D — Remote L2 setup and qualification wizard (operator rebaseline 2026-11-28)</h3>
-<p>Provide a resumable installer for an isolated remote host and guide the operator through a disposable
+<p>Provide separate Windows and Linux launchers for a resumable installer on an isolated remote host and guide the operator through a disposable
 real-1C copy, separate data-plane/Admin identity and grants, private dependencies, OpenAI tunnel,
 ChatGPT custom-app handoff, and Admin Control Center. Acceptance requires a named remote-machine
 qualification and negative ACL cases, including wrong-target attestation refusal before credentials,
@@ -1904,7 +1905,7 @@ rollback affecting customer access.</p>
     </article>
 <article class="doc-card searchable" id="doc-definition-of-done" data-cat="gates" data-title="Definition of Done">
       <div class="doc-head"><div><span class="eyebrow">Гейты</span><h2>Definition of Done</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/DEFINITION_OF_DONE.md DOC_SOURCE_SHA256=d210b65d36682be96ebe896410b0a1862be27b71b84bd1c967c3ca52690a5e8f DOC_RENDER_SHA256=a477809a371ff8db9f6d7b50253e4b47f9bbb9d01bbb2a58ecff212773f4e07a -->
+      <div class="md"><!-- DOC_SOURCE=docs/DEFINITION_OF_DONE.md DOC_SOURCE_SHA256=d6b60d7df11a4600a1b48cab9cf55a9640a2aa15d7ae4f884e23acb6f6630f67 DOC_RENDER_SHA256=3230dc97cdba0dd128133b8a4e09ac536e8c0cbeae0247d689b39a0f9c9c1d78 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Definition of Done — 1C Production MVP</h1>
 <p><strong>Version:</strong> 1.1
@@ -2071,8 +2072,9 @@ profile, and the broader frozen DAD scenario families must reach their declared 
 <li>secret provider configured;</li>
 <li>health/readiness integrated;</li>
 <li>deployment manifest/version pinned.</li>
-<li>The guided remote L2 qualification installer is accepted on a fresh isolated remote host; its
-  output distinguishes L2 setup evidence from production approval and cannot select a production
+<li>The guided remote L2 qualification installer's Windows 10/11 (Docker Desktop/Linux containers)
+  and Linux (Docker Engine/Compose) packages both pass on fresh isolated remote hosts; output
+  distinguishes L2 setup evidence from production approval and cannot select a production
   1C target. An owner-issued exact full publication URL/alias and clone attestation is verified
   before credentials/network; wrong, expired, mismatched and production-class targets are refused.
   The bounded OData metadata fingerprint must match before registration, grants or business reads.</li>
@@ -2171,7 +2173,7 @@ pre-pilot mandatory gates satisfied.</p>
     </article>
 <article class="doc-card searchable" id="doc-architecture" data-cat="architecture" data-title="Architecture">
       <div class="doc-head"><div><span class="eyebrow">Архитектура</span><h2>Architecture</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/ARCHITECTURE.md DOC_SOURCE_SHA256=98fd8bc28833f5f489ee1257868e284989cb0e2d1f856f8269b1f310a15db48d DOC_RENDER_SHA256=6da3ead2b81732239496540c1677dde682d0bf6fc002fd0a35b1e7bfb23a4841 -->
+      <div class="md"><!-- DOC_SOURCE=docs/ARCHITECTURE.md DOC_SOURCE_SHA256=116182a8aa6d1e319b5286798b7be86a42bb6ef66c46b979851d53ca5065bfb1 DOC_RENDER_SHA256=2f9784ab080031e2ba21258e83c262919ade8c4ed8fb96a1c34fa59b292cda35 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Architecture</h1>
 <p><strong>Version:</strong> 1.2
@@ -2524,6 +2526,9 @@ unlimited access.</p>
 <h3>Pattern D — remote L2 qualification host</h3>
 <p>The remote qualification wizard defaults to a dedicated gateway VM in the organization's private
 network. The VM may be on the same private network as 1C but does not have to run on the 1C server.
+Separate launchers target Windows 10/11 with Docker Desktop in Linux-containers mode and Linux with
+Docker Engine/Compose; both run the same shared wizard logic. Existing Windows 1C-host scripts are
+not the Windows gateway installer and remain a separate testbed path.
 PostgreSQL and Redis may be colocated for a disposable qualification install or hosted as separate
 private services; neither service port is internet-facing. Before credentials or probes, the
 installer verifies an owner-issued attestation binding exact clone identity, HTTPS origin,
@@ -2538,6 +2543,11 @@ and forwarded only through pinned v0.0.21+ origin flags when split. It does not 
 Redis, the 1C endpoint, or the Admin API through the ChatGPT MCP tool surface. User OAuth/OIDC and
 source/company ACL remain required for the real-data MCP path. The L2 topology and acceptance journey are defined in
 <code>docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md</code>; completing them is not production authorization.</p>
+<p>Current installer checkpoint: the Windows ZIP and Linux tar.gz package the same CLI and dependency
+Compose file. They can provision PostgreSQL 16 and Redis 7 inside a unique internal-only Docker
+network with a persistent PostgreSQL volume and no host-published ports. The gateway, migrations,
+Admin Control Center, real IdP, 1C adapter/source registration, tunnel-client, and ChatGPT app are
+not deployed by this checkpoint. No external connection or accountant ACL has been qualified.</p>
 <h2>11. Future ERP/Ferma boundaries</h2>
 <p>ERP:
 - call ERP reporting/API layer;
@@ -4054,7 +4064,7 @@ explicit operator rebaseline.</p>
     </article>
 <article class="doc-card searchable" id="doc-requirements-traceability" data-cat="core" data-title="Requirements Traceability">
       <div class="doc-head"><div><span class="eyebrow">Трассировка</span><h2>Requirements Traceability</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/REQUIREMENTS_TRACEABILITY.md DOC_SOURCE_SHA256=07c3069b8e5607e4f2bfed58621833f25f3ea78c6cacb05ca464704b9adff723 DOC_RENDER_SHA256=49d6f2ddb504d25d36b7213baa8606617f1fb95c5167866e32e4f10e0c882c81 -->
+      <div class="md"><!-- DOC_SOURCE=docs/REQUIREMENTS_TRACEABILITY.md DOC_SOURCE_SHA256=88e08ec34239c4a1871f59e4f4205f2b687557d16f7ed20e4ea52afa117ff19c DOC_RENDER_SHA256=7b3579aa617cb6ac8c7b030644a17639deed3a6fa5f7b94d9c898d6723750cee -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>Requirements Traceability Matrix</h1>
 <p><strong>Version:</strong> 1.2
@@ -4258,9 +4268,9 @@ explicit operator rebaseline.</p>
 </tr>
 <tr>
 <td>OPS-4</td>
-<td>Resumable remote L2 wizard verifies owner-issued exact clone attestation before credentials/probes; preserves private dependency placement, OAuth/ACL, tunnel/app handoff, Admin checks, crash-safe non-secret journal and distinct evidence states; no production target/write path</td>
+<td>Separate Windows and Linux resumable L2 wizard packages verify owner-issued exact clone attestation before credentials/probes; preserve private dependency placement, OAuth/ACL, tunnel/app handoff, Admin checks, crash-safe non-secret journal and distinct evidence states; no production target/write path</td>
 <td>TDD FR-L, Scope Freeze §8.3, <code>docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md</code></td>
-<td>D16/D17 plus exact-target, OAuth-through-tunnel, ACL and resume/recovery L2 evidence; production GO remains separate</td>
+<td>D16/D17 plus exact-target, OAuth-through-tunnel, ACL and resume/recovery L2 evidence on both supported packages; production GO remains separate</td>
 </tr>
 <tr>
 <td>SCOPE-1</td>

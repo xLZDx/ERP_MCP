@@ -92,14 +92,14 @@ Use `-DownE2E` only when the dedicated synthetic dependencies should also stop.
 
 ## Install official tunnel-client
 
-The installer remains pinned to official `openai/tunnel-client` release `v0.0.16` by default. For
-separate Cloudflare MCP and identity-provider origins, use `v0.0.21`: the v0.0.20 release added a
-separate exact-origin allowlist for OAuth forwarding. The command below verifies the selected
-Windows archive against the release's `SHA256SUMS.txt` and stores the executable only under
-git-ignored `.chatgpt/bin`.
+The installer defaults to official `openai/tunnel-client` release `v0.0.21`. It verifies the
+selected Windows archive against the release's `SHA256SUMS.txt` and stores the executable only under
+git-ignored `.chatgpt/bin`. This release supports separate exact-origin allowlists for OAuth
+forwarding. The remote qualification packages carry their own v0.0.21 installer for Windows and
+Linux x64/ARM64, with the release SHA-256 values pinned in the package.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\chatgpt\install-tunnel-client.ps1 -Version v0.0.21 -Force
+powershell -ExecutionPolicy Bypass -File scripts\chatgpt\install-tunnel-client.ps1 -Force
 ```
 
 For each tunnel, add both the MCP resource origin and the identity-provider origin to
@@ -176,6 +176,8 @@ powershell -ExecutionPolicy Bypass -File scripts\chatgpt\stop-tunnel.ps1
 ```
 
 ## Add ERP_MCP in ChatGPT
+
+For a real-data connection, current ChatGPT web instructions are **Plugins → + → Add custom MCP server**, then choose the available Secure MCP Tunnel or enter its tunnel ID, configure OAuth, accept the risk warning, select **Create as a plugin**, scan tools, and complete OAuth. Business workspaces restrict creation/publishing to admins and owners; Enterprise/Edu admins can grant creation access by RBAC, and only admins/owners publish. Custom MCP connections are available on the web for Business and Enterprise/Edu; workspace settings can still disable them. The wizard guides these account-side steps but cannot create or enable the app through an unsupported account API. See [OpenAI's current custom MCP server instructions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 Current OpenAI flow:
 

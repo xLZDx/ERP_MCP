@@ -186,8 +186,9 @@ Targets are approved from measured results, not guessed.
 - secret provider configured;
 - health/readiness integrated;
 - deployment manifest/version pinned.
-- The guided remote L2 qualification installer is accepted on a fresh isolated remote host; its
-  output distinguishes L2 setup evidence from production approval and cannot select a production
+- The guided remote L2 qualification installer's Windows 10/11 (Docker Desktop/Linux containers)
+  and Linux (Docker Engine/Compose) packages both pass on fresh isolated remote hosts; output
+  distinguishes L2 setup evidence from production approval and cannot select a production
   1C target. An owner-issued exact full publication URL/alias and clone attestation is verified
   before credentials/network; wrong, expired, mismatched and production-class targets are refused.
   The bounded OData metadata fingerprint must match before registration, grants or business reads.

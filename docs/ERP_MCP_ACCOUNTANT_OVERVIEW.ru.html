@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Понятный обзор ERP_MCP для бухгалтеров: что делает шлюз к 1С, как он защищает доступ и что нужно для запуска.">
+  <title>ERP_MCP — обзор для бухгалтеров</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b32;
+      --muted: #5a6f74;
+      --paper: #fffefa;
+      --surface: #f2f6f3;
+      --line: #d8e2dd;
+      --green: #146c56;
+      --green-dark: #0c4036;
+      --lime: #d6ec88;
+      --orange: #bd5a3e;
+      --shadow: 0 18px 48px rgba(14, 48, 41, .10);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: #075e53; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+    a:hover { color: #8c3e2a; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #ca6c48; outline-offset: 4px; border-radius: 4px; }
+    .skip { position: absolute; left: -9999px; top: 0; background: white; padding: .7rem 1rem; z-index: 10; }
+    .skip:focus { left: 1rem; top: 1rem; }
+    .wrap { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+    .top { border-bottom: 1px solid var(--line); background: rgba(255,254,250,.94); }
+    .top-inner { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-weight: 800; letter-spacing: .02em; color: var(--green-dark); }
+    .nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: .9rem; }
+    .nav a { color: var(--muted); text-decoration: none; }
+    .hero {
+      margin: 26px auto 42px;
+      padding: clamp(30px, 6vw, 72px);
+      border-radius: 30px;
+      color: #f4f8f1;
+      background: radial-gradient(circle at 88% 8%, rgba(214,236,136,.24), transparent 28%), linear-gradient(132deg, #0d4137, #146c56 62%, #2b8068);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .eyebrow { margin: 0 0 16px; color: var(--lime); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 840px; margin: 0; font-size: clamp(2.35rem, 6vw, 4.8rem); line-height: 1.04; letter-spacing: -.045em; }
+    .hero p { max-width: 730px; color: #deebe3; font-size: clamp(1.05rem, 2vw, 1.3rem); margin: 22px 0 0; }
+    .pills { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
+    .pill { border: 1px solid rgba(255,255,255,.34); border-radius: 999px; padding: 5px 12px; color: #f7fbf5; font-size: .82rem; }
+    .pill.alert { color: #2e241a; background: var(--lime); border-color: var(--lime); font-weight: 750; }
+    main { padding-bottom: 52px; }
+    section { margin: 54px 0; scroll-margin-top: 24px; }
+    h2 { margin: 0 0 14px; font-size: clamp(1.7rem, 4vw, 2.55rem); line-height: 1.15; letter-spacing: -.025em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.35; }
+    p { margin: 0 0 14px; }
+    .lead { max-width: 800px; color: var(--muted); font-size: 1.08rem; }
+    .grid { display: grid; gap: 16px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { padding: 23px; border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: 0 8px 28px rgba(14,48,41,.045); }
+    .card.soft { background: var(--surface); }
+    .number { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 11px; background: var(--lime); color: var(--green-dark); font-weight: 850; }
+    .small { color: var(--muted); font-size: .94rem; }
+    .notice { padding: 19px 22px; border-left: 5px solid var(--orange); border-radius: 0 15px 15px 0; background: #fff2ec; }
+    .notice strong { color: #73351f; }
+    .flow { counter-reset: step; }
+    .flow .card { position: relative; padding-left: 68px; }
+    .flow .card::before {
+      counter-increment: step; content: counter(step, decimal-leading-zero);
+      position: absolute; left: 22px; top: 21px; color: var(--green); font-weight: 900; font-variant-numeric: tabular-nums;
+    }
+    .arrow { align-self: center; justify-self: center; color: #739089; font-size: 1.4rem; }
+    .flow-grid { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; }
+    .flow-grid .card { min-height: 180px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; background: white; min-width: 650px; }
+    th, td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: var(--surface); color: var(--green-dark); font-size: .9rem; }
+    tr:last-child td { border-bottom: 0; }
+    .tag { display: inline-block; border-radius: 999px; padding: 2px 9px; background: #e3f2e8; color: #145740; font-size: .8rem; font-weight: 750; white-space: nowrap; }
+    .tag.open { background: #fff0e6; color: #814127; }
+    .checklist { list-style: none; padding: 0; margin: 0; }
+    .checklist li { padding: 10px 0 10px 34px; position: relative; border-bottom: 1px solid var(--line); }
+    .checklist li:last-child { border-bottom: 0; }
+    .checklist li::before { content: "✓"; position: absolute; left: 2px; top: 10px; color: var(--green); font-weight: 900; }
+    details { border: 1px solid var(--line); border-radius: 15px; background: white; padding: 15px 18px; }
+    details + details { margin-top: 10px; }
+    summary { cursor: pointer; color: var(--green-dark); font-weight: 760; }
+    summary::marker { color: var(--green); }
+    details p, details ul { margin-top: 12px; }
+    .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .link-card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: white; }
+    .link-card a { font-weight: 750; }
+    .foot { margin-top: 70px; padding: 27px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    @media (max-width: 800px) {
+      .top-inner { align-items: flex-start; padding: 13px 0; flex-direction: column; gap: 6px; }
+      .grid.three, .grid.two, .links { grid-template-columns: 1fr; }
+      .flow-grid { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+      .flow-grid .card { min-height: auto; }
+      .hero { border-radius: 22px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      .top { display: none; }
+      .hero { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .card, details { break-inside: avoid; box-shadow: none; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержанию</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">ERP_MCP · для бухгалтерской команды</div>
+      <nav class="nav" aria-label="Разделы страницы">
+        <a href="#purpose">Зачем</a><a href="#how">Как работает</a><a href="#ready">Что готово</a><a href="#needs">Что нужно</a><a href="#diagram">Схема</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow">Понятный обзор продукта · 26 ноября 2026</p>
+      <h1 id="title">Спросить про учёт — и быстро найти цифры в 1С</h1>
+      <p>Представьте помощника у двери в бухгалтерию: он выслушивает вопрос, проверяет пропуск и ведёт только в разрешённую комнату. ERP_MCP — такой посредник между AI-помощником и 1С: он помогает найти данные, но сам не проводит документы и не меняет учёт.</p>
+      <div class="pills" aria-label="Главные свойства">
+        <span class="pill">Чтение данных</span><span class="pill">Доступ по правам</span><span class="pill">Журналирование</span><span class="pill alert">Общая production-эксплуатация пока не одобрена</span>
+      </div>
+    </section>
+
+    <section id="purpose">
+      <h2>Зачем это бухгалтеру</h2>
+      <p class="lead">Бухгалтеру часто приходится помнить, какой отчёт открыть, выбрать организацию и период, поставить отборы, выгрузить таблицу и объяснить, откуда взялась цифра. Карта показывает, как инструмент может сократить эти шаги: вопрос — проверка — чтение — ответ. Это обещание удобного пути, а не заявление, что каждая база и каждый показатель уже подключены.</p>
+      <div class="grid three">
+        <article class="card"><span class="number">01</span><h3>«Где найти нужную цифру?»</h3><p class="small">Вместо угадывания отчёта и долгого поиска можно спросить: «Покажи остаток по счёту за месяц». Помощник найдёт данные, если этот показатель настроен для вашей базы.</p></article>
+        <article class="card"><span class="number">02</span><h3>«Я опять делаю одну выгрузку»</h3><p class="small">Повторяющийся первичный поиск и копирование можно поручить помощнику. Бухгалтеру остаётся проверить результат и заняться исключениями.</p></article>
+        <article class="card"><span class="number">03</span><h3>«Это точно та организация и период?»</h3><p class="small">Перед чтением проверяются доступ к источнику, организация, условия запроса и ограничения. Вопрос не должен сам выбирать произвольный сервер.</p></article>
+        <article class="card"><span class="number">04</span><h3>«Откуда взялась эта сумма?»</h3><p class="small">Профиль связывает бухгалтерское понятие с полями конкретной 1С. Для важных показателей нужна отдельная сверка с отчётом 1С — красивый ответ сам по себе доказательством не является.</p></article>
+        <article class="card"><span class="number">05</span><h3>«А если данных не хватает?»</h3><p class="small">Помощник должен показать ограничение или отказ, а не додумывать пропущенную цифру. Бухгалтер решает, можно ли использовать результат.</p></article>
+        <article class="card"><span class="number">06</span><h3>«Я не хочу, чтобы ИИ что-то провёл»</h3><p class="small">Публичные инструменты предназначены для чтения. Они не проводят документы, не меняют справочники и не отправляют платежи.</p></article>
+      </div>
+      <p class="small" style="margin-top:14px"><strong>Почему бухгалтеру может понравиться:</strong> можно начать с вопроса, а не с поиска нужной кнопки; меньше однотипной подготовки; проще уточнить организацию и период; происхождение результата можно проследить. Это особенно полезно как помощник для поиска и первичной проверки — ответственность за учётное решение остаётся у специалиста.</p>
+    </section>
+
+    <section id="how">
+      <h2>Как проходит запрос</h2>
+      <p class="lead">MCP (Model Context Protocol) — способ, которым AI-помощник обращается к подключённым инструментам. Простыми словами: помощник задаёт вопрос, ERP_MCP проверяет правила и только затем просит 1С прочитать данные.</p>
+      <div class="flow-grid flow">
+        <article class="card"><h3>1. Бухгалтер задаёт вопрос</h3><p class="small">Например: «Покажи обороты по счёту за октябрь для организации Альфа».</p></article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="card"><h3>2. Шлюз сверяет пропуск и адрес</h3><p class="small">Проверяет пользователя, источник, организацию, доступный бухгалтерский показатель, период и лимиты. Если условие не выполнено, чтение не должно продолжаться.</p></article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="card"><h3>3. 1С отдаёт только разрешённые данные</h3><p class="small">Подходящий адаптер читает нужные сведения в пределах разрешённого набора, времени и объёма.</p></article>
+      </div>
+      <div class="grid three flow" style="margin-top:14px">
+        <article class="card"><h3>4. Помощник объясняет ответ</h3><p class="small">Он получает структурированный результат и сообщает цифры вместе с известными ограничениями.</p></article>
+        <article class="card"><h3>5. Запрос оставляет след</h3><p class="small">Журнал фиксирует проверку доступа и итог операции по правилам проекта.</p></article>
+        <article class="card"><h3>6. Бухгалтер принимает решение</h3><p class="small">Как опытный проверяющий, специалист сверяет важные суммы, документы и правила учёта.</p></article>
+      </div>
+    </section>
+
+    <section id="ready">
+      <h2>Что уже сделано</h2>
+      <p class="lead">В репозитории есть работающий read-only шлюз и большой экспериментальный трек. Их зрелость разная — поэтому ниже она разделена явно.</p>
+      <div class="table-wrap" role="region" aria-label="Состояние возможностей" tabindex="0">
+        <table>
+          <thead><tr><th>Часть</th><th>Что есть</th><th>Статус</th></tr></thead>
+          <tbody>
+            <tr><td>Шлюз к 1С</td><td>Инструменты чтения, регистрация источников и организаций, проверка прав, ограничения запросов и журналирование.</td><td><span class="tag">Реализовано; приёмка зависит от среды и профиля</span></td></tr>
+            <tr><td>Смысловые показатели</td><td>Баланс, обороты, покупки, продажи, денежные средства и запасы доступны лишь там, где профиль конкретной базы подтверждён.</td><td><span class="tag open">Требуется сверка каждого профиля</span></td></tr>
+            <tr><td>Fake1C-демо</td><td>Изолированный синтетический контур позволяет изучать установку и поведение без реальных бухгалтерских данных.</td><td><span class="tag">Для демонстрации и разработки</span></td></tr>
+            <tr><td>Рабочее место и согласование</td><td>Есть отдельные модули прототипа для анализа изменений и сверки; тестовые writer-сценарии изолированы от публичного read-only шлюза.</td><td><span class="tag open">Не production-функция</span></td></tr>
+            <tr><td>Извлечение документов H3</td><td>Принята ограниченная проверка на 30 синтетически созданных CSV-файлах: 240 существенных полей проверено GPT, исправлений — 0.</td><td><span class="tag">Принято только в TEST_LANE</span></td></tr>
+            <tr><td>Общий выпуск</td><td>Матрица S19 и отдельный gate G8 требуют полного набора runtime-доказательств; подтверждения полного набора пока нет.</td><td><span class="tag open">Частично; общий GO отсутствует</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice" style="margin-top:18px"><strong>Важно:</strong> репозиторий прямо фиксирует NO-GO для общего production-использования. Тестовый результат на Fake1C, синтетическом файле или отдельной копии 1С не доказывает точность показателя и готовность к эксплуатации на базе клиента.</div>
+    </section>
+
+    <section id="needs">
+      <h2>Что нужно для работы</h2>
+      <div class="grid two">
+        <article class="card soft">
+          <h3>Для безопасного тестового запуска</h3>
+          <ul class="checklist">
+            <li>Изолированная Fake1C-среда или отдельная разрешённая копия 1С.</li>
+            <li>ERP_MCP, база PostgreSQL для реестра и аудита, Redis для ограничений запросов.</li>
+            <li>Тестовая учётная запись и явно ограниченный доступ к источнику и организации.</li>
+            <li>Подключение через локальный MCP endpoint; синтетические данные для первого знакомства.</li>
+          </ul>
+        </article>
+        <article class="card soft">
+          <h3>Для пилота на реальной 1С</h3>
+          <ul class="checklist">
+            <li>Разрешённая владельцем тестовая база и отдельная read-only учётная запись 1С.</li>
+            <li>OAuth/OIDC — протоколы проверки личности пользователя — и права на конкретную компанию.</li>
+            <li>Зарегистрированный источник, закрытая сетевая конфигурация и безопасное хранилище секретов.</li>
+            <li>Подтверждённое сопоставление показателей и сверка с настоящим нативным отчётом 1С.</li>
+            <li>Операционный мониторинг, резервное копирование, план восстановления и ответственные владельцы.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="small" style="margin-top:14px">Установка на реальную базу не является «подключением в один клик»: каждую организацию, роль, профиль данных и сетевой маршрут нужно проверить отдельно.</p>
+    </section>
+
+    <section>
+      <h2>Чего инструмент не делает</h2>
+      <div class="grid two">
+        <article class="card"><h3>Не даёт AI произвольный доступ к базе</h3><p class="small">AI не выбирает сам адрес сервера и не отправляет SQL. Источник выбирается из серверного реестра; доступ ограничивается разрешениями пользователя.</p></article>
+        <article class="card"><h3>Не проводит документы</h3><p class="small">Публичная поверхность — read-only. Изменения, проведение и платежи не предоставляются как инструменты для обычного AI-запроса.</p></article>
+        <article class="card"><h3>Не гарантирует правильность без проверки</h3><p class="small">Название поля в 1С не всегда означает нужный бухгалтеру показатель. Нужны профиль, пример, правила учёта и сверка с независимым нативным отчётом.</p></article>
+        <article class="card"><h3>Не заменяет бухгалтера</h3><p class="small">AI помогает найти и изложить данные. Бухгалтер решает, достаточны ли они для закрытия периода, отчётности или хозяйственного решения.</p></article>
+      </div>
+    </section>
+
+    <section id="diagram">
+      <h2>Интерактивная схема: проследите путь вопроса</h2>
+      <p class="lead">На карте можно выбрать сценарий «Вопрос → ответ из 1С», увеличивать схему, искать узлы и включать слои. Она показывает, какие участники, проверки и компоненты задуманы в архитектуре.</p>
+      <div class="card" style="margin-bottom:14px">
+        <h3><a href="https://erp-functional-map-20261121.korostelevivan.chatgpt.site/">Открыть интерактивную карту ERP_MCP</a></h3>
+        <p class="small">Это именно архитектурная карта, а не экран состояния работающей системы. Её линии описывают связи и контракты; они не доказывают, что все узлы включены вместе в текущем развёртывании. На карте также есть сценарии настройки подключения, просмотра изменения схемы и сверки с отчётом 1С.</p>
+      </div>
+      <p class="lead">Для просмотра связанных документов и исторического инженерного обзора откройте Command Center:</p>
+      <div class="card">
+        <h3><a href="ERP_MCP_ENGINEERING_COMMAND_CENTER.html">Открыть интерактивную схему ERP_MCP</a></h3>
+        <p class="small">Это существующая интерактивная HTML-страница проекта. В ней сохранены исторические инженерные сведения; некоторые статусные панели могут быть старше текущего плана. Для актуального состояния сверяйтесь с мастер-планом и нормативным индексом документов.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Материалы проекта</h2>
+      <div class="links">
+        <div class="link-card"><a href="DOCUMENT_INDEX.md">Нормативный индекс документов</a><p class="small">Как читать документы и какой источник главнее.</p></div>
+        <div class="link-card"><a href="../README.md">README проекта</a><p class="small">Архитектурные границы, возможности и текущий NO-GO.</p></div>
+        <div class="link-card"><a href="INSTALLATION_GUIDE_RU.md">Руководство установки</a><p class="small">Сначала синтетическая среда, затем отдельные уровни реальной 1С.</p></div>
+        <div class="link-card"><a href="CHATGPT_MCP_INTEGRATION.md">Подключение ChatGPT через MCP</a><p class="small">Как проходит соединение и почему локальное демо предназначено только для Fake1C.</p></div>
+        <div class="link-card"><a href="MASTER_PLAN.md">Мастер-план</a><p class="small">Нормативные этапы и условия готовности.</p></div>
+        <div class="link-card"><a href="TEST_STRATEGY.md">Стратегия проверок</a><p class="small">Какие доказательства нужны для тестовой, интеграционной и production-среды.</p></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p><strong>Коротко:</strong> ERP_MCP нужен, чтобы бухгалтер мог получать ответы из 1С в привычном AI-интерфейсе, не отдавая модели прямые полномочия на базу. Польза появляется только после настройки прав и сверки смысловых профилей.</p>
+      <p>Страница — обзор продукта, а не разрешение подключать рабочую базу. Текущий общий статус по документам проекта: production GO не выдан.</p>
+    </footer>
+  </main>
+</body>
+</html>

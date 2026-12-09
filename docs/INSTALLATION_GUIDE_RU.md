@@ -14,6 +14,8 @@ This guide distinguishes three environments:
 
 ## 0. Architecture of the Installation
 
+There are two separate archive packages for isolated remote L2 qualification: Windows 10/11 + Python 3.12 + Docker Desktop in Linux-containers mode, and Linux + Python 3.12 + Docker Engine/Compose. Generate both from the repository root with `python scripts/remote/build_qualification_packages.py`; the archives and SHA-256 list appear under `dist/remote-qualification/`. Each archive includes its OS launcher, shared wizard and private dependency Compose file. After confirmation, the wizard starts PostgreSQL and Redis in an isolated internal Docker network with generated credentials outside the repository. It does not yet install the ERP_MCP gateway, Admin Control Center, identity provider, or connect to 1C/OpenAI. Current boundaries and remaining stages are in the [wizard specification](sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SPEC.md).
+
 ```text
 AI / MCP client
     | /mcp; OAuth/OIDC and ACL in a real environment
