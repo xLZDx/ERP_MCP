@@ -54,12 +54,18 @@ try {
     $wanted = @{ $IdpHost = $idpPort; $GatewayHost = $gwPort }
     $current = (Invoke-RestMethod -Uri $uri -Headers $headers -Method Get -TimeoutSec 20).result.config
 
-    # Both hostnames must be present exactly once with a plain http://127.0.0.1:<port> origin; anything
-    # else is refused instead of being reported as "in sync".
+    # Each hostname must have at least one rule (the real tunnel config holds several path rules per
+    # hostname), and EVERY rule of that hostname must have a plain http://127.0.0.1:<port> origin;
+    # anything else is refused instead of being reported as "in sync".
     foreach ($h in $wanted.Keys) {
         $matches_ = @($current.ingress | Where-Object { $_.hostname -eq $h })
-        if ($matches_.Count -ne 1 -or $matches_[0].service -notmatch '^http://127\.0\.0\.1:\d+$') {
-            throw ('ingress rule for ' + $h + ' is missing, duplicated or has an unsupported origin')
+        if ($matches_.Count -lt 1) {
+            throw ('ingress rule for ' + $h + ' is missing')
+        }
+        foreach ($m in $matches_) {
+            if ($m.service -notmatch '^http://127\.0\.0\.1:\d+$') {
+                throw ('ingress rule for ' + $h + ' has an unsupported origin')
+            }
         }
     }
 
@@ -89,7 +95,8 @@ try {
     $after = (Invoke-RestMethod -Uri $uri -Headers $headers -Method Get -TimeoutSec 20).result.config
     foreach ($h in $wanted.Keys) {
         $verified = @($after.ingress | Where-Object { $_.hostname -eq $h })
-        if ($verified.Count -ne 1 -or $verified[0].service -cne ('http://127.0.0.1:' + $wanted[$h])) {
+        $expected = 'http://127.0.0.1:' + $wanted[$h]
+        if ($verified.Count -lt 1 -or @($verified | Where-Object { $_.service -cne $expected }).Count -gt 0) {
             throw ('ingress for ' + $h + ' still differs after update')
         }
     }
