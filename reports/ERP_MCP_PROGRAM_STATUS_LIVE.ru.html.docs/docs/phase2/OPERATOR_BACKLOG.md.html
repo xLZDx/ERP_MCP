@@ -7,8 +7,8 @@ Only items that engineering cannot close without the operator. G1-specific block
 
 ## Open — cold capability observer exceeds the gateway HTTP timeout (2026-12-10)
 
-- Finding: the first gateway call of the day failed with INTERNAL_ERROR (CapabilityObserverUnavailable after about 30.5 s); the default 30 s per-step httpx timeout `BAG_HTTP_TIMEOUT_SECONDS` applies because the lane does not set it. A direct observer call then took 13.6 s and the retried gateway call succeeded.
-- Effect: the first call after the observer goes cold returns INTERNAL_ERROR until it is retried.
+- Finding: once (2026-12-10) the first gateway call of the day failed with INTERNAL_ERROR (CapabilityObserverUnavailable after about 30.5 s), which is consistent with the default 30 s per-step httpx timeout `BAG_HTTP_TIMEOUT_SECONDS` that the lane does not set. A direct observer call then took 13.6 s and the retried gateway call succeeded. The cause (a cold observer) is a hypothesis from one observation, not confirmed.
+- Possible effect: a first call after the observer has been idle may return INTERNAL_ERROR until it is retried.
 - Next: measure the cold observer latency and decide between warming the observer at lane start, raising the lane timeout (the setting allows up to 120 s) or a bounded retry; source: `core/DECISION_LOG.md`, entry RECON-221-01.
 
 ## Deferred through final project verification — FIN-S1.2 registered-source period status
