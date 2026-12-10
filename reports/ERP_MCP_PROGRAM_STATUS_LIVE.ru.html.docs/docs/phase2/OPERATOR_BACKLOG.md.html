@@ -5,6 +5,12 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Only items that engineering cannot close without the operator. G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
+## Open — cold capability observer exceeds the gateway HTTP timeout (2026-12-10)
+
+- Finding: the first gateway call of the day failed with INTERNAL_ERROR (CapabilityObserverUnavailable after about 30.5 s); the default 30 s per-step httpx timeout `BAG_HTTP_TIMEOUT_SECONDS` applies because the lane does not set it. A direct observer call then took 13.6 s and the retried gateway call succeeded.
+- Effect: the first call after the observer goes cold returns INTERNAL_ERROR until it is retried.
+- Next: measure the cold observer latency and decide between warming the observer at lane start, raising the lane timeout (the setting allows up to 120 s) or a bounded retry; source: `core/DECISION_LOG.md`, entry RECON-221-01.
+
 ## Deferred through final project verification — FIN-S1.2 registered-source period status
 
 - Status: `BLOCKED_EXTERNAL` through final project verification; this is not an operator-data request, and no user credential or accounting export is required.
