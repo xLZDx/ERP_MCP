@@ -21,6 +21,10 @@ class CapabilityObserverUnavailable(RuntimeError):
     def __init__(self, message: str = "CAPABILITY_OBSERVER_UNAVAILABLE", *, transient: bool = False):
         super().__init__(message)
         self.transient = transient
+        # Instance code so every recorder (MCP payload, admin API, admin audit) agrees on the cause.
+        self.code = (
+            "CAPABILITY_OBSERVER_UNAVAILABLE" if transient else "CAPABILITY_OBSERVER_REJECTED"
+        )
 
 
 class CapabilityObserverClient:

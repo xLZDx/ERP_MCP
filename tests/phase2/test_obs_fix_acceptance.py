@@ -631,3 +631,142 @@ def test_minor_a_admin_mutation_error_maps_observer_failures(exc, status, body):
     got_status, got_body = _admin_error(exc)
     assert got_status == status
     assert got_body == body
+
+
+# --------------------------------------------------------------------------- OBS-04B: only CancelledError
+# Criterion 1: only asyncio.CancelledError gives outcome "cancelled". SystemExit or KeyboardInterrupt
+# after a 200 start is outcome "server_error" and propagates; a BaseExceptionGroup holding a
+# RuntimeError and a CancelledError is "server_error".
+# Criterion 2: cancelled requests are counted in
+# erp_mcp_http_requests_cancelled_total{method="POST",route="/mcp"} and not in
+# erp_mcp_http_requests_total; a normal 200 request is counted in erp_mcp_http_requests_total and not
+# in the cancelled counter.
+
+CANCELLED_SERIES = 'erp_mcp_http_requests_cancelled_total{method="POST",route="/mcp"}'
+TOTAL_200 = 'erp_mcp_http_requests_total{method="POST",route="/mcp",status="200"}'
+TOTAL_500 = 'erp_mcp_http_requests_total{method="POST",route="/mcp",status="500"}'
+
+
+def _series_value(rendered: str, series: str):
+    """Return the numeric value of one exact series line, or None when the series is absent."""
+    for line in rendered.splitlines():
+        if line.startswith(series + " "):
+            return float(line[len(series) + 1 :])
+    return None
+
+
+def _drive_raw(metrics: HTTPMetrics):
+    """Run the wrapper coroutine without an event loop so BaseExceptions surface unchanged."""
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        return None
+
+    scope = {"type": "http", "path": "/mcp", "method": "POST", "headers": []}
+    coro = metrics(scope, receive, send)
+    try:
+        coro.send(None)
+    except StopIteration:
+        return
+    finally:
+        coro.close()
+    raise AssertionError("wrapper suspended unexpectedly")
+
+
+def _app_raising_after_200(exc_factory):
+    async def app(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        raise exc_factory()
+
+    return app
+
+
+@pytest.mark.parametrize("exc_type", [SystemExit, KeyboardInterrupt], ids=["system_exit", "keyboard_interrupt"])
+def test_obs04b_base_exception_after_200_is_server_error_and_propagates(caplog, exc_type):
+    caplog.set_level(logging.INFO, logger="business_ai_gateway.http")
+    metrics = HTTPMetrics().bind(_app_raising_after_200(exc_type))
+    with pytest.raises(exc_type):
+        _drive_raw(metrics)
+    record = _access_record(caplog)
+    assert record["status_code"] == 200
+    assert record["outcome"] == "server_error"
+    assert _series_value(metrics.render(), CANCELLED_SERIES) in (None, 0.0)
+
+
+def test_obs04b_exception_group_with_cancel_is_server_error(caplog):
+    caplog.set_level(logging.INFO, logger="business_ai_gateway.http")
+
+    def group():
+        return BaseExceptionGroup("mixed", [RuntimeError("fault"), asyncio.CancelledError()])
+
+    metrics = HTTPMetrics().bind(_app_raising_after_200(group))
+    with pytest.raises(BaseExceptionGroup) as info:
+        _drive_raw(metrics)
+    kinds = {type(e) for e in info.value.exceptions}
+    assert kinds == {RuntimeError, asyncio.CancelledError}
+    record = _access_record(caplog)
+    assert record["outcome"] == "server_error"
+    assert _series_value(metrics.render(), CANCELLED_SERIES) in (None, 0.0)
+
+
+@pytest.mark.parametrize("start_first", [True, False], ids=["after_200_start", "before_start"])
+def test_obs04b_cancelled_counted_only_in_cancelled_counter(start_first):
+    async def app(scope, receive, send):
+        if start_first:
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+        raise asyncio.CancelledError()
+
+    metrics = HTTPMetrics().bind(app)
+    with pytest.raises(asyncio.CancelledError):
+        _drive_raw(metrics)
+    rendered = metrics.render()
+    assert _series_value(rendered, CANCELLED_SERIES) == 1.0
+    assert _series_value(rendered, TOTAL_200) is None
+    assert _series_value(rendered, TOTAL_500) is None
+
+
+def test_obs04b_two_cancellations_increment_cancelled_counter_to_two():
+    async def app(scope, receive, send):
+        raise asyncio.CancelledError()
+
+    metrics = HTTPMetrics().bind(app)
+    for _ in range(2):
+        with pytest.raises(asyncio.CancelledError):
+            _drive_raw(metrics)
+    assert _series_value(metrics.render(), CANCELLED_SERIES) == 2.0
+
+
+def test_obs04b_normal_200_counted_in_total_not_in_cancelled():
+    async def app(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    metrics = HTTPMetrics().bind(app)
+    _drive_raw(metrics)
+    rendered = metrics.render()
+    assert _series_value(rendered, TOTAL_200) == 1.0
+    assert _series_value(rendered, CANCELLED_SERIES) in (None, 0.0)
+
+
+# --------------------------------------------------------------------------- OBS-02B: instance code
+# Criterion 3: CapabilityObserverUnavailable carries an instance ``code``:
+# CAPABILITY_OBSERVER_UNAVAILABLE when transient=True, CAPABILITY_OBSERVER_REJECTED by default and when
+# transient=False.
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "code"),
+    [
+        ({"transient": True}, "CAPABILITY_OBSERVER_UNAVAILABLE"),
+        ({}, "CAPABILITY_OBSERVER_REJECTED"),
+        ({"transient": False}, "CAPABILITY_OBSERVER_REJECTED"),
+    ],
+    ids=["transient", "default", "explicit_permanent"],
+)
+def test_obs02b_instance_code_follows_transient(kwargs, code):
+    exc = CapabilityObserverUnavailable(SECRET_TEXT, **kwargs)
+    assert exc.code == code
+    # Default message too.
+    assert CapabilityObserverUnavailable(**kwargs).code == code

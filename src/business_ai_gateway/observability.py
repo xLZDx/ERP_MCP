@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import logging
@@ -191,6 +192,7 @@ class HTTPMetrics:
 
     def __init__(self) -> None:
         self._requests: dict[tuple[str, str, int], int] = defaultdict(int)
+        self._cancelled: dict[tuple[str, str], int] = defaultdict(int)
         self._active: dict[str, int] = defaultdict(int)
         self._duration_count: dict[tuple[str, str], int] = defaultdict(int)
         self._duration_sum: dict[tuple[str, str], float] = defaultdict(float)
@@ -243,14 +245,21 @@ class HTTPMetrics:
             # A response that started and then failed keeps its status but is not a success.
             failed = True
             raise
-        except BaseException:
+        except asyncio.CancelledError:
             # Cancellation (client disconnect, shutdown) is neither a success nor a server fault.
             cancelled = True
+            raise
+        except BaseException:
+            # SystemExit, KeyboardInterrupt or an exception group mixing a fault with cancellations.
+            failed = True
             raise
         finally:
             elapsed = max(0.0, time.perf_counter() - started)
             self._active[route] -= 1
-            self._requests[(method, route, status)] += 1
+            if cancelled:
+                self._cancelled[(method, route)] += 1
+            else:
+                self._requests[(method, route, status)] += 1
             self._duration_count[(method, route)] += 1
             self._duration_sum[(method, route)] += elapsed
             for bound in self.BUCKETS:
@@ -291,6 +300,17 @@ class HTTPMetrics:
             lines.append(
                 f'erp_mcp_http_requests_total{{method="{method}",route="{route}",'
                 f'status="{status}"}} {count}'
+            )
+
+        lines.extend(
+            [
+                "# HELP erp_mcp_http_requests_cancelled_total HTTP requests cancelled before completion.",
+                "# TYPE erp_mcp_http_requests_cancelled_total counter",
+            ]
+        )
+        for (method, route), count in sorted(self._cancelled.items()):
+            lines.append(
+                f'erp_mcp_http_requests_cancelled_total{{method="{method}",route="{route}"}} {count}'
             )
 
         lines.extend(
