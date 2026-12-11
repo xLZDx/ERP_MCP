@@ -3,16 +3,26 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Only items that engineering cannot close without the operator. G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
-## Restart done; engineering follow-up open — lane gateway on the merged OBS-FIX code (2026-12-11)
+## Fixed — lane gateway restart on the merged OBS-FIX code and the hidden taskkill failure (2026-12-11, follow-up fixed in sprint OBS-SMALL)
 
 - Resolved 2026-12-11: the operator stopped the old listener (pid 29248, started 2026-12-10 01:37:31) from an elevated prompt and ran `ERP_MCP_Lane_Autostart`. The new listener (pid 25332) started at 2026-12-11 15:57:46 from the checkout at `26b94766`, which contains PR 83. Evidence: `core/DECISION_LOG.md`, OBS-RESTART-01. The engineering follow-up below stays open. The history below is kept as found: the "Why the operator" and "Action" bullets describe the state before the restart.
 - Why the operator: the lane gateway on 127.0.0.1:21200 was started by the scheduled task `ERP_MCP_Lane_Autostart` (highest run level); stopping its Python listener from this session failed with "Access is denied". `scripts/e2e/fault.ps1 -Component gateway -Action stop` does target both the recorded wrapper pid and the port listener (`Stop-E2eComponent` in `scripts/e2e/_common.ps1`), but its `taskkill` runs with `-AllowFail -Quiet`, so the access-denied failure is hidden and the script only reports that the port is still in use.
 - Action: from an elevated PowerShell, stop the Python process listening on 21200, then start it with `scripts/e2e/fault.ps1 -Component gateway -Action start` (with `E2E_DIR=D:/ERP_MCP_Testbed/real1c_e2e` and `E2E_REAL1C=1`) or by running the autostart task. Until then the lane gateway runs the pre-OBS-FIX code; the merged code was verified with a side gateway (`core/DECISION_LOG.md`, OBS-FIX-RECORDS-01).
-- Engineering follow-up: in `Stop-E2eComponent` (`scripts/e2e/_common.ps1`), report a `taskkill` access-denied failure instead of hiding it, and say that an elevated prompt is needed when the listener belongs to the elevated autostart task.
+- Fixed in sprint OBS-SMALL (task OBS-SMALL-02): `Stop-E2eComponent` now lists each failed `taskkill` (pid, exit code, last output line) when the port stays in use, and points to an elevated PowerShell for the autostart task (`core/DECISION_LOG.md`, OBS-SMALL-02). Original follow-up text: in `Stop-E2eComponent` (`scripts/e2e/_common.ps1`), report a `taskkill` access-denied failure instead of hiding it, and say that an elevated prompt is needed when the listener belongs to the elevated autostart task.
 
-## Open — account turnovers tool description omits the timezone requirement (2026-12-11)
+## Fixed — account turnovers tool description omits the timezone requirement (2026-12-11, fixed in sprint OBS-SMALL)
+
+- Fixed in task OBS-SMALL-01: the tool description now states the timezone-offset rule with an example and that start must not be later than end (`core/DECISION_LOG.md`, OBS-SMALL-01). The error text stays generic. The sibling tool `accounting_balance_and_turnovers` says "timezone-aware" but not the start-not-after-end rule; this is recorded in the open item below. The history below is kept as found.
 
 - `accounting_balance_and_turnovers_by_account` refuses period bounds without a timezone offset (`semantic.py` `build_account_turnovers_arguments`), but its public tool description says nothing about it; only the internal `read_account_turnovers` docstring in `server.py` does. The refusal reaches the client as the generic `INVALID_ARGUMENT` "Invalid argument.", so an MCP client cannot learn the rule. Seen on 2026-12-11 (correlation ids `732a6b00…`, `c743129b…`; `core/DECISION_LOG.md`, OBS-RESTART-01). Owner: engineering. Fix: state the offset requirement in the public tool description; a specific safe error detail is a separate choice because `ValueError` text is deliberately not exposed (`tool_errors.py`).
+
+## Open — e2e stop path and tool description follow-ups from the OBS-SMALL review (2026-12-11)
+
+- Owner: engineering; no operator action is needed. Source: silent-failure-hunter and python-reviewer on sprint OBS-SMALL (`core/DECISION_LOG.md`).
+- Stale kill entry: when the recorded launcher and the port listener are different pids, `taskkill /T` on the launcher can end the listener first, and the second `taskkill` then fails with exit 128 ("not found"). If the port stays busy for another reason, the message also lists that harmless entry. Option: skip a failure whose process has already exited.
+- Garbled native text: `taskkill` prints localized text in the console code page, which can be decoded wrongly when PowerShell output is redirected. The exit code stays reliable.
+- Restart race (older behaviour): `Stop-E2eComponent` treats a port that is free once as stopped, and removes the pid file without checking that the recorded launcher is gone. If something restarts the listener, for example the autostart task, the stop reports success while a gateway comes back. Option: check again after a short wait, and check that `Get-ComponentPid` returns nothing before removing the pid file.
+- Sibling tool description: `accounting_balance_and_turnovers` goes through the same validation, but its description does not state the start-not-after-end rule.
 
 ## Open — capability refresh follow-ups from the OBS-FIX review (2026-12-11)
 

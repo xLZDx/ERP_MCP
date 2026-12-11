@@ -4204,7 +4204,7 @@ OBS-SMALL-02 review fix (2026-12-11): GPT-PM approved `c2b1fe55` (request `7e3b5
 
 ## 2026-12-11 OBS-SMALL-MERGE-RECORD: merge of sprint OBS-RESTART (PR 85)
 
-PR 85 (`codex/obs-restart`) was merged into `main` at 2026-12-11T14:39:02Z with `gh pr merge 85 --merge --match-head-commit`. The approved head was `99240379a8b7ad82a73392a499d922dddef1b891`, and the merge commit is `d2158a094c4a4c6d2c61d3172f5e7f8cd14e8499`. GitHub reported `&quot;autoMergeRequest&quot;:null` and `&quot;state&quot;:&quot;MERGED&quot;`.
+PR 85 (`codex/obs-restart`) was merged into `main` at 2026-12-11T14:39:02Z with `gh pr merge 85 --merge --match-head-commit 99240379a8b7ad82a73392a499d922dddef1b891`. The approved head was `99240379a8b7ad82a73392a499d922dddef1b891`, and the merge commit is `d2158a094c4a4c6d2c61d3172f5e7f8cd14e8499`. GitHub reported `&quot;autoMergeRequest&quot;:null` and `&quot;state&quot;:&quot;MERGED&quot;`.
 
 GPT-PM commit approvals:
 - `ddacb16c` in request `5d2e8c1a-7b3f-4e61-9a0d-2f4c6b8e1a37`;
@@ -4222,4 +4222,21 @@ OBS-SMALL functional checks (2026-12-11, functional-test-reviewer, head `9436e09
 - `check_obs_small_02.ps1`: 27 passed, 0 failed, under both pwsh 7 and Windows PowerShell 5.1. It used stubbed helpers and covered cases C1-C8.
 - One MINOR was found. The English `taskkill` line &quot;Reason: Access is denied.&quot; ended in a double period (&quot;denied.. If&quot;). The trailing period of the quoted line is now trimmed.
 - The scripts are kept outside git, in `C:\Users\koros\AppData\Local\Temp\claude\s\308141295524\scratchpad\obs_small_checks\`.
+
+OBS-SMALL review round (2026-12-11):
+- Final head before this records fix: `0e7db1b9`.
+- Functional regression by functional-test-reviewer: `check_obs_small_01.py` 14 passed, 0 failed. `check_obs_small_02.ps1` 30 passed, 0 failed, under both pwsh 7 and Windows PowerShell 5.1. The 30 checks include a no-double-period check and a `...`-only output case.
+- Reviewers chosen by `route.py`:
+  - code-reviewer: no findings.
+  - python-reviewer: no findings, plus an out-of-scope note on the sibling tool description.
+  - silent-failure-hunter: three MINOR, each from a single reviewer and none required for this sprint. They are a stale exit-128 entry, garbled localized text, and an older restart race on a once-free port. All three go to `docs/phase2/OPERATOR_BACKLOG.md`.
+- GPT-PM commit approvals:
+  - `d80cd2fd`, request `4a7d2e91-5c36-4b8f-9e10-3f8b6c2d5a74`;
+  - `c2b1fe55`, request `7e3b5f20-8d14-4c69-a2f7-1b9e0c6d4a83`;
+  - `0b6fd00e`, request `91c4a6e3-2b58-4d7f-8e06-5a3f1d9c7b20`;
+  - `9436e091`, request `b5e8f2a7-4c91-4d63-9f0b-2d7a6e1c8f45`;
+  - `eb432b79`, request `3d9f6c18-7a2e-4b54-8c03-e6b1a4f9d527`;
+  - `0e7db1b9`, request `6a1c3e84-9f27-4d50-b8e1-c2d7f0a53b96`, with one MINOR: the final regression results at that head (14 and 30 passed) were not yet recorded. They are recorded in the first bullet of this round.
+- `eb432b79` was approved with one MINOR: the merge command in the PR 85 record lacked the sha after `--match-head-commit`. It is added here.
+- The backlog items for the tool description and the hidden `taskkill` failure are marked fixed.
 </pre></main></body></html>
