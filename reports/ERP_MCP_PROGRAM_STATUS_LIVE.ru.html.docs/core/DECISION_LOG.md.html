@@ -4195,4 +4195,6 @@ Context: after the OBS-FIX merge, `scripts/e2e/fault.ps1 -Component gateway -Act
 Decision: keep `-AllowFail -Quiet` and collect each failed `taskkill` (pid, exit code, last output line). They are reported only when the port is still busy after the 15 s wait. In that case the thrown message lists them and says that a listener started by the elevated `ERP_MCP_Lane_Autostart` task must be stopped from an elevated PowerShell. When the port becomes free, a failed `taskkill` (for example a recorded pid that had already exited) still does not throw.
 
 Rejected: matching the &quot;Access is denied&quot; text. `taskkill` prints localized messages, so the exit code and the last line are reported as they are.
+
+OBS-SMALL-01 review fix (2026-12-11): GPT-PM approved `d80cd2fd` (request `4a7d2e91-5c36-4b8f-9e10-3f8b6c2d5a74`) with one MINOR finding. `build_account_turnovers_arguments` also requires `start_period &lt;= end_period`, and the description did not say so. The description now states that rule as well.
 </pre></main></body></html>

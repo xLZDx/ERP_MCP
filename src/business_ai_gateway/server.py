@@ -937,7 +937,8 @@ def build_mcp(settings: Settings, runtime: Runtime) -> MCPServer:
         """Read company-scoped turnovers for one account allowed by the validated semantic profile.
 
         start_period and end_period require ISO 8601 with a timezone offset, for example
-        2026-01-01T00:00:00+02:00 and 2026-01-31T23:59:59+02:00; bounds without an offset are refused.
+        2026-01-01T00:00:00+02:00 and 2026-01-31T23:59:59+02:00, and start_period must not be later
+        than end_period; other bounds are refused.
         """
         return await read_account_turnovers(source_id, company_id, start_period, end_period,
                                            tool_name="accounting_balance_and_turnovers_by_account", account_code=account_code)
