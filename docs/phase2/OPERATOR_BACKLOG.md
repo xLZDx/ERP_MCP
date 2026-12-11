@@ -3,6 +3,12 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Only items that engineering cannot close without the operator. G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
+## Open — operator: restart the lane gateway on the merged OBS-FIX code (2026-12-11)
+
+- Why the operator: the lane gateway on 127.0.0.1:21200 was started by the scheduled task `ERP_MCP_Lane_Autostart` (highest run level); stopping its Python listener from this session failed with "Access is denied". `scripts/e2e/fault.ps1 -Component gateway -Action stop` does target both the recorded wrapper pid and the port listener (`Stop-E2eComponent` in `scripts/e2e/_common.ps1`), but its `taskkill` runs with `-AllowFail -Quiet`, so the access-denied failure is hidden and the script only reports that the port is still in use.
+- Action: from an elevated PowerShell, stop the Python process listening on 21200, then start it with `scripts/e2e/fault.ps1 -Component gateway -Action start` (with `E2E_DIR=D:/ERP_MCP_Testbed/real1c_e2e` and `E2E_REAL1C=1`) or by running the autostart task. Until then the lane gateway runs the pre-OBS-FIX code; the merged code was verified with a side gateway (`core/DECISION_LOG.md`, OBS-FIX-RECORDS-01).
+- Engineering follow-up: in `Stop-E2eComponent` (`scripts/e2e/_common.ps1`), report a `taskkill` access-denied failure instead of hiding it, and say that an elevated prompt is needed when the listener belongs to the elevated autostart task.
+
 ## Open — capability refresh follow-ups from the OBS-FIX review (2026-12-11)
 
 - Owner: engineering; no operator action is needed. Source: `core/DECISION_LOG.md`, OBS-FIX-01 review fixes.
@@ -14,6 +20,7 @@ Only items that engineering cannot close without the operator. G1-specific block
 - Request metrics details: log a `BaseExceptionGroup` made only of `asyncio.CancelledError` as cancelled, not `server_error`; add a low-severity alert on `erp_mcp_http_requests_cancelled_total` linked to the alert runbook; state in the metric HELP text that the latency histogram includes cancelled requests.
 - Observer error codes: drop or document the class attribute `CapabilityObserverUnavailable.code` (instances carry the real code), and give "observer not configured" its own code instead of CAPABILITY_OBSERVER_REJECTED.
 - OBS-FIX acceptance tests: two assertions accept a zero-valued counter series where the series should be absent; tighten them to absence.
+- Ambiguous completion (GPT-PM sprint review): the observer may record and accept an observation before the gateway gets its answer, so a gateway timeout can leave an accepted capability-state change; reservation ordering prevents stale overwrites. Take it with the single-flight and admin-transaction items.
 - Client deadlines: record the tool-call timeouts of the real MCP clients and compare them with the observer read limit (90 s) plus the 1C read steps.
 
 ## Fixed — capability observer calls exceed the gateway HTTP timeout (2026-12-10, revised 2026-12-11, fixed in sprint OBS-FIX)
