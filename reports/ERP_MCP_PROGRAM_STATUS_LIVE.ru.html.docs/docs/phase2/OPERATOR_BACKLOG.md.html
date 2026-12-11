@@ -16,7 +16,7 @@ Only items that engineering cannot close without the operator. G1-specific block
 
 ## Open — gateway request log records status 500 for successful MCP calls (2026-12-11)
 
-- Finding: in the lane `gateway.err.log`, 73 of 86 `http_request` lines for `/mcp` say `status_code: 500, outcome: server_error`, including successful tool calls whose `audit.append` span says success (for example request `3aa9e27b-fd37-49a8-9c71-f6278a658f4e`). A reviewer traced this to `src/business_ai_gateway/observability.py`, where the status defaults to 500 unless an `http.response.start` message passes the wrapped send, which streamed `/mcp` responses do not appear to do; not confirmed by a test.
+- Finding: in the lane `gateway.err.log`, 73 of 86 `http_request` lines for `/mcp` say `status_code: 500, outcome: server_error`, including successful tool calls whose closing `audit.append` span (written after the data call) says success (for example request `3aa9e27b-fd37-49a8-9c71-f6278a658f4e`). A reviewer traced this to `src/business_ai_gateway/observability.py`, where the status defaults to 500 unless an `http.response.start` message passes the wrapped send, which streamed `/mcp` responses do not appear to do; not confirmed by a test.
 - Effect: request metrics and logs cannot tell failed calls from successful ones.
 - Owner: engineering. Next: confirm with one streamed call and fix the status capture.
 
