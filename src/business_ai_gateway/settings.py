@@ -117,6 +117,13 @@ class Settings(BaseSettings):
     max_rows: int = Field(default=200, ge=1, le=10_000)
     max_response_bytes: int = Field(default=5_000_000, ge=10_000, le=100_000_000)
     http_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
+    # Limit for one observer refresh: the read timeout per wait for response bytes and also the
+    # end-to-end deadline of the whole refresh. The observer probes the live 1C source before it
+    # answers; measured on the real 1C lane on 2026-12-11: 4.9 s to 32.0 s over 12 calls. Only the
+    # observer refresh uses this value. The upper
+    # bound stays below the 5-minute reservation window of migration 018, after which the observer's
+    # record or acceptance is refused anyway.
+    capability_observer_timeout_seconds: float = Field(default=90.0, gt=0, le=240)
     metadata_cache_ttl_seconds: float = Field(default=60.0, gt=0, le=3600)
     max_filter_chars: int = Field(default=4000, ge=64, le=20_000)
     require_metadata_entity: bool = True

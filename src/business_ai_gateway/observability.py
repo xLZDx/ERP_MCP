@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import logging
@@ -191,6 +192,7 @@ class HTTPMetrics:
 
     def __init__(self) -> None:
         self._requests: dict[tuple[str, str, int], int] = defaultdict(int)
+        self._cancelled: dict[tuple[str, str], int] = defaultdict(int)
         self._active: dict[str, int] = defaultdict(int)
         self._duration_count: dict[tuple[str, str], int] = defaultdict(int)
         self._duration_sum: dict[tuple[str, str], float] = defaultdict(float)
@@ -225,15 +227,39 @@ class HTTPMetrics:
             nonlocal status
             if message["type"] == "http.response.start":
                 candidate = message.get("status")
-                status = candidate if type(candidate) is int and 100 <= candidate <= 599 else 500
+                # Starlette passes the status through unchanged; the MCP SDK uses HTTPStatus members,
+                # which are int subclasses. bool is an int subclass too and is not a status.
+                status = (
+                    int(candidate)
+                    if isinstance(candidate, int) and not isinstance(candidate, bool)
+                    and 100 <= candidate <= 599
+                    else 500
+                )
             await send(message)
 
+        failed = False
+        cancelled = False
         try:
             await self.app(scope, receive, observed_send)
+        except Exception:
+            # A response that started and then failed keeps its status but is not a success.
+            failed = True
+            raise
+        except asyncio.CancelledError:
+            # Cancellation (client disconnect, shutdown) is neither a success nor a server fault.
+            cancelled = True
+            raise
+        except BaseException:
+            # SystemExit, KeyboardInterrupt or an exception group mixing a fault with cancellations.
+            failed = True
+            raise
         finally:
             elapsed = max(0.0, time.perf_counter() - started)
             self._active[route] -= 1
-            self._requests[(method, route, status)] += 1
+            if cancelled:
+                self._cancelled[(method, route)] += 1
+            else:
+                self._requests[(method, route, status)] += 1
             self._duration_count[(method, route)] += 1
             self._duration_sum[(method, route)] += elapsed
             for bound in self.BUCKETS:
@@ -250,7 +276,10 @@ class HTTPMetrics:
                         "status_code": status,
                         "duration_ms": round(elapsed * 1000, 3),
                         "outcome": (
-                            "success" if status < 400 else "client_error" if status < 500 else "server_error"
+                            "server_error" if failed
+                            else "cancelled" if cancelled
+                            else "server_error" if status >= 500
+                            else "success" if status < 400 else "client_error"
                         ),
                     },
                     separators=(",", ":"),
@@ -271,6 +300,17 @@ class HTTPMetrics:
             lines.append(
                 f'erp_mcp_http_requests_total{{method="{method}",route="{route}",'
                 f'status="{status}"}} {count}'
+            )
+
+        lines.extend(
+            [
+                "# HELP erp_mcp_http_requests_cancelled_total HTTP requests cancelled before completion.",
+                "# TYPE erp_mcp_http_requests_cancelled_total counter",
+            ]
+        )
+        for (method, route), count in sorted(self._cancelled.items()):
+            lines.append(
+                f'erp_mcp_http_requests_cancelled_total{{method="{method}",route="{route}"}} {count}'
             )
 
         lines.extend(

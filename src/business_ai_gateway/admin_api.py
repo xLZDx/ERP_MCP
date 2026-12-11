@@ -33,6 +33,7 @@ from .admin_probe import (
 )
 from .admin_session import AdminSessionManager
 from .auth import JWTTokenVerifier
+from .capability_client import CapabilityObserverUnavailable
 from .compatibility import CapabilityUnsupported
 from .models import source_from_record
 from .principal import claim_groups
@@ -978,6 +979,11 @@ class AdminAPI:
         elif isinstance(exc, CapabilityUnsupported):
             # A domain refusal (no positive capability evidence), not a server fault.
             status_code = 409
+        elif isinstance(exc, CapabilityObserverUnavailable):
+            # Same split as the MCP tool path: only a transient observer failure invites a retry.
+            if getattr(exc, "transient", False) is True:
+                return JSONResponse({"error": "CAPABILITY_OBSERVER_UNAVAILABLE"}, status_code=503)
+            return JSONResponse({"error": "CAPABILITY_OBSERVER_REJECTED"}, status_code=502)
         else:
             status_code = 500
         code = getattr(exc, "code", None)
