@@ -225,7 +225,14 @@ class HTTPMetrics:
             nonlocal status
             if message["type"] == "http.response.start":
                 candidate = message.get("status")
-                status = candidate if type(candidate) is int and 100 <= candidate <= 599 else 500
+                # Starlette passes the status through unchanged; the MCP SDK uses HTTPStatus members,
+                # which are int subclasses. bool is an int subclass too and is not a status.
+                status = (
+                    int(candidate)
+                    if isinstance(candidate, int) and not isinstance(candidate, bool)
+                    and 100 <= candidate <= 599
+                    else 500
+                )
             await send(message)
 
         try:

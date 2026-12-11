@@ -3,7 +3,9 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Only items that engineering cannot close without the operator. G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
-## Open — capability observer calls exceed the gateway HTTP timeout (2026-12-10, revised 2026-12-11)
+## Fixed — capability observer calls exceed the gateway HTTP timeout (2026-12-10, revised 2026-12-11, fixed in sprint OBS-FIX)
+
+- Resolution (2026-12-11, OBS-FIX-01): measured on the lane, twelve direct observer calls took 4.94 s to 32.01 s (median 11.42 s, two over 30 s); the time is the live 1C probe. The observer client now has its own timeout `BAG_CAPABILITY_OBSERVER_TIMEOUT_SECONDS` (default 90 s; readiness keeps the shared value), and the failure is `CAPABILITY_OBSERVER_UNAVAILABLE`, category `dependency`, `retryable: true`. Lane evidence with sha256: `core/DECISION_LOG.md`, entry OBS-FIX-01. The history below is kept as found.
 
 - Finding: the lane gateway log `gateway.err.log` records seven `CapabilityObserverUnavailable` failures from 2026-12-10 01:39 to 2026-12-11 08:36 (correlation ids starting 8c56f095, be055b5c, 31644fac, b40350a0, b8cdb22a, cd2120a1, d41aad43), each about 30 s after the call started, which is consistent with the default 30 s per-step httpx timeout `BAG_HTTP_TIMEOUT_SECONDS` that the lane does not set. They are interleaved with successful observer calls: the 2026-12-10 17:26 failure came within a minute of observer calls that answered `200 OK`, and the 01:53 failure came 13 minutes after a successful one. Retries succeeded (2026-12-10 after a direct 13.6 s observer call; 2026-12-11 at once, with an observer call of about 8 s).
 - Cause: not measured. A cold observer after idle is not supported as the only trigger, because failures also happened with a recently answering observer; intermittent observer slowness near the 30 s limit fits the log better.
@@ -12,7 +14,9 @@ Only items that engineering cannot close without the operator. G1-specific block
 - Next: measure the observer latency distribution, then choose between an observer-only timeout, a bounded retry and fixing the observer slowness; also classify `CapabilityObserverUnavailable` as retryable; source: `core/DECISION_LOG.md`, entries RECON-221-01 and RECON-221B-01.
 - Trade-offs: `http_timeout_seconds` is shared by every outbound client of the gateway (1C read client, OData sidecar, RSV and COM bridges, observer), so raising it also lets a hung 1C call hold a connection longer; an observer-only timeout is the narrower change. The observer refresh is a POST that creates a new observation each time, so a retry needs a check for duplicate observation records.
 
-## Open — gateway request log records status 500 for successful MCP calls (2026-12-11)
+## Fixed — gateway request log records status 500 for successful MCP calls (2026-12-11, fixed in sprint OBS-FIX)
+
+- Resolution (2026-12-11, OBS-FIX-01): cause confirmed: the MCP SDK sends `HTTPStatus` members (an `int` subclass) and the middleware accepted only `type(status) is int`, so SDK-built POST and DELETE responses were logged as 500 while the GET stream was logged correctly. The check now accepts any non-bool int from 100 to 599; on the lane every `/mcp` line of the fixed gateway says 200 or 202. Evidence: `core/DECISION_LOG.md`, entry OBS-FIX-01.
 
 - Finding: in the lane `gateway.err.log`, 73 of 86 `http_request` lines for `/mcp` say `status_code: 500, outcome: server_error`, including successful tool calls whose closing `audit.append` span (written after the data call) says success (for example request `3aa9e27b-fd37-49a8-9c71-f6278a658f4e`). A reviewer traced this to `src/business_ai_gateway/observability.py`, where the status defaults to 500 unless an `http.response.start` message passes the wrapped send, which streamed `/mcp` responses do not appear to do; not confirmed by a test.
 - Effect: request metrics and logs cannot tell failed calls from successful ones.

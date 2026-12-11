@@ -25,6 +25,7 @@ from mcp.shared.exceptions import MCPError
 
 from .analytics_balance import AnalyticsBalanceDenied, AnalyticsBalanceError
 from .audit import AuditUnavailable, current_request_correlation_id
+from .capability_client import CapabilityObserverUnavailable
 from .compatibility import CapabilityUnsupported, MetadataDriftUnacknowledged
 from .semantic import SemanticProfileUnavailable
 
@@ -94,6 +95,11 @@ def classify(exc: BaseException) -> ToolFailure:
     if isinstance(exc, AuditUnavailable):
         return ToolFailure("AUDIT_UNAVAILABLE", "dependency", True,
                            "The audit trail is temporarily unavailable; the call was refused.")
+    if isinstance(exc, CapabilityObserverUnavailable):
+        # The observer is a gateway dependency; a failed refresh records nothing the caller uses,
+        # and the next call asks for a new observation, so a retry is safe.
+        return ToolFailure("CAPABILITY_OBSERVER_UNAVAILABLE", "dependency", True,
+                           "The capability check of the 1C source did not complete. Retry the call.")
     if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
         return ToolFailure("SOURCE_TIMEOUT", "dependency", True,
                            "The 1C source did not answer in time. Retry, or narrow the period.")

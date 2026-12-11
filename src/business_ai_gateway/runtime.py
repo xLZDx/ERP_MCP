@@ -59,7 +59,8 @@ class Runtime:
                 else None
             ),
             production=settings.environment == "production",
-            timeout_seconds=settings.http_timeout_seconds,
+            timeout_seconds=settings.capability_observer_timeout_seconds,
+            ready_timeout_seconds=settings.http_timeout_seconds,
             max_response_bytes=settings.max_response_bytes,
             transport=None,
         )

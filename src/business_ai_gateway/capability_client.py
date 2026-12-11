@@ -22,11 +22,16 @@ class CapabilityObserverClient:
         production: bool,
         timeout_seconds: float,
         max_response_bytes: int,
+        ready_timeout_seconds: float | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
         self.base_url = None
         self.token = token
         self.max_response_bytes = max_response_bytes
+        # A refresh waits for a live probe; a readiness check must stay short.
+        self.ready_timeout = httpx.Timeout(
+            timeout_seconds if ready_timeout_seconds is None else ready_timeout_seconds
+        )
         self._client: httpx.AsyncClient | None = None
         if base_url is None and token is None:
             if production:
@@ -100,7 +105,9 @@ class CapabilityObserverClient:
             return False
         try:
             response = await self._client.get(
-                "/readyz", headers={"X-Capability-Worker-Token": self.token}
+                "/readyz",
+                headers={"X-Capability-Worker-Token": self.token},
+                timeout=self.ready_timeout,
             )
             return response.is_success and response.json().get("status") == "ready"
         except (httpx.HTTPError, ValueError, AttributeError):
