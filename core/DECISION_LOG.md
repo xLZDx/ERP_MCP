@@ -4234,6 +4234,11 @@ OBS-SMALL review round (2026-12-11):
   - `0b6fd00e`, request `91c4a6e3-2b58-4d7f-8e06-5a3f1d9c7b20`;
   - `9436e091`, request `b5e8f2a7-4c91-4d63-9f0b-2d7a6e1c8f45`;
   - `eb432b79`, request `3d9f6c18-7a2e-4b54-8c03-e6b1a4f9d527`;
-  - `0e7db1b9`, request `6a1c3e84-9f27-4d50-b8e1-c2d7f0a53b96`, with one MINOR: the final regression results at that head (14 and 30 passed) were not yet recorded. They are recorded in the first bullet of this round.
+  - `0e7db1b9`, request `6a1c3e84-9f27-4d50-b8e1-c2d7f0a53b96`, with one MINOR: the final regression results at that head (14 and 30 passed) were not yet recorded. They are recorded in the functional regression bullet of this round.
 - `eb432b79` was approved with one MINOR: the merge command in the PR 85 record lacked the sha after `--match-head-commit`. It is added here.
 - The backlog items for the tool description and the hidden `taskkill` failure are marked fixed.
+
+OBS-SMALL records fix (2026-12-11): GPT-PM approved `2dfd16f1` (request `d8f2a5b1-3c64-4e97-a0d3-7b5e1c9f4a62`) with two editorial MINOR findings. code-reviewer and functional-test-reviewer raised the first one as well.
+- The restart section of the backlog said "The engineering follow-up below stays open" under a "Fixed" heading. It now says the follow-up was fixed later in sprint OBS-SMALL.
+- The review-round entry pointed to "the first bullet" for the regression results. It now says "the functional regression bullet".
+- The SUCCESS lesson of the sprint claimed that the checks were strengthened so that the round would fail on the old code. The log shows no red run on the old code. The lesson text now says only that the check was added after the 27-check run found the defect.
