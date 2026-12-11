@@ -514,3 +514,120 @@ def test_obs05_deadline_control_slow_stream_within_deadline_succeeds():
     assert result["status"] == "STABLE"
     assert result["observation_id"] == 7
     assert result["source_id"] == "src-1"
+
+
+# --------------------------------------------------------------------------- OBS-01B: non-string status
+# Criterion: an observer 200 answer whose ``status`` is a list or an object is a non-transient
+# CapabilityObserverUnavailable (not TypeError) and classifies as a non-retryable
+# CAPABILITY_OBSERVER_REJECTED.
+
+
+def _status_value(value):
+    def handler(request):
+        body = _ok_body(request)
+        body["status"] = value
+        return httpx.Response(200, json=body)
+
+    return handler
+
+
+@pytest.mark.parametrize(
+    "value",
+    [["STABLE"], {"value": "STABLE"}, ["STABLE", "DRIFTED"], {}],
+    ids=["list", "object", "list_two", "empty_object"],
+)
+def test_obs01b_non_string_status_is_rejected_not_type_error(value):
+    exc = _refresh_error(_status_value(value))
+    assert type(exc) is CapabilityObserverUnavailable
+    assert exc.transient is False
+    failure = classify(exc)
+    assert failure.code == "CAPABILITY_OBSERVER_REJECTED"
+    assert failure.category == "dependency"
+    assert failure.retryable is False
+
+
+# --------------------------------------------------------------------------- OBS-04A: cancellation
+# Criterion: a cancellation (asyncio.CancelledError) after a 200 start is logged with status 200 and
+# outcome "cancelled" and still propagates; a cancellation before the start is outcome "cancelled"
+# with the default status 500. An Exception after the start stays server_error (test above).
+
+
+def _drive_cancel(*, start_first: bool):
+    async def app(scope, receive, send):
+        if start_first:
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+        raise asyncio.CancelledError()
+
+    metrics = HTTPMetrics().bind(app)
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        return None
+
+    scope = {"type": "http", "path": "/mcp", "method": "POST", "headers": []}
+
+    async def run():
+        try:
+            await metrics(scope, receive, send)
+        except asyncio.CancelledError:
+            return True
+        return False
+
+    return asyncio.run(run())
+
+
+def test_obs04a_cancel_after_200_start_is_cancelled_and_propagates(caplog):
+    caplog.set_level(logging.INFO, logger="business_ai_gateway.http")
+    propagated = _drive_cancel(start_first=True)
+    assert propagated is True
+    record = _access_record(caplog)
+    assert record["status_code"] == 200
+    assert record["outcome"] == "cancelled"
+
+
+def test_obs04a_cancel_before_start_is_cancelled_with_default_500(caplog):
+    caplog.set_level(logging.INFO, logger="business_ai_gateway.http")
+    propagated = _drive_cancel(start_first=False)
+    assert propagated is True
+    record = _access_record(caplog)
+    assert record["status_code"] == 500
+    assert record["outcome"] == "cancelled"
+
+
+# --------------------------------------------------------------------------- MINOR-A: admin path
+# Criterion: AdminAPI._mutation_error maps a transient observer failure to 503
+# CAPABILITY_OBSERVER_UNAVAILABLE, a non-transient one to 502 CAPABILITY_OBSERVER_REJECTED, and an
+# unrelated RuntimeError still to 500 ADMIN_DEPENDENCY_FAILED.
+
+
+def _admin_error(exc):
+    from business_ai_gateway.admin_api import AdminAPI
+
+    response = AdminAPI._mutation_error(exc)
+    return response.status_code, json.loads(response.body)
+
+
+@pytest.mark.parametrize(
+    ("exc", "status", "body"),
+    [
+        (
+            CapabilityObserverUnavailable(SECRET_TEXT, transient=True),
+            503,
+            {"error": "CAPABILITY_OBSERVER_UNAVAILABLE"},
+        ),
+        (CapabilityObserverUnavailable(), 502, {"error": "CAPABILITY_OBSERVER_REJECTED"}),
+        (
+            CapabilityObserverUnavailable(SECRET_TEXT, transient=False),
+            502,
+            {"error": "CAPABILITY_OBSERVER_REJECTED"},
+        ),
+        (RuntimeError(SECRET_TEXT), 500, {"error": "ADMIN_DEPENDENCY_FAILED"}),
+    ],
+    ids=["transient", "default", "explicit_permanent", "unrelated_runtime_error"],
+)
+def test_minor_a_admin_mutation_error_maps_observer_failures(exc, status, body):
+    got_status, got_body = _admin_error(exc)
+    assert got_status == status
+    assert got_body == body

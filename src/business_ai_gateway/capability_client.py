@@ -120,7 +120,8 @@ class CapabilityObserverClient:
             raise CapabilityObserverUnavailable("CAPABILITY_OBSERVER_UNAVAILABLE") from exc
         if not isinstance(result, dict) or result.get("source_id") != source_id:
             raise CapabilityObserverUnavailable("CAPABILITY_OBSERVER_UNAVAILABLE")
-        if result.get("request_id") != correlation_id or result.get("status") not in {
+        status = result.get("status")
+        if result.get("request_id") != correlation_id or not isinstance(status, str) or status not in {
             "STABLE", "DRIFTED", "NEEDS_VALIDATION"
         }:
             raise CapabilityObserverUnavailable("CAPABILITY_OBSERVER_UNAVAILABLE")

@@ -236,11 +236,16 @@ class HTTPMetrics:
             await send(message)
 
         failed = False
+        cancelled = False
         try:
             await self.app(scope, receive, observed_send)
         except Exception:
             # A response that started and then failed keeps its status but is not a success.
             failed = True
+            raise
+        except BaseException:
+            # Cancellation (client disconnect, shutdown) is neither a success nor a server fault.
+            cancelled = True
             raise
         finally:
             elapsed = max(0.0, time.perf_counter() - started)
@@ -262,7 +267,9 @@ class HTTPMetrics:
                         "status_code": status,
                         "duration_ms": round(elapsed * 1000, 3),
                         "outcome": (
-                            "server_error" if failed or status >= 500
+                            "server_error" if failed
+                            else "cancelled" if cancelled
+                            else "server_error" if status >= 500
                             else "success" if status < 400 else "client_error"
                         ),
                     },
