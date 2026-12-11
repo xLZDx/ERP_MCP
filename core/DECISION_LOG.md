@@ -4056,3 +4056,40 @@ Decision: `scripts/remote/sync-cloudflare-ingress.ps1` now requires at least one
 ## 2026-12-10 Record of the INGRESS-FIX sprint merge (INGRESS-RECORDS-01)
 
 Decision: PR 79 (https://github.com/xLZDx/ERP_MCP/pull/79, sprint INGRESS-FIX, task INGRESS-FIX-01) was merged at the approved head 06d7a09ed1d36dff0641d5384c2323024fb1ccbc with `--match-head-commit`; the merge commit is fe8498f65f6820ecdcd3e63dc3fd977a2c03f663 and the sprint is closed. Evidence: GPT-PM answered `VERDICT: APPROVE` for that head twice (request b3f81d6a-4c27-4e95-8a1d-6d9e2c7f0b58 and the final receipt request 714b2f66-9cba-4fec-8975-e54cf292e233); functional-test-reviewer ran 6 of 6 cases with PASS (a real dry run printed `in sync (idp=21280 gateway=21200)`, synthetic cases covered several rules, a missing hostname, a foreign origin, a non-loopback origin and a wrong port under dry run without a PUT); code-reviewer reported no findings. Accepted into the backlog as MINOR: silent-failure-hunter found that the whole configuration is rewritten without concurrency control (a dashboard edit between the GET and the PUT is lost) and that the listening guard does not check the listen address; GPT-PM added that the set of paths is not verified and that one backend port per hostname is assumed. NOT_RUN: a real PUT to Cloudflare and the post-PUT verification loop. Rejected: re-running the full review for a documents-only record.
+
+## 2026-12-10 Native 1C query reconciliation of account 221.1 (RECON-221-01)
+
+Evidence: the gateway tool `accounting_balance_and_turnovers_by_account` (source `onec-818ha-reference`, company id `3e31afc5-351f-4f36-8074-99129fa3d911`, period 2026-01-01T00:00:00+00:00 to 2026-12-10T00:00:00+00:00, account 221.1) returned opening debit 426211.86, opening credit 0, debit turnover 6288561.10, credit turnover 5896774.61, closing debit 817998.35, closing credit 0 (10 rows by analytics, `profile_kind` TEST_LANE_UNRECONCILED, `evidence_level` L1, `native_reconciliation` NOT_RUN). The same six figures came out of a read-only 1C query on the clone the gateway reads (`818HA_test_ready`, platform 8.3.27.2342, configuration BuhgalteriaDlyaMoldovy 3.0.67.1) through `scripts/real1c/com_oracle.py` (only SELECT queries; aggregates printed, no rows exported): `RegistrBuhgalterii.Hozraschetnyi.OstatkiIOboroty` from 2026-01-01 to 2026-12-09 23:59:59 gave 426211.86 / 0.00 / 6288561.10 / 5896774.61 / 817998.35 / 0.00. The result is identical for the exact account code and for the account with its sub-accounts, and for the end bounds 2026-12-09 23:59:59 and 2026-12-10 00:00:00; the last movement on 221.1 is dated 2026-09-15. Evidence class: NATIVE_COM_QUERY, a comparison only; it is not the human native UI report that `scripts/real1c/evidence.py` requires to validate a profile, so the profile stays unreconciled. The standard trial balance report was not used because it returns an empty sheet through an external connection (documented in `scripts/real1c/native_engine_reports.py`). An all-period query over the account and its sub-accounts found movements (80453 register records) for exactly one organisation, 1C reference `019bbaa8-5131-11ee-aa2f-d85ed30dc416`, while the gateway call used company id `3e31afc5-…`. Unverified: the gateway's mapping from its company id to that organisation was not checked in this run. The match is author-observed: the gateway figures and the COM output were read in the author's session; no gateway request or trace id was captured and no output file was kept. The last-movement date 2026-09-15 is taken over all organisations. The first gateway call of the day failed with INTERNAL_ERROR (CapabilityObserverUnavailable after about 30.5 s, consistent with the default 30 s per-step httpx timeout `BAG_HTTP_TIMEOUT_SECONDS`, which the lane's `env.ps1` and `start_lane.ps1` do not set) and the retry after a direct observer call (13.6 s, STABLE) succeeded; the slow cold observer remains open and is in `docs/phase2/OPERATOR_BACKLOG.md`.
+
+Query text (RECON-221-01, for reproduction). The blocks below are code, kept verbatim in the Russian 1C query language because `Oracle.query()` in `scripts/real1c/com_oracle.py` accepts only statements that begin with the Russian SELECT keyword; run each through `Oracle().rows(text, field_names)`. Aggregate query, run once per condition and end bound:
+
+```
+ВЫБРАТЬ Т.Организация КАК Организация, КОЛИЧЕСТВО(*) КАК Строк,
+ СУММА(Т.СуммаНачальныйОстатокДт) КАК НачДт, СУММА(Т.СуммаНачальныйОстатокКт) КАК НачКт,
+ СУММА(Т.СуммаОборотДт) КАК ОбДт, СУММА(Т.СуммаОборотКт) КАК ОбКт,
+ СУММА(Т.СуммаКонечныйОстатокДт) КАК КонДт, СУММА(Т.СуммаКонечныйОстатокКт) КАК КонКт
+ИЗ РегистрБухгалтерии.Хозрасчетный.ОстаткиИОбороты(ДАТАВРЕМЯ(2026,1,1), <END>, , , <CONDITION>) КАК Т
+СГРУППИРОВАТЬ ПО Т.Организация
+```
+
+`<END>` is `ДАТАВРЕМЯ(2026,12,9,23,59,59)` or `ДАТАВРЕМЯ(2026,12,10,0,0,0)`; `<CONDITION>` is `Счет.Код = "221.1"` or `Счет В ИЕРАРХИИ (ВЫБРАТЬ С.Ссылка ИЗ ПланСчетов.Хозрасчетный КАК С ГДЕ С.Код = "221.1")`.
+
+All-period organisation query (re-run on 2026-12-10 for this record; it returned one row: organisation `019bbaa8-5131-11ee-aa2f-d85ed30dc416`, 80453 register records, last movement 2026-09-15 14:00:00):
+
+```
+ВЫБРАТЬ Т.Организация КАК Организация, КОЛИЧЕСТВО(*) КАК Записей, МАКСИМУМ(Т.Период) КАК Последняя
+ИЗ РегистрБухгалтерии.Хозрасчетный КАК Т
+ГДЕ Т.СчетДт В ИЕРАРХИИ (ВЫБРАТЬ С.Ссылка ИЗ ПланСчетов.Хозрасчетный КАК С ГДЕ С.Код = "221.1")
+ ИЛИ Т.СчетКт В ИЕРАРХИИ (ВЫБРАТЬ С.Ссылка ИЗ ПланСчетов.Хозрасчетный КАК С ГДЕ С.Код = "221.1")
+СГРУППИРОВАТЬ ПО Т.Организация
+```
+
+Second review fixes (RECON-221-01): GPT-PM approved f7c38086 (request 5d2e8c41-7a93-4f06-b1e5-93c0a6d4f217) with four MINOR findings: the English query could not run through the oracle (fixed: verbatim queries above), the all-period query was missing (fixed: added and re-run), the backlog item read as a deterministic failure (fixed: one observed failure, cause unconfirmed) and the reproducibility lesson overstated (fixed). Rejected: putting the query into a new repository script, which would add code to a documents-only task.
+
+Third review fixes (RECON-221-01, after commit 39074d3e, which GPT-PM approved in request a8c1f3e2-4b6d-4e7a-9f20-6d1b3c5e8a91): code-reviewer, silent-failure-hunter and reliability-reviewer reported seven MINOR findings and no BLOCKER or MAJOR; functional-test-reviewer passed six of six document checks. Fixed: the aggregate query was re-run on 2026-12-11 from the text recorded above (placeholders filled in from this entry by a script, both conditions times both end bounds) and all four runs returned organisation `019bbaa8-…` with 426211.86 / 0.00 / 6288561.10 / 5896774.61 / 817998.35 / 0.00; the "Unverified" label now covers only the company mapping; the match is marked author-observed with no trace ids; the earlier review-fix note names its commit; the lesson no longer reads as if the figures matched because of the trial balance limitation; the backlog item names its owner and the trade-offs of a shared timeout and of a retry.
+
+Review fixes (RECON-221-01): code-reviewer and reliability-reviewer reported five MINOR findings on 8fa0d698 (organisation claim, lesson wording about the trial balance, missing query text, timeout attribution, missing backlog item); all five are fixed in commit f7c38086.
+
+Follow-up (RECON-221-01): GPT-PM approved 60f87f82 (request 8e4a1c27-5f3b-4d90-b6a2-1c7e9d0f5a48) with one MINOR: the lessons line said the figures were reconciled. It now says the six aggregate figures matched a read-only 1C COM query and that the organisation mapping and the native UI reconciliation remain unverified.
+
+Correction (RECON-221-01): commit a96b1a67 recorded the lessons rewording, but the rewording itself was not in it because the edit was in a refused command; the rewording is applied in the next commit together with a SHORTCOMING lesson.
