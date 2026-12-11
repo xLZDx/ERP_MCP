@@ -4199,3 +4199,18 @@ OBS-SMALL-01 review fix (2026-12-11): GPT-PM approved `d80cd2fd` (request `4a7d2
 OBS-SMALL-02 review fix (2026-12-11): GPT-PM approved `c2b1fe55` (request `7e3b5f20-8d14-4c69-a2f7-1b9e0c6d4a83`) with two MINOR findings.
 - A failed `taskkill` with no output gave `pid N (exit C): ` with nothing after the colon. It now reads `(no output)`.
 - `Get-ForeignListener` refuses a listener it cannot identify before any `taskkill` runs, so the new hint is not reached in that case. This is the existing fail-closed guard. It is kept unchanged and recorded here only.
+
+## 2026-12-11 OBS-SMALL-MERGE-RECORD: merge of sprint OBS-RESTART (PR 85)
+
+PR 85 (`codex/obs-restart`) was merged into `main` at 2026-12-11T14:39:02Z with `gh pr merge 85 --merge --match-head-commit`. The approved head was `99240379a8b7ad82a73392a499d922dddef1b891`, and the merge commit is `d2158a094c4a4c6d2c61d3172f5e7f8cd14e8499`. GitHub reported `"autoMergeRequest":null` and `"state":"MERGED"`.
+
+GPT-PM commit approvals:
+- `ddacb16c` in request `5d2e8c1a-7b3f-4e61-9a0d-2f4c6b8e1a37`;
+- `8a85ce50` in request `8b1f4c62-3e9a-4d07-b5c8-71a2e94f0d13`;
+- `99240379` in request `c37a9e15-6d24-4f8b-a1e0-5b9d2c7f4e68`.
+
+GPT-PM sprint approval: request `e94b7d28-1c5a-4f36-8e02-a6d3b9c1f750`, resent as `2f6c8d41-9a7e-4b35-8c19-d0e4a5b7f382`. The ledger approval is bound to reply `c1ee7556-9207-4d4b-9f76-293f5a3ff691`.
+
+The sprint was closed in the ledger after the merge. The status report was regenerated in the main checkout and reaches git with this sprint's commits.
+
+The first sprint request named `TARGET: main`. The push gate refused it because the target must be a full sha, so the same approval was asked again with `TARGET:` and `BASE:` both set to `26b947661c243dff92f81ddb79139e36be725d26`.
