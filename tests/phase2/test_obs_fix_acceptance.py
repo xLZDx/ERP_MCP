@@ -1,8 +1,15 @@
 """Acceptance tests for the observer-timeout, observer-error and HTTP-status fixes.
 
-AC1: a separate, bounded observer refresh timeout; readiness keeps the short HTTP timeout.
-AC2: CapabilityObserverUnavailable is a safe, retryable dependency failure.
-AC3: HTTPMetrics records HTTPStatus members by their numeric value and rejects non-status values.
+AC1 (revised): a separate, bounded observer read timeout (default 90, >0, <=240). The refresh uses
+    it only for the read phase; connect/write/pool and every phase of ready() use the short ready
+    timeout, which Runtime takes from http_timeout_seconds.
+AC2 (revised): CapabilityObserverUnavailable carries ``transient`` (default False). Timeouts,
+    connection failures, observer 503 and 429 are transient and classify as a retryable
+    CAPABILITY_OBSERVER_UNAVAILABLE; 401, 403, 422, oversized answers and contract mismatches are
+    not transient and classify as a non-retryable CAPABILITY_OBSERVER_REJECTED.
+AC3 (revised): HTTPMetrics records HTTPStatus members by their numeric value, rejects non-status
+    values, and logs a response that started and then failed with its real status and outcome
+    server_error, re-raising the exception.
 Expected values come from the acceptance criteria, not from the implementation.
 """
 from __future__ import annotations
@@ -27,6 +34,7 @@ from business_ai_gateway.tool_errors import classify, to_tool_error
 
 OBSERVER_URL = "http://observer.test"
 OBSERVER_TOKEN = "observer-token-for-tests"
+PHASES = ("connect", "read", "write", "pool")
 
 
 # --------------------------------------------------------------------------- AC1: settings
@@ -44,14 +52,14 @@ def test_ac1_observer_timeout_reads_env_variable(monkeypatch):
     assert settings.capability_observer_timeout_seconds == 120.0
 
 
-@pytest.mark.parametrize("value", ["300", "0.5"])
+@pytest.mark.parametrize("value", ["240", "0.5"])
 def test_ac1_observer_timeout_accepts_boundaries(monkeypatch, value):
     monkeypatch.setenv("BAG_CAPABILITY_OBSERVER_TIMEOUT_SECONDS", value)
     settings = Settings(_env_file=None, environment="test")
     assert settings.capability_observer_timeout_seconds == float(value)
 
 
-@pytest.mark.parametrize("value", ["301", "0", "-1"])
+@pytest.mark.parametrize("value", ["241", "300", "0", "-1"])
 def test_ac1_observer_timeout_rejects_out_of_range(monkeypatch, value):
     monkeypatch.setenv("BAG_CAPABILITY_OBSERVER_TIMEOUT_SECONDS", value)
     with pytest.raises(ValidationError):
@@ -61,37 +69,36 @@ def test_ac1_observer_timeout_rejects_out_of_range(monkeypatch, value):
 # --------------------------------------------------------------------------- AC1: client timeouts
 
 
-def _timeouts_seen(refresh_timeout: float, ready_timeout: float | None):
+def _ok_body(request: httpx.Request) -> dict:
+    body = json.loads(request.content)
+    return {
+        "source_id": body["source_id"],
+        "request_id": body["request_id"],
+        "status": "STABLE",
+        "observation_id": 7,
+    }
+
+
+def _timeouts_seen(refresh_timeout: float, ready_timeout: float):
     """Drive one refresh POST and one ready GET; return the timeout extension of each request."""
     seen: dict[str, dict] = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.method == "POST":
             seen["refresh"] = dict(request.extensions["timeout"])
-            body = json.loads(request.content)
-            return httpx.Response(
-                200,
-                json={
-                    "source_id": body["source_id"],
-                    "request_id": body["request_id"],
-                    "status": "STABLE",
-                    "observation_id": 7,
-                },
-            )
+            return httpx.Response(200, json=_ok_body(request))
         seen["ready"] = dict(request.extensions["timeout"])
         return httpx.Response(200, json={"status": "ready"})
 
-    kwargs = dict(
+    client = CapabilityObserverClient(
         base_url=OBSERVER_URL,
         token=OBSERVER_TOKEN,
         production=False,
         timeout_seconds=refresh_timeout,
+        ready_timeout_seconds=ready_timeout,
         max_response_bytes=100_000,
         transport=httpx.MockTransport(handler),
     )
-    if ready_timeout is not None:
-        kwargs["ready_timeout_seconds"] = ready_timeout
-    client = CapabilityObserverClient(**kwargs)
 
     async def drive():
         try:
@@ -107,17 +114,24 @@ def _timeouts_seen(refresh_timeout: float, ready_timeout: float | None):
     return seen
 
 
-def test_ac1_refresh_uses_observer_timeout_and_ready_uses_ready_timeout():
+def test_ac1_refresh_read_uses_observer_timeout_other_phases_use_ready_timeout():
     seen = _timeouts_seen(refresh_timeout=90.0, ready_timeout=30.0)
-    for phase in ("connect", "read", "write", "pool"):
-        assert seen["refresh"][phase] == 90.0, phase
+    assert seen["refresh"]["read"] == 90.0
+    for phase in ("connect", "write", "pool"):
+        assert seen["refresh"][phase] == 30.0, phase
+
+
+def test_ac1_ready_uses_ready_timeout_for_all_phases():
+    seen = _timeouts_seen(refresh_timeout=90.0, ready_timeout=30.0)
+    for phase in PHASES:
         assert seen["ready"][phase] == 30.0, phase
 
 
-def test_ac1_ready_timeout_is_independent_of_refresh_timeout():
+def test_ac1_timeouts_are_not_swapped():
     # Different numbers so that a swap of the two values would fail.
-    seen = _timeouts_seen(refresh_timeout=250.0, ready_timeout=5.0)
-    assert seen["refresh"]["read"] == 250.0
+    seen = _timeouts_seen(refresh_timeout=240.0, ready_timeout=5.0)
+    assert seen["refresh"]["read"] == 240.0
+    assert seen["refresh"]["connect"] == 5.0
     assert seen["ready"]["read"] == 5.0
 
 
@@ -145,58 +159,194 @@ def test_ac1_runtime_passes_settings_into_observer_client(monkeypatch):
         # The real client built by Runtime carries those values.
         observer = rt.capability_observer
         assert observer._client is not None
-        assert observer._client.timeout.read == 111.0
-        assert observer.ready_timeout.read == 17.0
+        timeout = observer._client.timeout
+        assert timeout.read == 111.0
+        assert timeout.connect == 17.0
+        assert timeout.write == 17.0
+        assert timeout.pool == 17.0
     finally:
-        asyncio.run(rt.capability_observer.close())
+        asyncio.run(rt.close())
 
 
-# --------------------------------------------------------------------------- AC2: error mapping
+# --------------------------------------------------------------------------- AC2: transient flag
 
 SECRET_TEXT = "secret-token-xyz http://internal"
 
 
-def test_ac2_classify_observer_unavailable():
-    failure = classify(CapabilityObserverUnavailable(SECRET_TEXT))
-    assert failure.code == "CAPABILITY_OBSERVER_UNAVAILABLE"
-    assert failure.category == "dependency"
-    assert failure.retryable is True
+def test_ac2_transient_defaults_to_false():
+    assert CapabilityObserverUnavailable(SECRET_TEXT).transient is False
+    assert CapabilityObserverUnavailable(SECRET_TEXT, transient=True).transient is True
+
+
+def _refresh_error(handler, *, max_response_bytes: int = 100_000) -> CapabilityObserverUnavailable:
+    client = CapabilityObserverClient(
+        base_url=OBSERVER_URL,
+        token=OBSERVER_TOKEN,
+        production=False,
+        timeout_seconds=90.0,
+        ready_timeout_seconds=30.0,
+        max_response_bytes=max_response_bytes,
+        transport=httpx.MockTransport(handler),
+    )
+
+    async def drive():
+        try:
+            await client.refresh(source_id="src-1", access_token=None)
+        finally:
+            await client.close()
+
+    with pytest.raises(CapabilityObserverUnavailable) as info:
+        asyncio.run(drive())
+    return info.value
+
+
+def _raise_read_timeout(request):
+    raise httpx.ReadTimeout("read timed out " + SECRET_TEXT, request=request)
+
+
+def _raise_connect_error(request):
+    raise httpx.ConnectError("connect failed " + SECRET_TEXT, request=request)
+
+
+def _status(code):
+    def handler(request):
+        return httpx.Response(code, json={"detail": SECRET_TEXT})
+
+    return handler
+
+
+def _oversized(request):
+    body = _ok_body(request)
+    body["padding"] = "x" * 20_000
+    return httpx.Response(200, json=body)
+
+
+def _mismatched_request_id(request):
+    body = _ok_body(request)
+    body["request_id"] = "00000000-0000-0000-0000-000000000001"
+    return httpx.Response(200, json=body)
+
+
+TRANSIENT_CASES = {
+    "read_timeout": _raise_read_timeout,
+    "connect_error": _raise_connect_error,
+    "status_503": _status(503),
+    "status_429": _status(429),
+}
+PERMANENT_CASES = {
+    "status_401": _status(401),
+    "status_403": _status(403),
+    "status_422": _status(422),
+    "oversized_body": _oversized,
+    "mismatched_request_id": _mismatched_request_id,
+}
+
+
+def _assert_safe(failure):
     assert failure.safe_message
     assert "secret-token-xyz" not in failure.safe_message
     assert "http://internal" not in failure.safe_message
 
 
-def test_ac2_to_tool_error_uses_cause_payload():
+@pytest.mark.parametrize("case", list(TRANSIENT_CASES))
+def test_ac2_transient_refresh_failure_is_retryable(case):
+    exc = _refresh_error(TRANSIENT_CASES[case], max_response_bytes=10_000)
+    assert exc.transient is True
+    failure = classify(exc)
+    assert failure.code == "CAPABILITY_OBSERVER_UNAVAILABLE"
+    assert failure.category == "dependency"
+    assert failure.retryable is True
+    _assert_safe(failure)
+
+
+@pytest.mark.parametrize("case", list(PERMANENT_CASES))
+def test_ac2_permanent_refresh_failure_is_rejected(case):
+    exc = _refresh_error(PERMANENT_CASES[case], max_response_bytes=10_000)
+    assert exc.transient is False
+    failure = classify(exc)
+    assert failure.code == "CAPABILITY_OBSERVER_REJECTED"
+    assert failure.category == "dependency"
+    assert failure.retryable is False
+    _assert_safe(failure)
+
+
+def test_ac2_control_valid_answer_under_same_limit_succeeds():
+    # Proves the oversized case fails because of size, not because the fixture is broken.
+    def handler(request):
+        return httpx.Response(200, json=_ok_body(request))
+
+    client = CapabilityObserverClient(
+        base_url=OBSERVER_URL,
+        token=OBSERVER_TOKEN,
+        production=False,
+        timeout_seconds=90.0,
+        ready_timeout_seconds=30.0,
+        max_response_bytes=10_000,
+        transport=httpx.MockTransport(handler),
+    )
+
+    async def drive():
+        try:
+            return await client.refresh(source_id="src-1", access_token=None)
+        finally:
+            await client.close()
+
+    assert asyncio.run(drive())["observation_id"] == 7
+
+
+@pytest.mark.parametrize(
+    ("transient", "code", "retryable"),
+    [(True, "CAPABILITY_OBSERVER_UNAVAILABLE", True), (False, "CAPABILITY_OBSERVER_REJECTED", False)],
+)
+def test_ac2_classify_direct_and_safe(transient, code, retryable):
+    failure = classify(CapabilityObserverUnavailable(SECRET_TEXT, transient=transient))
+    assert failure.code == code
+    assert failure.category == "dependency"
+    assert failure.retryable is retryable
+    _assert_safe(failure)
+
+
+@pytest.mark.parametrize(
+    ("transient", "code", "retryable"),
+    [(True, "CAPABILITY_OBSERVER_UNAVAILABLE", True), (False, "CAPABILITY_OBSERVER_REJECTED", False)],
+)
+def test_ac2_to_tool_error_uses_cause_payload(transient, code, retryable):
     try:
         try:
-            raise CapabilityObserverUnavailable(SECRET_TEXT)
+            raise CapabilityObserverUnavailable(SECRET_TEXT, transient=transient)
         except CapabilityObserverUnavailable as inner:
             raise RuntimeError("wrapper " + SECRET_TEXT) from inner
     except RuntimeError as outer:
         error = to_tool_error("some_tool", {"x": 1}, outer)
     text = str(error)
     payload = json.loads(text)["error"]
-    assert payload["code"] == "CAPABILITY_OBSERVER_UNAVAILABLE"
+    assert payload["code"] == code
     assert payload["category"] == "dependency"
-    assert payload["retryable"] is True
+    assert payload["retryable"] is retryable
     assert "secret-token-xyz" not in text
     assert "http://internal" not in text
 
 
 def test_ac2_negative_unrelated_runtime_error_is_not_observer_code():
     failure = classify(RuntimeError(SECRET_TEXT))
-    assert failure.code != "CAPABILITY_OBSERVER_UNAVAILABLE"
+    assert failure.code not in {"CAPABILITY_OBSERVER_UNAVAILABLE", "CAPABILITY_OBSERVER_REJECTED"}
     assert "secret-token-xyz" not in failure.safe_message
 
 
 # --------------------------------------------------------------------------- AC3: HTTP metrics
 
 
-def _drive(app_status=None, raise_before_start=False):
+class AppFailure(Exception):
+    """A plain Exception raised by the wrapped app."""
+
+
+def _drive(app_status=None, raise_before_start=False, raise_after_start=False):
     async def app(scope, receive, send):
         if raise_before_start:
             raise RuntimeError("boom")
         await send({"type": "http.response.start", "status": app_status, "headers": []})
+        if raise_after_start:
+            raise AppFailure("boom after start")
         await send({"type": "http.response.body", "body": b""})
 
     metrics = HTTPMetrics().bind(app)
@@ -273,3 +423,94 @@ def test_ac3_app_raising_before_start_recorded_as_500(caplog):
     assert record["status_code"] == 500
     assert record["outcome"] == "server_error"
     assert 'erp_mcp_http_requests_total{method="POST",route="/mcp",status="500"} 1' in metrics.render()
+
+
+def test_ac3_app_raising_after_200_start_is_server_error_and_propagates(caplog):
+    caplog.set_level(logging.INFO, logger="business_ai_gateway.http")
+    with pytest.raises(AppFailure):
+        _drive(app_status=200, raise_after_start=True)
+    record = _access_record(caplog)
+    assert record["status_code"] == 200
+    assert record["outcome"] == "server_error"
+
+
+# --------------------------------------------------------------------------- OBS-05: refresh deadline
+# Criterion: refresh has an end-to-end deadline equal to timeout_seconds. A response that trickles in
+# chunks, each faster than any per-wait read timeout, must still be cut off at the deadline with a
+# transient CapabilityObserverUnavailable; the same stream finishing inside the deadline succeeds.
+
+
+class _SlowStream(httpx.AsyncByteStream):
+    """Yield a valid observation in small chunks, sleeping ``delay`` seconds before each one."""
+
+    def __init__(self, payload: bytes, chunks: int, delay: float):
+        size = max(1, -(-len(payload) // chunks))
+        self._parts = [payload[i : i + size] for i in range(0, len(payload), size)]
+        self._delay = delay
+
+    async def __aiter__(self):
+        for part in self._parts:
+            await asyncio.sleep(self._delay)
+            yield part
+
+    async def aclose(self) -> None:
+        return None
+
+
+def _slow_client(*, timeout_seconds: float, chunks: int, delay: float) -> CapabilityObserverClient:
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.dumps(_ok_body(request)).encode()
+        return httpx.Response(
+            200,
+            headers={"content-type": "application/json"},
+            stream=_SlowStream(payload, chunks, delay),
+        )
+
+    return CapabilityObserverClient(
+        base_url=OBSERVER_URL,
+        token=OBSERVER_TOKEN,
+        production=False,
+        timeout_seconds=timeout_seconds,
+        ready_timeout_seconds=timeout_seconds,
+        max_response_bytes=100_000,
+        transport=httpx.MockTransport(handler),
+    )
+
+
+def test_obs05_deadline_cuts_slow_stream_and_is_retryable():
+    # 20 chunks x 0.1 s = about 2 s total, deadline 0.5 s; each wait (0.1 s) is under the read limit.
+    client = _slow_client(timeout_seconds=0.5, chunks=20, delay=0.1)
+
+    async def drive():
+        loop = asyncio.get_running_loop()
+        started = loop.time()
+        try:
+            with pytest.raises(CapabilityObserverUnavailable) as info:
+                await client.refresh(source_id="src-1", access_token=None)
+        finally:
+            await client.close()
+        return info.value, loop.time() - started
+
+    exc, elapsed = asyncio.run(drive())
+    assert elapsed < 1.5, elapsed
+    assert exc.transient is True
+    failure = classify(exc)
+    assert failure.code == "CAPABILITY_OBSERVER_UNAVAILABLE"
+    assert failure.category == "dependency"
+    assert failure.retryable is True
+
+
+def test_obs05_deadline_control_slow_stream_within_deadline_succeeds():
+    # Same slow stream shape, 4 chunks x 0.05 s = about 0.2 s total, deadline 2 s.
+    client = _slow_client(timeout_seconds=2.0, chunks=4, delay=0.05)
+
+    async def drive():
+        try:
+            return await client.refresh(source_id="src-1", access_token=None)
+        finally:
+            await client.close()
+
+    result = asyncio.run(drive())
+    assert result["status"] == "STABLE"
+    assert result["observation_id"] == 7
+    assert result["source_id"] == "src-1"

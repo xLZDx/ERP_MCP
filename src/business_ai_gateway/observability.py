@@ -235,8 +235,13 @@ class HTTPMetrics:
                 )
             await send(message)
 
+        failed = False
         try:
             await self.app(scope, receive, observed_send)
+        except Exception:
+            # A response that started and then failed keeps its status but is not a success.
+            failed = True
+            raise
         finally:
             elapsed = max(0.0, time.perf_counter() - started)
             self._active[route] -= 1
@@ -257,7 +262,8 @@ class HTTPMetrics:
                         "status_code": status,
                         "duration_ms": round(elapsed * 1000, 3),
                         "outcome": (
-                            "success" if status < 400 else "client_error" if status < 500 else "server_error"
+                            "server_error" if failed or status >= 500
+                            else "success" if status < 400 else "client_error"
                         ),
                     },
                     separators=(",", ":"),

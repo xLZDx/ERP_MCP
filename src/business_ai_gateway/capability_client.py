@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from urllib.parse import urlparse
 from uuid import UUID, uuid4
@@ -8,7 +9,18 @@ import httpx
 
 
 class CapabilityObserverUnavailable(RuntimeError):
+    """The observer gave no usable observation.
+
+    ``transient`` is true only for causes a later call can clear: a timeout, a connection
+    failure, or an observer answer of 5xx or 429 (a 503 also covers a lost reservation race).
+    Configuration, authorization, size and contract failures stay non-transient.
+    """
+
     code = "CAPABILITY_OBSERVER_UNAVAILABLE"
+
+    def __init__(self, message: str = "CAPABILITY_OBSERVER_UNAVAILABLE", *, transient: bool = False):
+        super().__init__(message)
+        self.transient = transient
 
 
 class CapabilityObserverClient:
@@ -28,8 +40,10 @@ class CapabilityObserverClient:
         self.base_url = None
         self.token = token
         self.max_response_bytes = max_response_bytes
+        # httpx limits each wait, not the whole refresh; this bounds the refresh end to end.
+        self.refresh_deadline_seconds = timeout_seconds
         # A refresh waits for a live probe; a readiness check must stay short.
-        self.ready_timeout = httpx.Timeout(
+        self.ready_timeout = (
             timeout_seconds if ready_timeout_seconds is None else ready_timeout_seconds
         )
         self._client: httpx.AsyncClient | None = None
@@ -49,7 +63,9 @@ class CapabilityObserverClient:
         self.base_url = base_url.rstrip("/")
         self._client = httpx.AsyncClient(
             base_url=self.base_url,
-            timeout=httpx.Timeout(timeout_seconds),
+            # The observer answers only after a live 1C probe, so only the wait for its response
+            # bytes gets the long limit; connect, write and pool waits keep the short limit.
+            timeout=httpx.Timeout(self.ready_timeout, read=timeout_seconds),
             verify=True,
             follow_redirects=False,
             limits=httpx.Limits(max_connections=32, max_keepalive_connections=8),
@@ -73,7 +89,7 @@ class CapabilityObserverClient:
             headers["Authorization"] = f"Bearer {access_token}"
         correlation_id = str(UUID(str(request_id))) if request_id else str(uuid4())
         try:
-            async with self._client.stream(
+            async with asyncio.timeout(self.refresh_deadline_seconds), self._client.stream(
                 "POST",
                 "/internal/v1/observe-capabilities",
                 json={"source_id": source_id, "request_id": correlation_id},
@@ -87,6 +103,19 @@ class CapabilityObserverClient:
                         raise CapabilityObserverUnavailable("CAPABILITY_OBSERVER_UNAVAILABLE")
                     body.extend(chunk)
                 result = json.loads(body)
+        except TimeoutError as exc:
+            raise CapabilityObserverUnavailable(
+                "CAPABILITY_OBSERVER_UNAVAILABLE", transient=True
+            ) from exc
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            raise CapabilityObserverUnavailable(
+                "CAPABILITY_OBSERVER_UNAVAILABLE", transient=status >= 500 or status == 429
+            ) from exc
+        except (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError) as exc:
+            raise CapabilityObserverUnavailable(
+                "CAPABILITY_OBSERVER_UNAVAILABLE", transient=True
+            ) from exc
         except (httpx.HTTPError, ValueError) as exc:
             raise CapabilityObserverUnavailable("CAPABILITY_OBSERVER_UNAVAILABLE") from exc
         if not isinstance(result, dict) or result.get("source_id") != source_id:

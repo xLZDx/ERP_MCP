@@ -96,10 +96,15 @@ def classify(exc: BaseException) -> ToolFailure:
         return ToolFailure("AUDIT_UNAVAILABLE", "dependency", True,
                            "The audit trail is temporarily unavailable; the call was refused.")
     if isinstance(exc, CapabilityObserverUnavailable):
-        # The observer is a gateway dependency; a failed refresh records nothing the caller uses,
-        # and the next call asks for a new observation, so a retry is safe.
-        return ToolFailure("CAPABILITY_OBSERVER_UNAVAILABLE", "dependency", True,
-                           "The capability check of the 1C source did not complete. Retry the call.")
+        # Only a transient cause (timeout, connection, observer 5xx/429) is retryable. A retry asks
+        # for a new observation; an abandoned refresh may still leave one unused observation record.
+        if getattr(exc, "transient", False) is True:
+            return ToolFailure("CAPABILITY_OBSERVER_UNAVAILABLE", "dependency", True,
+                               "The capability check of the 1C source did not complete in time. "
+                               "Retry after a short wait.")
+        return ToolFailure("CAPABILITY_OBSERVER_REJECTED", "dependency", False,
+                           "The capability check of the 1C source was refused or returned an "
+                           "invalid answer. Quote the correlation_id to the operator.")
     if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
         return ToolFailure("SOURCE_TIMEOUT", "dependency", True,
                            "The 1C source did not answer in time. Retry, or narrow the period.")
