@@ -4185,3 +4185,11 @@ Review of the first commit `ddacb16c`: GPT-PM APPROVE (request `5d2e8c1a-7b3f-4e
 Context: on 2026-12-11 two calls of `accounting_balance_and_turnovers_by_account` were refused with `INVALID_ARGUMENT` because their period bounds had no timezone offset (OBS-RESTART-01). `build_account_turnovers_arguments` in `semantic.py` requires the offset, but the public tool description did not say so. The error text stays the generic "Invalid argument.", because `tool_errors.py` does not expose `ValueError` text on purpose.
 
 Decision: add the rule and an example to the tool's docstring in `server.py`. FastMCP publishes that docstring as the tool description. Behaviour does not change. A specific safe error detail was rejected for this sprint: it would need a new error-detail contract, and the description alone tells a client the rule before it calls.
+
+## 2026-12-11 OBS-SMALL-02: Stop-E2eComponent reports a failed taskkill
+
+Context: after the OBS-FIX merge, `scripts/e2e/fault.ps1 -Component gateway -Action stop` could not stop the lane gateway, because its listener belonged to the elevated scheduled task `ERP_MCP_Lane_Autostart`. `Stop-E2eComponent` in `scripts/e2e/_common.ps1` ran `taskkill` with `-AllowFail -Quiet` and discarded the result, so the script said only that the port was still in use (`docs/phase2/OPERATOR_BACKLOG.md`).
+
+Decision: keep `-AllowFail -Quiet` and collect each failed `taskkill` (pid, exit code, last output line). They are reported only when the port is still busy after the 15 s wait. In that case the thrown message lists them and says that a listener started by the elevated `ERP_MCP_Lane_Autostart` task must be stopped from an elevated PowerShell. When the port becomes free, a failed `taskkill` (for example a recorded pid that had already exited) still does not throw.
+
+Rejected: matching the "Access is denied" text. `taskkill` prints localized messages, so the exit code and the last line are reported as they are.
