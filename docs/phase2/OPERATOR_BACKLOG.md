@@ -3,8 +3,9 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Only items that engineering cannot close without the operator. G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
-## Open — operator: restart the lane gateway on the merged OBS-FIX code (2026-12-11)
+## Restart done; engineering follow-up open — lane gateway on the merged OBS-FIX code (2026-12-11)
 
+- Resolved 2026-12-11: the operator stopped the old listener (pid 29248, started 2026-12-10 01:37:31) from an elevated prompt and ran `ERP_MCP_Lane_Autostart`. The new listener (pid 25332) started at 2026-12-11 15:57:46 from the checkout at `26b94766`, which contains PR 83. Evidence: `core/DECISION_LOG.md`, OBS-RESTART-01. The engineering follow-up below stays open.
 - Why the operator: the lane gateway on 127.0.0.1:21200 was started by the scheduled task `ERP_MCP_Lane_Autostart` (highest run level); stopping its Python listener from this session failed with "Access is denied". `scripts/e2e/fault.ps1 -Component gateway -Action stop` does target both the recorded wrapper pid and the port listener (`Stop-E2eComponent` in `scripts/e2e/_common.ps1`), but its `taskkill` runs with `-AllowFail -Quiet`, so the access-denied failure is hidden and the script only reports that the port is still in use.
 - Action: from an elevated PowerShell, stop the Python process listening on 21200, then start it with `scripts/e2e/fault.ps1 -Component gateway -Action start` (with `E2E_DIR=D:/ERP_MCP_Testbed/real1c_e2e` and `E2E_REAL1C=1`) or by running the autostart task. Until then the lane gateway runs the pre-OBS-FIX code; the merged code was verified with a side gateway (`core/DECISION_LOG.md`, OBS-FIX-RECORDS-01).
 - Engineering follow-up: in `Stop-E2eComponent` (`scripts/e2e/_common.ps1`), report a `taskkill` access-denied failure instead of hiding it, and say that an elevated prompt is needed when the listener belongs to the elevated autostart task.
