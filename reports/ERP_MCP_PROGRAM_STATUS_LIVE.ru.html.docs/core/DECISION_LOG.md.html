@@ -4216,4 +4216,10 @@ GPT-PM sprint approval: request `e94b7d28-1c5a-4f36-8e02-a6d3b9c1f750`, resent a
 The sprint was closed in the ledger after the merge. The status report was regenerated in the main checkout and reaches git with this sprint&#x27;s commits.
 
 The first sprint request named `TARGET: main`. The push gate refused it because the target must be a full sha, so the same approval was asked again with `TARGET:` and `BASE:` both set to `26b947661c243dff92f81ddb79139e36be725d26`.
+
+OBS-SMALL functional checks (2026-12-11, functional-test-reviewer, head `9436e091`):
+- `check_obs_small_01.py`: 14 passed, 0 failed. The description was read from the in-process `build_mcp` `list_tools()`. Naive bounds and start after end map to `INVALID_ARGUMENT` &quot;Invalid argument.&quot;. Three read-only calls to the lane gateway agreed.
+- `check_obs_small_02.ps1`: 27 passed, 0 failed, under both pwsh 7 and Windows PowerShell 5.1. It used stubbed helpers and covered cases C1-C8.
+- One MINOR was found. The English `taskkill` line &quot;Reason: Access is denied.&quot; ended in a double period (&quot;denied.. If&quot;). The trailing period of the quoted line is now trimmed.
+- The scripts are kept outside git, in `C:\Users\koros\AppData\Local\Temp\claude\s\308141295524\scratchpad\obs_small_checks\`.
 </pre></main></body></html>

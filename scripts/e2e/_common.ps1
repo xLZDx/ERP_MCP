@@ -450,7 +450,8 @@ function Stop-E2eComponent {
         $killCode = $result[1]
         # A failure is reported only if the port stays busy: a pid that already exited also fails here.
         if ($killCode -ne 0) {
-            $lastLine = ((@($killOutput | Where-Object { "$_".Trim() }) | Select-Object -Last 1) -join '').Trim()
+            # The joined message adds its own '. ', so drop a trailing period of the native line.
+            $lastLine = ((@($killOutput | Where-Object { "$_".Trim() }) | Select-Object -Last 1) -join '').Trim().TrimEnd('.')
             if (-not $lastLine) { $lastLine = '(no output)' }
             $killFailures += ('pid ' + $target + ' (exit ' + $killCode + '): ' + $lastLine)
         }
