@@ -4181,4 +4181,67 @@ What happened:
 Decision: the operator restart item in `docs/phase2/OPERATOR_BACKLOG.md` is marked done. The engineering follow-up there (report a hidden `taskkill` access-denied failure) stays open. The native UI trial balance for 221.1 stays operator-only and NOT_RUN. A new open backlog item records that the public tool description omits the timezone requirement.
 
 Review of the first commit `ddacb16c`: GPT-PM APPROVE (request `5d2e8c1a-7b3f-4e61-9a0d-2f4c6b8e1a37`) with three MINOR findings. code-reviewer reported three MINOR and functional-test-reviewer two MINOR; all three acceptance criteria passed. The findings, all fixed in this revision, were: the wrong docstring citation and the &quot;not a gateway defect&quot; wording, the 44 s duration compared with the observer limit, the restart backlog text that still read as current, and the different period end. The last one was fixed by the 16:14 re-run with the recorded period. Re-review of `8a85ce50`: GPT-PM APPROVE (request `8b1f4c62-3e9a-4d07-b5c8-71a2e94f0d13`) and functional-test-reviewer both found that the observer call count still said three after the 16:14 run was added; it is now four. code-reviewer found nothing.
+
+## 2026-12-11 OBS-SMALL-01: the account turnovers tool description states the timezone rule
+
+Context: on 2026-12-11 two calls of `accounting_balance_and_turnovers_by_account` were refused with `INVALID_ARGUMENT` because their period bounds had no timezone offset (OBS-RESTART-01). `build_account_turnovers_arguments` in `semantic.py` requires the offset, but the public tool description did not say so. The error text stays the generic &quot;Invalid argument.&quot;, because `tool_errors.py` does not expose `ValueError` text on purpose.
+
+Decision: add the rule and an example to the tool&#x27;s docstring in `server.py`. FastMCP publishes that docstring as the tool description. Behaviour does not change. A specific safe error detail was rejected for this sprint: it would need a new error-detail contract, and the description alone tells a client the rule before it calls.
+
+## 2026-12-11 OBS-SMALL-02: Stop-E2eComponent reports a failed taskkill
+
+Context: after the OBS-FIX merge, `scripts/e2e/fault.ps1 -Component gateway -Action stop` could not stop the lane gateway, because its listener belonged to the elevated scheduled task `ERP_MCP_Lane_Autostart`. `Stop-E2eComponent` in `scripts/e2e/_common.ps1` ran `taskkill` with `-AllowFail -Quiet` and discarded the result, so the script said only that the port was still in use (`docs/phase2/OPERATOR_BACKLOG.md`).
+
+Decision: keep `-AllowFail -Quiet` and collect each failed `taskkill` (pid, exit code, last output line). They are reported only when the port is still busy after the 15 s wait. In that case the thrown message lists them and says that a listener started by the elevated `ERP_MCP_Lane_Autostart` task must be stopped from an elevated PowerShell. When the port becomes free, a failed `taskkill` (for example a recorded pid that had already exited) still does not throw.
+
+Rejected: matching the &quot;Access is denied&quot; text. `taskkill` prints localized messages, so the exit code and the last line are reported as they are.
+
+OBS-SMALL-01 review fix (2026-12-11): GPT-PM approved `d80cd2fd` (request `4a7d2e91-5c36-4b8f-9e10-3f8b6c2d5a74`) with one MINOR finding. `build_account_turnovers_arguments` also requires `start_period &lt;= end_period`, and the description did not say so. The description now states that rule as well.
+
+OBS-SMALL-02 review fix (2026-12-11): GPT-PM approved `c2b1fe55` (request `7e3b5f20-8d14-4c69-a2f7-1b9e0c6d4a83`) with two MINOR findings.
+- A failed `taskkill` with no output gave `pid N (exit C): ` with nothing after the colon. It now reads `(no output)`.
+- `Get-ForeignListener` refuses a listener it cannot identify before any `taskkill` runs, so the new hint is not reached in that case. This is the existing fail-closed guard. It is kept unchanged and recorded here only.
+
+## 2026-12-11 OBS-SMALL-MERGE-RECORD: merge of sprint OBS-RESTART (PR 85)
+
+PR 85 (`codex/obs-restart`) was merged into `main` at 2026-12-11T14:39:02Z with `gh pr merge 85 --merge --match-head-commit 99240379a8b7ad82a73392a499d922dddef1b891`. The approved head was `99240379a8b7ad82a73392a499d922dddef1b891`, and the merge commit is `d2158a094c4a4c6d2c61d3172f5e7f8cd14e8499`. GitHub reported `&quot;autoMergeRequest&quot;:null` and `&quot;state&quot;:&quot;MERGED&quot;`.
+
+GPT-PM commit approvals:
+- `ddacb16c` in request `5d2e8c1a-7b3f-4e61-9a0d-2f4c6b8e1a37`;
+- `8a85ce50` in request `8b1f4c62-3e9a-4d07-b5c8-71a2e94f0d13`;
+- `99240379` in request `c37a9e15-6d24-4f8b-a1e0-5b9d2c7f4e68`.
+
+GPT-PM sprint approval: request `e94b7d28-1c5a-4f36-8e02-a6d3b9c1f750`, resent as `2f6c8d41-9a7e-4b35-8c19-d0e4a5b7f382`. The ledger approval is bound to reply `c1ee7556-9207-4d4b-9f76-293f5a3ff691`.
+
+The sprint was closed in the ledger after the merge. The status report was regenerated in the main checkout and reaches git with this sprint&#x27;s commits.
+
+The first sprint request named `TARGET: main`. The push gate refused it because the target must be a full sha, so the same approval was asked again with `TARGET:` and `BASE:` both set to `26b947661c243dff92f81ddb79139e36be725d26`.
+
+OBS-SMALL functional checks (2026-12-11, functional-test-reviewer, head `9436e091`):
+- `check_obs_small_01.py`: 14 passed, 0 failed. The description was read from the in-process `build_mcp` `list_tools()`. Naive bounds and start after end map to `INVALID_ARGUMENT` &quot;Invalid argument.&quot;. Three read-only calls to the lane gateway agreed.
+- `check_obs_small_02.ps1`: 27 passed, 0 failed, under both pwsh 7 and Windows PowerShell 5.1. It used stubbed helpers and covered cases C1-C8.
+- One MINOR was found. The English `taskkill` line &quot;Reason: Access is denied.&quot; ended in a double period (&quot;denied.. If&quot;). The trailing period of the quoted line is now trimmed.
+- The scripts are kept outside git, in `C:\Users\koros\AppData\Local\Temp\claude\s\308141295524\scratchpad\obs_small_checks\`.
+
+OBS-SMALL review round (2026-12-11):
+- Final head before this records fix: `0e7db1b9`.
+- Functional regression by functional-test-reviewer: `check_obs_small_01.py` 14 passed, 0 failed. `check_obs_small_02.ps1` 30 passed, 0 failed, under both pwsh 7 and Windows PowerShell 5.1. The 30 checks include a no-double-period check and a `...`-only output case.
+- Reviewers chosen by `route.py`:
+  - code-reviewer: no findings.
+  - python-reviewer: no findings, plus an out-of-scope note on the sibling tool description.
+  - silent-failure-hunter: three MINOR, each from a single reviewer and none required for this sprint. They are a stale exit-128 entry, garbled localized text, and an older restart race on a once-free port. All three go to `docs/phase2/OPERATOR_BACKLOG.md`.
+- GPT-PM commit approvals:
+  - `d80cd2fd`, request `4a7d2e91-5c36-4b8f-9e10-3f8b6c2d5a74`;
+  - `c2b1fe55`, request `7e3b5f20-8d14-4c69-a2f7-1b9e0c6d4a83`;
+  - `0b6fd00e`, request `91c4a6e3-2b58-4d7f-8e06-5a3f1d9c7b20`;
+  - `9436e091`, request `b5e8f2a7-4c91-4d63-9f0b-2d7a6e1c8f45`;
+  - `eb432b79`, request `3d9f6c18-7a2e-4b54-8c03-e6b1a4f9d527`;
+  - `0e7db1b9`, request `6a1c3e84-9f27-4d50-b8e1-c2d7f0a53b96`, with one MINOR: the final regression results at that head (14 and 30 passed) were not yet recorded. They are recorded in the functional regression bullet of this round.
+- `eb432b79` was approved with one MINOR: the merge command in the PR 85 record lacked the sha after `--match-head-commit`. It is added here.
+- The backlog items for the tool description and the hidden `taskkill` failure are marked fixed.
+
+OBS-SMALL records fix (2026-12-11): GPT-PM approved `2dfd16f1` (request `d8f2a5b1-3c64-4e97-a0d3-7b5e1c9f4a62`) with two editorial MINOR findings. code-reviewer and functional-test-reviewer raised the first one as well.
+- The restart section of the backlog said &quot;The engineering follow-up below stays open&quot; under a &quot;Fixed&quot; heading. It now says the follow-up was fixed later in sprint OBS-SMALL.
+- The review-round entry pointed to &quot;the first bullet&quot; for the regression results. It now says &quot;the functional regression bullet&quot;.
+- The SUCCESS lesson of the sprint claimed that the checks were strengthened so that the round would fail on the old code. The log shows no red run on the old code. The lesson text now says only that the check was added after the 27-check run found the defect.
 </pre></main></body></html>

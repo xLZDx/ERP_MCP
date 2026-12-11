@@ -442,14 +442,32 @@ function Stop-E2eComponent {
     if ($recorded) { $targets += $recorded }
     $listener = Get-ListenerInfo $port
     if ($listener) { $targets += @($listener | ForEach-Object { $_.Pid }) }
+    $killFailures = @()
     foreach ($target in ($targets | Sort-Object -Unique)) {
         # /T kills the venv launcher's child interpreter as well.
-        Invoke-Native 'taskkill.exe' @('/PID', [string]$target, '/T', '/F') -AllowFail -Quiet | Out-Null
+        $result = Invoke-Native 'taskkill.exe' @('/PID', [string]$target, '/T', '/F') -AllowFail -Quiet
+        $killOutput = @($result[0])
+        $killCode = $result[1]
+        # A failure is reported only if the port stays busy: a pid that already exited also fails here.
+        if ($killCode -ne 0) {
+            # The joined message adds its own '. ', so drop a trailing period of the native line.
+            $lastLine = ((@($killOutput | Where-Object { "$_".Trim() }) | Select-Object -Last 1) -join '').Trim().TrimEnd('.')
+            if (-not $lastLine) { $lastLine = '(no output)' }
+            $killFailures += ('pid ' + $target + ' (exit ' + $killCode + '): ' + $lastLine)
+        }
     }
     $deadline = (Get-Date).AddSeconds(15)
     while ((Test-ComponentUp $Name) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300 }
     # Remove the pid record only once the port is confirmed free.
-    if (Test-ComponentUp $Name) { throw ($Name + ' still listening on ' + $port + '; pid file kept') }
+    if (Test-ComponentUp $Name) {
+        $message = $Name + ' still listening on ' + $port + '; pid file kept'
+        if ($killFailures.Count -gt 0) {
+            $message += '. taskkill failed: ' + ($killFailures -join '; ') +
+                '. If the listener was started by the elevated scheduled task ERP_MCP_Lane_Autostart, ' +
+                'stop it from an elevated PowerShell.'
+        }
+        throw $message
+    }
     Remove-Item (Get-PidFile $Name) -ErrorAction SilentlyContinue
     Write-Step ('stopped ' + $Name)
 }
