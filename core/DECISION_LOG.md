@@ -4195,3 +4195,7 @@ Decision: keep `-AllowFail -Quiet` and collect each failed `taskkill` (pid, exit
 Rejected: matching the "Access is denied" text. `taskkill` prints localized messages, so the exit code and the last line are reported as they are.
 
 OBS-SMALL-01 review fix (2026-12-11): GPT-PM approved `d80cd2fd` (request `4a7d2e91-5c36-4b8f-9e10-3f8b6c2d5a74`) with one MINOR finding. `build_account_turnovers_arguments` also requires `start_period <= end_period`, and the description did not say so. The description now states that rule as well.
+
+OBS-SMALL-02 review fix (2026-12-11): GPT-PM approved `c2b1fe55` (request `7e3b5f20-8d14-4c69-a2f7-1b9e0c6d4a83`) with two MINOR findings.
+- A failed `taskkill` with no output gave `pid N (exit C): ` with nothing after the colon. It now reads `(no output)`.
+- `Get-ForeignListener` refuses a listener it cannot identify before any `taskkill` runs, so the new hint is not reached in that case. This is the existing fail-closed guard. It is kept unchanged and recorded here only.
