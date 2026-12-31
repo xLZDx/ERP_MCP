@@ -1,7 +1,20 @@
 """S19-03 boundary matrix, invariant I15 (immutable scope tuple), scenario E32, on a real PostgreSQL ledger.
 
-Matrix: 2 tenants x 2 companies x 2 bases = 8 cells. Company ids, organization, request id, target reference,
-supplier / contract / document numbers and business-key hash are identical in all eight cells on purpose.
+Matrix: 2 tenants x 2 companies x 2 bases = 8 cells. Company ids, request id, target reference, supplier /
+contract / document numbers and business-key hash are identical in all eight cells on purpose. The two bases of a
+company belong to different organizations (org-1, org-2); the same pair repeats in every company.
+
+Where the expected codes come from:
+  SCOPE_NOT_GRANTED      S12_S13_DISPOSABLE_QUALIFICATION_PREREQUISITES_2026-10-23.md:325
+  CHANGE_NOT_FOUND       CHANGE_RECORD_403.md:57 (stated for reads; applied here to mutations without a source)
+  NOT_ENTITLED, APPROVER_NOT_INDEPENDENT, APPROVAL_NONCE_INVALID, DIGEST_MISMATCH, PERMIT_MISSING, BASE_HOLD,
+  CHECKPOINT_UNAVAILABLE, TARGET_REJECTED, BUDGET_EXCEEDED
+                         S12_INTERFACE_CONTRACT_DRAFT_2026-10-12.md:210 lists the codes; which code a given
+                         cross-scope or organization mismatch must return is NOT specified there
+  CALL_IDENTITY_CONFLICT S13_POSTGRES_ADMISSION_SCHEMA_DESIGN_2026-10-22.md:137
+  GRANT_EXHAUSTED        CHANGE_RECORD_403.md:62
+  SCOPE_MISMATCH         src/business_ai_gateway/phase2/change/proposal.py:490 (parse_proposal, organization);
+                         listed in S12_INTERFACE_CONTRACT_DRAFT_2026-10-12.md:210
 The base fingerprints are SYNTHETIC identifiers: no 1C base is read or written. This proves the database
 boundary only, not the 1C port and not that a fingerprint identifies a real base.
 
@@ -20,17 +33,18 @@ import os
 import secrets
 import socket
 import uuid
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
 import asyncpg
 import pytest
-from _approval_envelope import FIXTURE_DIGEST, FIXTURE_PAYLOAD, envelope_dict
+from _approval_envelope import FIXTURE_NULL_DIGEST, FIXTURE_PAYLOAD, envelope_dict
 from _ed25519_fixtures import pub_hex, sign_hex
 from _pg_harness import MIGRATIONS, apply_files, disposable_cluster, throwaway_db
 from test_change_ledger_sql import M039_WRITER_HOST, L, _m039_admission_identity
 from test_s17_hostile_corpus_e2e import REL, _xlsx
 
-from business_ai_gateway.phase2.change import canonical_json
+from business_ai_gateway.phase2.change import canonical_json, sha256_hex
 from business_ai_gateway.phase2.safe_parser import Status, run_isolated
 
 pytestmark = pytest.mark.integration
@@ -40,6 +54,21 @@ SCOPES = [("TA", "co-1"), ("TA", "co-2"), ("TB", "co-1"), ("TB", "co-2")]
 BASE_NAMES = ("base-1", "base-2")
 CELLS = [(t, c, b) for t, c in SCOPES for b in BASE_NAMES]
 FP = {cell: hashlib.sha256("s19/{}/{}/{}".format(*cell).encode()).hexdigest() for cell in CELLS}
+ORG_OF = {"base-1": "org-1", "base-2": "org-2"}
+
+
+def org_of(cell):
+    return ORG_OF.get(cell[2], ORG)
+
+
+def payload_of(org):
+    return dict(FIXTURE_PAYLOAD, organization_ref=org)
+
+
+def digest_of(org):
+    return sha256_hex(canonical_json({"payload": payload_of(org), "target_version": "v1"}))
+
+
 BUSINESS_KEY = hashlib.sha256(b"supplier=cp-1|contract=ct-1|number=N-1").hexdigest()
 ROLES = {"req": "requester_role", "apr": "approver_role", "wri": "writer_role", "wrk": "worker_role",
          "chk": "checkpoint_role", "aud": "auditor_role", "ops": "operator_role"}
@@ -136,18 +165,23 @@ class World:
                                    *other, *args, scope=other)
 
 
-async def _arrange(db, password):
-    conn = db.conn
+async def migrate(conn, last):
+    """001-018 through the shared harness, then every later numbered file, up to `last` when it is given."""
     await apply_files(conn)
     later = sorted(p for p in MIGRATIONS.glob("*.sql") if p.name[:3].isdigit() and int(p.name[:3]) >= 19
-                   and (LAST_MIGRATION is None or int(p.name[:3]) <= LAST_MIGRATION))
+                   and (last is None or int(p.name[:3]) <= last))
     numbers = [int(p.name[:3]) for p in later]
-    assert numbers == list(range(19, numbers[-1] + 1)) and numbers[-1] >= (LAST_MIGRATION or 40), numbers
+    assert numbers == list(range(19, numbers[-1] + 1)) and numbers[-1] >= (last or 40), numbers
     for path in later:
         raw = path.read_bytes()
         await conn.execute("SELECT set_config('living.migration_checksum',$1,false)",
                            hashlib.sha256(raw).hexdigest())
         await conn.execute(raw.decode("utf-8"))
+
+
+async def _arrange(db, password):
+    conn = db.conn
+    await migrate(conn, LAST_MIGRATION)
     logins = []
     for scope in SCOPES:
         t, c = scope
@@ -176,7 +210,7 @@ async def _arrange(db, password):
         t, c, _ = cell
         await conn.execute(
             "INSERT INTO change_ledger.targets(tenant_id,company_id,base_fingerprint,organization_ref,"
-            "target_class,epoch) VALUES($1,$2,$3,$4,'DISPOSABLE_CLONE',1)", t, c, FP[cell], ORG)
+            "target_class,epoch) VALUES($1,$2,$3,$4,'DISPOSABLE_CLONE',1)", t, c, FP[cell], org_of(cell))
         kid = signer(cell)
         await conn.execute(
             "INSERT INTO change_ledger.verifier_keys(tenant_id,company_id,key_id,role_name,key_algorithm,"
@@ -189,7 +223,7 @@ async def _arrange(db, password):
             kid, KEY_VERSION, bytes.fromhex(pub_hex(kid)), "svc-" + kid, M039_WRITER_HOST)
         await conn.execute(
             "INSERT INTO change_ledger.private_writer_signer_key_scopes(key_id,key_version,tenant_id,company_id,"
-            "organization_ref,base_fingerprint) VALUES($1,$2,$3,$4,$5,$6)", kid, KEY_VERSION, t, c, ORG, FP[cell])
+            "organization_ref,base_fingerprint) VALUES($1,$2,$3,$4,$5,$6)", kid, KEY_VERSION, t, c, org_of(cell), FP[cell])
         login = pw_login(cell)
         logins.append(login)
         await conn.execute(f"CREATE ROLE {login} LOGIN PASSWORD '{password}'")
@@ -202,8 +236,11 @@ async def _arrange(db, password):
     return logins
 
 
-@pytest.fixture
-async def world():
+@asynccontextmanager
+async def owned_database(monkeypatch):
+    """A connected empty database in an invocation-owned container. A cluster that cannot be provided is a
+    FAILURE: the harness skips instead unless ERP_PHASE2_REQUIRE_PG=1, so that is forced here."""
+    monkeypatch.setenv("ERP_PHASE2_REQUIRE_PG", "1")
     if (os.environ.get("ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE") != "1"
             or os.environ.get("ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS") != "1"):
         pytest.fail("NOT_RUN: needs ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE=1 and ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1")
@@ -212,16 +249,22 @@ async def world():
     async with disposable_cluster() as (dsn, _name, _token):
         async with throwaway_db(dsn, migrate=False, seed=False) as db:
             db.conn = await db.connect()
-            password = secrets.token_hex(16)
-            logins = await _arrange(db, password)
-            conns = {}
-            try:
-                for login in logins:
-                    conns[login] = await asyncpg.connect(dsn, user=login, password=password, database=db.name)
-                yield World(db, conns)
-            finally:
-                for conn in conns.values():
-                    conn.terminate()
+            yield db
+
+
+@pytest.fixture
+async def world(monkeypatch):
+    async with owned_database(monkeypatch) as db:
+        password = secrets.token_hex(16)
+        logins = await _arrange(db, password)
+        conns = {}
+        try:
+            for login in logins:
+                conns[login] = await asyncpg.connect(db.dsn, user=login, password=password, database=db.name)
+            yield World(db, conns)
+        finally:
+            for conn in conns.values():
+                conn.terminate()
 
 
 def call(name, count):
@@ -253,8 +296,8 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
 
     # ------------------------------------------------------------------ propose
     def propose_args(cell, base=None):
-        return (st[cell]["cid"], "CREATE_DRAFT", base or FP[cell], ORG, actor("req", cell[:2]), "req-1",
-                FIXTURE_DIGEST, "doc1", "v1", None, expires, None)
+        return (st[cell]["cid"], "CREATE_DRAFT", base or FP[cell], org_of(cell), actor("req", cell[:2]), "req-1",
+                digest_of(org_of(cell)), "doc1", "v1", None, expires, None)
 
     propose = call("propose", 12)
     for victim in CELLS:
@@ -268,6 +311,12 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
                             *victim[:2], *forged_args, scope=other, forged=victim[:2])
             await w.refused("TARGET_REJECTED", f"propose foreign base {other}->{victim}", login, propose,
                             *other, *forged_args, scope=other)
+    for cell in CELLS:        # own base, the other organization of the same company: propose is where it binds first
+        login = actor("req", cell[:2])
+        wrong = list(propose_args(cell))
+        wrong[0], wrong[3] = uuid.uuid4(), ORG_OF["base-2" if cell[2] == "base-1" else "base-1"]
+        await w.refused("TARGET_REJECTED", f"propose other organization {cell}", login, propose, *cell[:2], *wrong,
+                        scope=cell[:2])
     for cell in CELLS:
         assert await w.run(actor("req", cell[:2]), propose, *cell[:2], *propose_args(cell), scope=cell[:2]) \
             == st[cell]["cid"]
@@ -292,7 +341,8 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
     nonces = await step("issue_approval_nonce", "apr", call("issue_approval_nonce", 1), lambda x: (st[x]["cid"],))
     for cell in CELLS:
         st[cell]["nonce"] = nonces[cell]
-        st[cell]["text"] = canonical_json(await envelope_dict(admin, st[cell]["cid"], nonces[cell]))
+        st[cell]["text"] = canonical_json(
+            await envelope_dict(admin, st[cell]["cid"], nonces[cell], payload=payload_of(org_of(cell))))
     await step("store_approval_text", "req", call("store_approval_text", 3),
                lambda x: (st[x]["cid"], st[x]["nonce"], st[x]["text"]))
     for cell in CELLS:
@@ -301,6 +351,8 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
             if other != cell[:2]:
                 await w.refused("CHANGE_NOT_FOUND", f"reject {other}->{cell}", actor("apr", other),
                                 call("reject", 2), *other, st[cell]["cid"], st[cell]["nonce"], scope=other)
+        assert await w.would_return(actor("apr", cell[:2]), call("reject", 2), *cell[:2], st[cell]["cid"],
+                                    st[cell]["nonce"], scope=cell[:2]) == "REJECTED"
     await step("approve", "apr", call("approve", 3),
                lambda x: (st[x]["cid"], st[x]["nonce"], st[x]["digest"]))
 
@@ -338,7 +390,7 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
                                        *scope, head["seq"], head["head_hash"], signed_at, kid)
         args = (head["seq"], head["head_hash"], "REAL", "sink-1", kid, sign_hex(kid, payload), signed_at, True)
         record = call("record_checkpoint", 8)
-        await w.cross_scope("record_checkpoint", "chk", cell, record, args, None)
+        await w.cross_scope("record_checkpoint", "chk", cell, record, args, "CHECKPOINT_UNAVAILABLE")
         await w.run(actor("chk", scope), record, *scope, *args, scope=scope)
 
     intents = await step("dispatch_intent", "wrk", row_call("private_writer_dispatch_intent_for_call_v1", 1),
@@ -385,7 +437,7 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
 
     # ------------------------------------------------------------------ dispatch
     await step("verify_dispatch_payload", "wri", call("verify_dispatch_payload", 3),
-               lambda x: (st[x]["cid"], st[x]["gen"], canonical_json(FIXTURE_PAYLOAD)))
+               lambda x: (st[x]["cid"], st[x]["gen"], canonical_json(payload_of(org_of(x)))))
 
     serving = {}
     for cell in CELLS:
@@ -425,6 +477,10 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
             relabelled = dict(identity, base_fingerprint=FP[other], tenant_id=other[0], company_id=other[1])
             await admit_refused_by_decision(f"admit relabelled {victim} as {other}", other, relabelled,
                                             "CALL_IDENTITY_CONFLICT", other[:2])
+        await admit_refused_by_decision(
+            f"admit other organization {victim}", victim,
+            dict(identity, organization_ref=ORG_OF["base-2" if victim[2] == "base-1" else "base-1"]),
+            "CALL_IDENTITY_CONFLICT", victim[:2])
         for scope in SCOPES:      # the right writer, the right base, a foreign tenant/company in the identity
             if scope != victim[:2]:
                 await admit_refused_by_decision(
@@ -462,7 +518,63 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
                                 *scope, st[victim]["cid"], scope=scope)
                 await w.refused("SCOPE_NOT_GRANTED", f"read_status forged {scope}->{victim}", login, status,
                                 *other, st[victim]["cid"], scope=scope, forged=other)
-    assert w.refusals >= 1000, w.refusals
+    for cell in CELLS:        # read_status twin: the owner reads exactly its own change
+        got = json.loads(await w.run(actor("aud", cell[:2]), status, *cell[:2], st[cell]["cid"], scope=cell[:2]))
+        assert got["change_id"] == str(st[cell]["cid"]), (cell, got)
+
+    # ------------------------------------------------------------------ operator and audit entries
+    anchor_gap = call("declare_anchor_gap", 2)
+    detail = json.dumps({"source": "s19"})
+    for cell in CELLS:
+        # own scope naming another scope's base: TARGET_REJECTED (027:7158; no contract source)
+        await w.cross_scope("declare_anchor_gap", "wrk", cell, anchor_gap, (FP[cell], detail), "TARGET_REJECTED")
+    for cell in CELLS:
+        assert await w.run(actor("wrk", cell[:2]), anchor_gap, *cell[:2], FP[cell], detail, scope=cell[:2]) == 1
+    heads = {}
+    for scope in SCOPES:      # a retained checkpoint written after the holds: release_hold requires it
+        cell, chk = (*scope, BASE_NAMES[0]), actor("chk", scope)
+        await w.cross_scope("ledger_head", "chk", cell, call("ledger_head", 0), (), None)
+        head = json.loads(await w.run(chk, call("ledger_head", 0), *scope, scope=scope))
+        signed_at = datetime.now(UTC)
+        kid = signer(cell)
+        payload = await admin.fetchval("SELECT change_ledger.checkpoint_payload($1,$2,$3,$4,$5,$6,'REAL','sink-1')",
+                                       *scope, head["seq"], head["head_hash"], signed_at, kid)
+        await w.run(chk, call("record_checkpoint", 8), *scope, head["seq"], head["head_hash"], "REAL", "sink-1", kid,
+                    sign_hex(kid, payload), signed_at, True, scope=scope)
+        heads[scope] = head
+    holds = {cell: await admin.fetchval(
+        "SELECT hold_id FROM change_ledger.holds WHERE base_fingerprint=$1 AND released_at IS NULL", FP[cell])
+        for cell in CELLS}
+    release_hold, evidence = call("release_hold", 2), json.dumps({"store_accepted": True})
+    for cell in CELLS:
+        # own scope naming a foreign hold id: BASE_HOLD (027 release_hold_v1; no contract source)
+        await w.cross_scope("release_hold", "ops", cell, release_hold, (holds[cell], evidence), "BASE_HOLD")
+    for cell in CELLS:
+        assert await w.run(actor("ops", cell[:2]), release_hold, *cell[:2], holds[cell], evidence,
+                           scope=cell[:2]) is not None
+    assert await admin.fetchval("SELECT count(*) FROM change_ledger.holds WHERE released_at IS NULL") == 0
+    for scope in SCOPES:
+        cell, head = (*scope, BASE_NAMES[0]), heads[scope]
+        check = call("check_anchor", 2)
+        await w.cross_scope("check_anchor", "wrk", cell, check, (head["seq"], head["head_hash"]), None)
+        assert json.loads(await w.run(actor("wrk", scope), check, *scope, head["seq"], head["head_hash"],
+                                      scope=scope)) == {"ok": True, "holds_opened": 0}
+        await w.cross_scope("verify_chain", "aud", cell, call("verify_chain", 0), (), None)
+        assert json.loads(await w.run(actor("aud", scope), call("verify_chain", 0), *scope, scope=scope))["ok"] is True
+
+    # ------------------------------------------------------------------ nothing was skipped
+    n, s_, o, b = len(CELLS), len(SCOPES), len(SCOPES) - 1, len(BASE_NAMES)
+    lockstep_steps = 17       # both variants (forged scope, own scope) for every cell and every other scope
+    expected = (n * o * 2 + n                        # propose: forged and foreign base, plus other organization
+                + lockstep_steps * n * o * 2
+                + n * o + n * o                      # foreign grant, foreign reject
+                + n * (n - 1)                        # observe any other base
+                + s_ * o * 2                         # record_checkpoint
+                + n * (n - 1) * 2                    # permit with another cell's signer / intent
+                + n * (n - 1) * 2 + n * o + n        # admission: writer and relabel, scope, organization
+                + s_ * o * b * 2                     # read_status
+                + 3 * s_ * o)                        # ledger_head, check_anchor, verify_chain: forged scope only
+    assert w.refusals == expected, (w.refusals, expected)
     print(f"\nS19 I15 refusals checked with unchanged snapshots: {w.refusals}")
 
 
@@ -478,7 +590,8 @@ async def _as(w, scope, login, name, *args, row=False):
 async def _validated(w, cell, target="doc1", key=BUSINESS_KEY, request="req-1", amount=1):
     scope, req, cid = cell[:2], actor("req", cell[:2]), uuid.uuid4()
     base = FP.get(cell) or cell[2]
-    await _as(w, scope, req, "propose", cid, "CREATE_DRAFT", base, ORG, req, request, FIXTURE_DIGEST, target, "v1",
+    org = org_of(cell)
+    await _as(w, scope, req, "propose", cid, "CREATE_DRAFT", base, org, req, request, digest_of(org), target, "v1",
               None, datetime.now(UTC) + timedelta(hours=1), None)
     await _as(w, scope, req, "declare_business_key", cid, key, None, None)
     await _as(w, scope, req, "declare_target_class", cid, "CLONE")
@@ -489,7 +602,8 @@ async def _validated(w, cell, target="doc1", key=BUSINESS_KEY, request="req-1", 
 
 async def _nonce(w, scope, cid, approver=None):
     nonce = await _as(w, scope, approver or actor("apr", scope), "issue_approval_nonce", cid)
-    text = canonical_json(await envelope_dict(w.admin, cid, nonce))
+    org = await w.admin.fetchval("SELECT organization_ref FROM change_ledger.records WHERE change_id=$1", cid)
+    text = canonical_json(await envelope_dict(w.admin, cid, nonce, payload=payload_of(org)))
     await _as(w, scope, actor("req", scope), "store_approval_text", cid, nonce, text)
     return nonce, await w.admin.fetchval("SELECT change_ledger.approval_digest($1)", cid)
 
@@ -626,6 +740,9 @@ async def test_permit_needs_a_real_checkpoint_covering_the_head_on_the_full_chai
 
 @pytest.mark.parametrize("limit,k", [(49, 4), (50, 5), (51, 5)], ids=["limit-minus-one", "exact", "limit-plus-one"])
 async def test_i9_parallel_claims_never_reserve_more_than_the_grant_on_the_full_chain(world, limit, k):
+    """Proves the COMBINED serialization of claim (the per-scope advisory lock and the grant row lock): the eight
+    calls are in flight together and the grant is never over-reserved. It does not show that the row lock alone
+    would suffice."""
     w = world
     scope = CELLS[0][:2]
     req, admin = actor("req", scope), w.admin
@@ -713,3 +830,100 @@ def test_i8_hostile_links_reach_no_canary_and_leave_the_linked_sentinel_unchange
     assert sentinel.read_bytes() == original
     clean = run_isolated(_xlsx(), timeout_s=30.0)
     assert clean.status is Status.OK and clean.sheets and clean.sheets[0].rows
+
+
+# ================================================================ I15: the organization inside the payload (041)
+async def test_i15_payload_organization_must_match_the_record(world):
+    """The payload is what reaches 1C, so its organization_ref must be the one the change record carries."""
+    w = world
+    cell = CELLS[0]
+    scope, org = cell[:2], org_of(cell)
+    req, apr = actor("req", scope), actor("apr", scope)
+    good = payload_of(org)
+    bad = {"other organization": payload_of(ORG_OF["base-2"]),
+           "missing organization_ref": {k: v for k, v in good.items() if k != "organization_ref"},
+           "null organization_ref": dict(good, organization_ref=None)}
+
+    async def pending(label, kind, payload):
+        """A validated change whose stored digest really is the digest of `payload`, with an issued nonce."""
+        cid = uuid.uuid4()
+        digest = FIXTURE_NULL_DIGEST if payload is None else sha256_hex(
+            canonical_json({"payload": payload, "target_version": "v1"}))
+        await _as(w, scope, req, "propose", cid, kind, FP[cell], org, req, label, digest, "doc-" + label, "v1",
+                  None, datetime.now(UTC) + timedelta(hours=1), None)
+        if kind == "CREATE_DRAFT":
+            await _as(w, scope, req, "declare_business_key", cid, hashlib.sha256(label.encode()).hexdigest(),
+                      None, None)
+        await _as(w, scope, req, "declare_target_class", cid, "CLONE")
+        await _as(w, scope, req, "declare_budget", cid, grant_id(scope), "EUR", 1, False, False)
+        assert await _as(w, scope, req, "validate", cid) == "VALIDATED"
+        nonce = await _as(w, scope, apr, "issue_approval_nonce", cid)
+        return cid, nonce, canonical_json(await envelope_dict(w.admin, cid, nonce, payload=payload))
+
+    store = call("store_approval_text", 3)
+    approve = call("approve", 3)
+    state = "SELECT authorization_state FROM change_ledger.records WHERE change_id=$1"
+    digest_of_stored = "SELECT change_ledger.approval_digest($1)"
+    for label, payload in bad.items():
+        cid, nonce, text = await pending(label, "CREATE_DRAFT", payload)
+        await w.refused("SCOPE_MISMATCH", f"store {label}", req, store, *scope, cid, nonce, text, scope=scope)
+
+    async def arrange_as_superuser(cid, nonce, text):
+        """No runtime call can store a mismatched envelope any more, so the SUPERUSER inserts the row, to show
+        that approve runs the same check on whatever is already stored."""
+        await w.admin.execute(
+            "INSERT INTO change_ledger.approval_envelopes(envelope_id,change_id,tenant_id,company_id,"
+            "approval_nonce,digest_version,canonical_text,stored_by) VALUES($1,$2,$3,$4,$5,'S12-APPROVAL-2',$6,$7)",
+            uuid.uuid4(), cid, *scope, nonce, text, req)
+        return await w.admin.fetchval(digest_of_stored, cid)
+
+    for label, payload in bad.items():
+        cid, nonce, text = await pending("stored " + label, "CREATE_DRAFT", payload)
+        digest = await arrange_as_superuser(cid, nonce, text)
+        await w.refused("SCOPE_MISMATCH", f"approve {label}", apr, approve, *scope, cid, nonce, digest, scope=scope)
+        assert await w.admin.fetchval(state, cid) == "NONE"
+
+    # positive twin of that arrangement: a matching envelope inserted the same way is approved
+    cid, nonce, text = await pending("stored match", "CREATE_DRAFT", good)
+    await _as(w, scope, apr, "approve", cid, nonce, await arrange_as_superuser(cid, nonce, text))
+    assert await w.admin.fetchval(state, cid) == "APPROVED"
+
+    # positive twins on the runtime path: a matching draft, and the kinds that carry no payload
+    for label, kind, payload in (("match", "CREATE_DRAFT", good), ("post", "POST", None),
+                                 ("unpost", "UNPOST", None)):
+        cid, nonce, text = await pending(label, kind, payload)
+        await _as(w, scope, req, "store_approval_text", cid, nonce, text)
+        await _as(w, scope, apr, "approve", cid, nonce, await w.admin.fetchval(digest_of_stored, cid))
+        assert await w.admin.fetchval(state, cid) == "APPROVED", label
+
+
+async def test_041_changes_only_the_body_of_envelope_check_and_reapplies_as_a_no_op(monkeypatch):
+    attributes = ("SELECT p.proowner::regrole::text AS owner, p.prosecdef, p.proconfig::text AS config, "
+                  "p.proacl::text AS acl, p.provolatile::text AS volatility, p.prorettype::regtype::text AS returns "
+                  "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+                  "WHERE n.nspname='change_ledger' AND p.proname='envelope_check'")
+    body = ("SELECT p.prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+            "WHERE n.nspname='change_ledger' AND p.proname='envelope_check'")
+    records = ("SELECT coalesce(string_agg(to_jsonb(m)::text, ',' ORDER BY m.version),'') "
+               "FROM living.schema_migrations m")
+    raw = next(MIGRATIONS.glob("041_*.sql")).read_bytes()
+    async with owned_database(monkeypatch) as db:
+        conn = db.conn
+        await migrate(conn, 40)
+        before = [dict(r) for r in await conn.fetch(attributes)]
+        old_body = await conn.fetchval(body)
+        assert len(before) == 1 and "SCOPE_MISMATCH" not in old_body
+        await conn.execute("SELECT set_config('living.migration_checksum',$1,false)",
+                           hashlib.sha256(raw).hexdigest())
+        await conn.execute(raw.decode("utf-8"))
+        after = [dict(r) for r in await conn.fetch(attributes)]
+        new_body, recorded = await conn.fetchval(body), await conn.fetchval(records)
+        print(f"\nS19 041 envelope_check attributes: {after[0]}")
+        assert after == before, (before, after)
+        assert after[0]["prosecdef"] is True and "search_path=pg_catalog" in after[0]["config"]
+        assert new_body != old_body and "SCOPE_MISMATCH" in new_body
+        await conn.execute("SELECT set_config('living.migration_checksum',$1,false)",     # consumed by each run
+                           hashlib.sha256(raw).hexdigest())
+        await conn.execute(raw.decode("utf-8"))
+        assert [dict(r) for r in await conn.fetch(attributes)] == after
+        assert await conn.fetchval(body) == new_body and await conn.fetchval(records) == recorded

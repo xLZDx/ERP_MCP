@@ -28,7 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 TESTSTAND = Path.home() / ".claude" / "tools" / "teststand.py"
 SELF = "tests/phase2/test_s19_boundary_network.py"
 MARK = "S19NET "
-WINDOW_SECONDS = 30
+DONE_WAIT_SECONDS = 60
+DONE = b"S19-OUTSIDE-PROBES-DONE"
 HOSTILE = {
     "forwarded": {"Forwarded": "for=198.51.100.7"},
     "x-forwarded-for": {"X-Forwarded-For": "198.51.100.7"},
@@ -174,12 +175,21 @@ async def _serve(lan, port):
             control.bind(("0.0.0.0", port + 1))
             control.listen(16)
 
+            outside_done = threading.Event()
+
             def accept_forever():
                 while True:
                     try:
-                        control.accept()[0].close()
+                        peer = control.accept()[0]
                     except OSError:
                         return
+                    with peer:
+                        peer.settimeout(10)
+                        try:
+                            if peer.recv(64) == DONE:
+                                outside_done.set()
+                        except OSError:
+                            pass
             threading.Thread(target=accept_forever, daemon=True).start()
 
             trust = ssl.create_default_context(cafile=cert)
@@ -218,8 +228,9 @@ async def _serve(lan, port):
                 out["self_lan_port"] = _can_connect(lan, port)
                 out["self_lan_control"] = _can_connect(lan, port + 1)
                 _emit("READY")
-                await asyncio.sleep(WINDOW_SECONDS)
-                out["positive_after_window"] = await positive()
+                # handshake: the listener stays up until the other host says its probes are finished
+                out["outside_done"] = await asyncio.to_thread(outside_done.wait, DONE_WAIT_SECONDS)
+                out["positive_after_probes"] = await positive()
         finally:
             if captured:
                 captured[0].should_exit = True
@@ -242,6 +253,13 @@ def _check(port):
 
 
 # ============================================================================ pytest, main machine
+def _redact(text):
+    """No LAN address and no user profile path in output or assertion messages."""
+    for home in (str(Path.home()), Path.home().as_posix(), str(Path.home()).replace("\\", "\\\\")):
+        text = text.replace(home, "~")
+    return re.sub(r"\b(?!127\.0\.0\.1\b|0\.0\.0\.0\b)\d{1,3}(?:\.\d{1,3}){3}\b", "<addr>", text)
+
+
 def _stand_address():
     assert TESTSTAND.is_file(), "NOT_RUN: teststand.py is not installed"
     done = subprocess.run([sys.executable, str(TESTSTAND), "status"], capture_output=True, text=True,
@@ -268,10 +286,12 @@ def _stand_run(arguments, on_line):
         watchdog.cancel()
         if proc.poll() is None:
             proc.kill()
-    tail = "\n".join(lines[-40:])
-    evidence = [line for line in lines if line.startswith("TESTSTAND run=")]
-    assert proc.returncode == 0 and evidence and " exit=0 " in evidence[-1], tail
-    print("\n" + evidence[-1])
+    tail = _redact("\n".join(lines[-30:]))
+    evidence = [re.search(r"^TESTSTAND (run=\S+) .*?(exit=\S+) .*?(elapsed=\S+)", line) for line in lines]
+    evidence = [" ".join(found.groups()) for found in evidence if found]
+    if not (proc.returncode == 0 and evidence and " exit=0 " in evidence[-1] + " "):
+        raise AssertionError(tail)           # explicit: assertion rewriting would print the command line
+    print("\nTESTSTAND " + evidence[-1])
     return lines, tail
 
 
@@ -282,48 +302,73 @@ def _payload(lines, kind, tail):
 
 
 def test_i14_private_listener_is_local_only_and_refuses_relayed_requests():
+    import pytest                            # not at module level: the stand's environment has no pytest
+
+    failure = None
+    try:
+        _listener_scenario()
+    except AssertionError as error:          # no traceback: it would show the address and local paths
+        failure = _redact(str(error))
+    if failure is not None:                  # raised outside the except block, so nothing is chained
+        pytest.fail(failure, pytrace=False)
+
+
+def _listener_scenario():
     lan = _stand_address()
     port = random.randrange(42000, 47000, 2)
-    outside = {}
+    outside, arrived = {}, {}
 
     def on_line(line):
+        if line.startswith(MARK + "RESULT "):
+            arrived["result"] = time.monotonic()
         if line != MARK + "READY":
             return
-        started = time.monotonic()
+        arrived["ready"] = time.monotonic()
         outside["ssh_before"] = _can_connect(lan, 22)
         outside["private_port"] = _can_connect(lan, port)
         outside["control_port"] = _can_connect(lan, port + 1)
         outside["ssh_after"] = _can_connect(lan, 22)
-        outside["seconds"] = time.monotonic() - started
+        arrived["probed"] = time.monotonic()
+        try:                                 # release the stand only after every probe has returned
+            with socket.create_connection((lan, port + 1), timeout=10) as handshake:
+                handshake.sendall(DONE)
+        except OSError:
+            pass                             # seen["outside_done"] is then False and the assertion says so
 
-    lines, tail = _stand_run(["--serve", lan, str(port)], on_line)
-    seen = _payload(lines, "RESULT", tail)
-    print("S19 I14 from the main machine:", outside)
-    print("S19 I14 on the stand:", json.dumps(seen, sort_keys=True))
+    try:
+        lines, tail = _stand_run(["--serve", lan, str(port)], on_line)
+        seen = _payload(lines, "RESULT", tail)
+        print("S19 I14 from the main machine:", outside)
+        print("S19 I14 on the stand:", _redact(json.dumps(seen, sort_keys=True)))
 
-    # the listener answers on the stand, both before and after the outside probes were made
-    answered = {"status": 200, "has_result": True, "downstream_calls": 1}
-    assert seen["initialize_status"] == 200, seen
-    assert seen["positive_before"] == answered, seen
-    assert seen["positive_after_window"] == answered, seen
-    assert outside and outside["seconds"] < WINDOW_SECONDS - 5, (outside, tail)
-    # the host is reachable at that moment, the private port is not
-    assert outside["ssh_before"][0] is True and outside["ssh_after"][0] is True, outside
-    assert outside["private_port"][0] is False, outside
-    # independent of any firewall: the socket table shows loopback only, and the stand itself is refused on its
-    # LAN address while a wildcard socket on that same address answers
-    assert seen["listeners"] == [f"127.0.0.1:{port}"], seen
-    assert seen["self_lan_control"][0] is True, seen
-    assert seen["self_lan_port"][0] is False, seen
-    # relayed or foreign-host requests are refused with nothing called downstream
-    assert set(seen["hostile"]) == set(HOSTILE)
-    for label, got in seen["hostile"].items():
-        assert (got["status"], got["code"], got["approval_status"]) == (400, "SCHEMA_INVALID", 400), (label, got)
-        assert got["calls"] == {"authenticate": 0, "change_service": 0, "approval_service": 0}, (label, got)
-    # it ended by itself and left no listener
-    assert seen["listeners_after_shutdown"] == [] and seen["loopback_after_shutdown"][0] is False, seen
-    checked, checked_tail = _stand_run(["--check", str(port)], lambda _line: None)
-    assert _payload(checked, "LEFT", checked_tail) == {"listeners": []}
+        # the listener answers on the stand, both before and after the outside probes were made
+        answered = {"status": 200, "has_result": True, "downstream_calls": 1}
+        assert seen["initialize_status"] == 200, seen
+        assert seen["positive_before"] == answered, seen
+        assert seen["positive_after_probes"] == answered, seen
+        # order: READY, then every outside probe, then the handshake, and only then shutdown and RESULT
+        assert seen["outside_done"] is True, (outside, tail)
+        assert arrived["ready"] < arrived["probed"] < arrived["result"], sorted(arrived, key=arrived.get)
+        # the host is reachable at that moment, a wildcard socket there is reachable, the private port is not
+        assert outside["ssh_before"][0] is True and outside["ssh_after"][0] is True, outside
+        assert outside["control_port"][0] is True, outside
+        assert outside["private_port"][0] is False, outside
+        # independent of any firewall: the socket table shows loopback only, and the stand itself is refused on
+        # its LAN address while a wildcard socket on that same address answers
+        assert seen["listeners"] == [f"127.0.0.1:{port}"], seen["listeners"]
+        assert seen["self_lan_control"][0] is True, seen
+        assert seen["self_lan_port"][0] is False, seen
+        # relayed or foreign-host requests are refused with nothing called downstream (400 and SCHEMA_INVALID are
+        # the ingress's own fixed answer; no contract document gives them)
+        assert set(seen["hostile"]) == set(HOSTILE)
+        for label, got in seen["hostile"].items():
+            assert (got["status"], got["code"], got["approval_status"]) == (400, "SCHEMA_INVALID", 400), (label, got)
+            assert got["calls"] == {"authenticate": 0, "change_service": 0, "approval_service": 0}, (label, got)
+        # it ended by itself and left no listener
+        assert seen["listeners_after_shutdown"] == [] and seen["loopback_after_shutdown"][0] is False, seen
+    finally:
+        checked, checked_tail = _stand_run(["--check", str(port)], lambda _line: None)
+        assert _payload(checked, "LEFT", checked_tail) == {"listeners": []}
 
 
 def test_i14_public_v1_surface_has_no_write_tool_and_no_s16_tool():

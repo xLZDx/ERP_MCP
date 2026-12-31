@@ -5,12 +5,27 @@ entry; the guard refuses a transaction that is not clean (MUTATION_TRANSACTION_I
 lifecycle is RECOVERING (LIFECYCLE_NOT_READY); the implementation behind it stays closed to every role but its
 owner. Calls under test run on LOGIN connections of runtime roles; the superuser only arranges and reads.
 
+Where the expected codes come from:
+  MUTATION_TRANSACTION_INVALID  S13_POSTGRES_ADMISSION_SCHEMA_DESIGN_2026-10-22.md:137 (isolation, prior locks or
+                                XID), S13_SCOPE_FENCE_IMPLEMENTATION_DESIGN_2026-10-22.md:239 (locks),
+                                CHANGE_RECORD_192.md:15 (stronger relation lock outside change_ledger)
+  LIFECYCLE_NOT_READY           CHANGE_RECORD_286.md:40; S13_SCOPE_FENCE_IMPLEMENTATION_DESIGN:375 (missing,
+                                NOT_READY or RECOVERING refuses)
+  42501 / NOT_ENTITLED          S13_POSTGRES_ADMISSION_SCHEMA_DESIGN_2026-10-22.md:137
+  who may call                  S12_INTERFACE_CONTRACT_DRAFT_2026-10-12.md operations table (release_hold:
+                                operator; release_claim: sweep or requester). cancel_permit is not in that table:
+                                "worker or operator" is taken from sql_ledger.py:76, which is not a contract.
+  hold release conditions       S12_INTERFACE_CONTRACT_DRAFT, section 4 (R-01) and the operations table
+  cancel after dispatch         S12_INTERFACE_CONTRACT_DRAFT T6c: exactly one of cancel and dispatch succeeds
+  RECOVERY_GUARD_*              the text of migration 040 itself
+
 retry_verify has no runtime entry at all (asserted below), so its success path is NOT proven here: the only
 behavioral check is that a superuser call reaches the implementation's own state check.
 """
 import asyncio
 import hashlib
 import json
+import re
 import secrets
 import uuid
 from datetime import UTC, datetime
@@ -24,17 +39,25 @@ from test_s19_boundary_scope_sql import (
     FP,
     KEY_VERSION,
     M039_WRITER_HOST,
+    L,
     _approved,
     _as,
+    _m039_admission_identity,
     actor,
     call,
     grant_id,
+    migrate,
+    org_of,
+    owned_database,
+    payload_of,
+    pw_login,
     row_call,
     signer,
     world,  # noqa: F401 - fixture
 )
 
-from business_ai_gateway.phase2.change_ledger._common import Scope
+from business_ai_gateway.phase2.change import canonical_json
+from business_ai_gateway.phase2.change_ledger._common import LedgerError, Scope
 from business_ai_gateway.phase2.change_ledger.sql_ledger import SqlChangeLedger
 
 pytestmark = pytest.mark.integration
@@ -185,9 +208,9 @@ async def test_no_runtime_role_can_reach_retry_verify(world):  # noqa: F811
     # the Python adapter's S13 route (retry_verify_s13 -> retry_verify_v1) therefore cannot succeed
     wrk = actor("wrk", SCOPE)
     adapter = SqlChangeLedger(w.conns[wrk], actors={"worker": wrk}, private_writer_schema_enabled=True)
-    with pytest.raises(Exception) as refusal:
+    with pytest.raises(LedgerError) as refusal:
         await adapter.retry_verify(Scope(*SCOPE), uuid.uuid4(), uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
-    print(f"\nS13 040 retry_verify adapter refusal: {type(refusal.value).__name__}: {refusal.value}")
+    assert refusal.value.code == "NOT_ENTITLED", refusal.value.code           # permission denied, 42501
     for conn_call in ("retry_verify_v1", "retry_verify"):
         with pytest.raises(asyncpg.InsufficientPrivilegeError):
             await _as(w, SCOPE, wrk, conn_call, uuid.uuid4(), uuid.uuid4(), uuid.uuid4(), uuid.uuid4())
@@ -236,30 +259,58 @@ async def _entry(w, name):
     return actor("ops", SCOPE), call(name, 2), (hold, json.dumps({"store_accepted": True})), None
 
 
-DIRTY = {"xact advisory lock": "SELECT pg_advisory_xact_lock(1)",
-         "session advisory lock": "SELECT pg_advisory_lock(2)",
-         "assigned transaction id": "SELECT pg_current_xact_id()"}
+# label -> (transaction options, statement run before the entry)
+DIRTY = {"xact advisory lock": ({}, "SELECT pg_advisory_xact_lock(1)"),
+         "session advisory lock": ({}, "SELECT pg_advisory_lock(2)"),
+         "assigned transaction id": ({}, "SELECT pg_current_xact_id()"),
+         "serializable isolation": ({"isolation": "serializable"}, None),
+         "read-only transaction": ({"readonly": True}, None),
+         "stronger table lock": ({}, "LOCK TABLE public.s19_probe IN SHARE MODE")}
+SET_STATE = "UPDATE change_ledger.lifecycle_fences SET state=$3 WHERE tenant_id=$1 AND company_id=$2"
+
+
+async def _probe_table(w, login=None):
+    await w.admin.execute("CREATE TABLE public.s19_probe(x int)")
+    if login:
+        await w.admin.execute(f"GRANT UPDATE ON public.s19_probe TO {login}")
+
+
+async def _lifecycle_refusals(w, refuse):
+    """RECOVERING, NOT_READY and a missing row; the row is restored afterwards."""
+    for state in ("RECOVERING", "NOT_READY"):
+        await w.admin.execute(SET_STATE, *SCOPE, state)
+        await refuse(state)
+    row = await w.admin.fetchval(
+        "SELECT to_jsonb(f) FROM change_ledger.lifecycle_fences f WHERE tenant_id=$1 AND company_id=$2", *SCOPE)
+    await w.admin.execute("DELETE FROM change_ledger.lifecycle_fences WHERE tenant_id=$1 AND company_id=$2", *SCOPE)
+    await refuse("missing row")
+    await w.admin.execute("INSERT INTO change_ledger.lifecycle_fences SELECT * FROM "
+                          "jsonb_populate_record(NULL::change_ledger.lifecycle_fences,$1::jsonb)", row)
+    await w.admin.execute(SET_STATE, *SCOPE, "READY")
 
 
 @pytest.mark.parametrize("name", ["release_claim", "cancel_permit", "release_hold"])
 async def test_entry_refuses_dirty_transaction_and_recovering_scope_then_succeeds(world, name):  # noqa: F811
     w = world
     login, sql, args, expected = await _entry(w, name)
+    await _probe_table(w, login)
     conn = w.conns[login]
     before = await w.snapshot()
-    for label, dirty in DIRTY.items():
+    for label, (options, dirty) in DIRTY.items():
         with pytest.raises(asyncpg.PostgresError) as refusal:
-            async with conn.transaction():
+            async with conn.transaction(**options):
                 await conn.fetchval("SELECT change_ledger.set_scope($1,$2)", *SCOPE)
-                await conn.fetchval(dirty)
+                if dirty:
+                    await conn.execute(dirty)
                 await conn.fetchval(sql, *SCOPE, *args)
         await conn.execute("SELECT pg_advisory_unlock_all()")
         assert str(refusal.value) == "MUTATION_TRANSACTION_INVALID", (label, str(refusal.value))
         assert await w.snapshot() == before, label
-    state = "UPDATE change_ledger.lifecycle_fences SET state=$3 WHERE tenant_id=$1 AND company_id=$2"
-    await w.admin.execute(state, *SCOPE, "RECOVERING")
-    await w.refused("LIFECYCLE_NOT_READY", f"{name} while recovering", login, sql, *SCOPE, *args, scope=SCOPE)
-    await w.admin.execute(state, *SCOPE, "READY")
+
+    async def refuse(label):
+        await w.refused("LIFECYCLE_NOT_READY", f"{name} {label}", login, sql, *SCOPE, *args, scope=SCOPE)
+
+    await _lifecycle_refusals(w, refuse)
     got = await w.run(login, sql, *SCOPE, *args, scope=SCOPE)       # positive twin on the same state
     assert got == expected if expected is not None else got is not None
 
@@ -269,22 +320,165 @@ async def test_retry_verify_wrapper_still_refuses_dirty_and_recovering(world):  
     cid = await _approved(w, CELL)
     args = (*SCOPE, cid, None, None, None)
     admin = w.admin
+    await _probe_table(w)
 
-    async def refused(code, dirty=None):
+    async def refused(code, label, options, dirty):
         with pytest.raises(asyncpg.PostgresError) as refusal:
-            async with admin.transaction():
+            async with admin.transaction(**options):
                 await admin.fetchval("SELECT change_ledger.set_scope($1,$2)", *SCOPE)
                 if dirty:
-                    await admin.fetchval(dirty)
+                    await admin.execute(dirty)
                 await admin.fetchval(call("retry_verify_v1", 4), *args)
         await admin.execute("SELECT pg_advisory_unlock_all()")
-        assert str(refusal.value) == code
+        assert str(refusal.value) == code, (label, str(refusal.value))
 
-    for dirty in DIRTY.values():
-        await refused("MUTATION_TRANSACTION_INVALID", dirty)
-    state = "UPDATE change_ledger.lifecycle_fences SET state=$3 WHERE tenant_id=$1 AND company_id=$2"
-    await admin.execute(state, *SCOPE, "RECOVERING")
-    await refused("LIFECYCLE_NOT_READY")
+    for label, (options, dirty) in DIRTY.items():
+        await refused("MUTATION_TRANSACTION_INVALID", label, options, dirty)
+    await _lifecycle_refusals(w, lambda label: refused("LIFECYCLE_NOT_READY", label, {}, None))
+
+
+# ================================================================ wrong caller, same company
+@pytest.mark.parametrize("name", ["release_hold", "cancel_permit", "release_claim"])
+async def test_wrong_caller_is_refused_and_changes_nothing(world, name):  # noqa: F811
+    w = world
+    _login, sql, args, _expected = await _entry(w, name)
+    before = await w.snapshot()
+    if name == "release_claim":          # another requester of the same company
+        other = "s19_req_second"
+        password = secrets.token_hex(16)
+        await w.admin.execute(f"CREATE ROLE {other} LOGIN PASSWORD '{password}'")
+        await w.admin.execute(f"GRANT requester_role TO {other}")
+        await w.admin.execute("SELECT change_ledger.add_role_scope($1,$2,$3)", other, *SCOPE)
+        await w.admin.execute(
+            "INSERT INTO change_ledger.principals(tenant_id,company_id,principal,person_id,capabilities) "
+            "VALUES($1,$2,$3,'person-second',ARRAY['requester'])", *SCOPE, other)
+        w.conns[other] = await asyncpg.connect(w.db.dsn, user=other, password=password, database=w.db.name)
+        before = await w.snapshot()
+        await w.refused("NOT_ENTITLED", "release_claim by another requester", other, sql, *SCOPE, *args, scope=SCOPE)
+    else:                                # the requester has no EXECUTE on an operator or worker entry
+        with pytest.raises(asyncpg.InsufficientPrivilegeError) as refusal:
+            await w.run(actor("req", SCOPE), sql, *SCOPE, *args, scope=SCOPE)
+        assert (refusal.value.sqlstate, str(refusal.value)) == ("42501", f"permission denied for function {name}")
+    assert await w.snapshot() == before
+
+
+# ================================================================ state guards that must survive 040
+async def _dispatched(w):
+    cid, token, gen = await _permitted(w)
+    await _as(w, SCOPE, actor("wri", SCOPE), "verify_dispatch_payload", cid, gen,
+              canonical_json(payload_of(org_of(CELL))))
+    writer, instance = pw_login(CELL), str(uuid.uuid4())
+    role = {"scope": SCOPE, "forged": SCOPE, "set_role": "business_ai_private_writer"}
+    state = json.loads(await w.run(
+        writer, "SELECT to_jsonb(change_ledger.private_writer_startup_recovery_state_v1($1))", instance, **role))
+    call_id = await w.admin.fetchval("SELECT call_id FROM change_ledger.dispatch_permits WHERE change_id=$1", cid)
+    identity = await _m039_admission_identity(L(w.db), cid, call_id)
+    identity["change_id"], identity["call_id"] = str(identity["change_id"]), str(identity["call_id"])
+    decision = json.loads(await w.run(
+        writer, "SELECT to_jsonb(change_ledger.private_writer_admit_v1("
+        "jsonb_populate_record(NULL::change_ledger.private_writer_identity_v1,$1::jsonb),$2::text,$3::bigint))",
+        json.dumps(identity), instance, int(state["service_epoch"]), **role))
+    assert decision["newly_admitted"] is True, decision
+    return cid, token, gen
+
+
+async def test_cancel_permit_after_dispatch_cancels_nothing(world):  # noqa: F811
+    w = world
+    cid, _token, gen = await _dispatched(w)
+    before = await w.snapshot()
+    for kind in ("wrk", "ops"):
+        assert await _as(w, SCOPE, actor(kind, SCOPE), "cancel_permit", cid, gen) is False
+        assert await w.snapshot() == before
+    assert await _record(w, cid) == ("CLAIMED", "APPLYING", "DISPATCHED")
+    assert await _resources(w, cid) == HELD
+
+
+async def test_release_claim_after_apply_began_releases_nothing(world):  # noqa: F811
+    """T5x is from CLAIMED only. The function reports the token state instead of raising (027 release_claim_v1:
+    'IF tok.state<>ISSUED THEN RETURN tok.state'); no contract document gives that return value."""
+    w = world
+    cid, token, _gen = await _permitted(w)
+    before = await w.snapshot()
+    assert await _as(w, SCOPE, actor("req", SCOPE), "release_claim", token) == "CONSUMED"
+    assert await w.snapshot() == before
+    assert await _resources(w, cid) == HELD
+
+
+async def test_release_hold_needs_its_checkpoint_or_completion_proof(world):  # noqa: F811
+    w = world
+    ops, wrk = actor("ops", SCOPE), actor("wrk", SCOPE)
+    accepted = json.dumps({"store_accepted": True})
+    hold_of = "SELECT hold_id FROM change_ledger.holds WHERE cause=$1 AND released_at IS NULL"
+    release = call("release_hold", 2)
+
+    async def refused(code, label, hold, evidence):
+        await w.refused(code, label, ops, release, *SCOPE, hold, evidence, scope=SCOPE)
+
+    await _approved(w, CELL)                               # the ledger needs a head before it can be retained
+    await _checkpoint(w)                                   # a checkpoint OLDER than the hold must not count
+    await _as(w, SCOPE, wrk, "declare_anchor_gap", FP[CELL], json.dumps({"source": "guard"}))
+    gap = await w.admin.fetchval(hold_of, "ANCHOR_GAP")
+    await refused("COMPLETION_PROOF_MISSING", "anchor gap without evidence", gap, None)
+    await refused("CHECKPOINT_UNAVAILABLE", "anchor gap, store not accepted", gap, json.dumps({}))
+    await refused("CHECKPOINT_UNAVAILABLE", "anchor gap, no checkpoint since the hold", gap, accepted)
+
+    await _as(w, SCOPE, wrk, "declare_unclean_restart", FP[SIBLING], json.dumps({"source": "guard"}))
+    unclean = await w.admin.fetchval(hold_of, "RLC_UNCLEAN")
+    await refused("COMPLETION_PROOF_MISSING", "unclean restart without resume proof", unclean, accepted)
+
+    ownership = uuid.uuid4()             # arranged directly: no runtime call opens this cause without a dispatch
+    await w.admin.execute("INSERT INTO change_ledger.holds(hold_id,tenant_id,company_id,base_fingerprint,cause) "
+                          "VALUES($1,$2,$3,$4,'CALL_OWNERSHIP')", ownership, *SCOPE, FP[CELL])
+    await refused("COMPLETION_PROOF_MISSING", "call ownership", ownership, accepted)
+
+    await _checkpoint(w)                                   # positive twin for the checkpoint condition
+    assert await _as(w, SCOPE, ops, "release_hold", gap, accepted) is not None
+
+
+# ================================================================ migration 040 refuses what it did not expect
+async def test_040_refuses_altered_bodies_and_exposed_implementations_without_any_change(monkeypatch):
+    entries = {"release_hold": "text,text,uuid,jsonb", "retry_verify": "text,text,uuid,uuid,uuid,uuid",
+               "release_claim": "text,text,uuid", "cancel_permit": "text,text,uuid,bigint"}
+    functions = ("SELECT string_agg(p.oid::regprocedure::text||p.prosrc||coalesce(p.proacl::text,'')||p.proowner::text,"
+                 " E'\\n' ORDER BY p.oid::regprocedure::text) FROM pg_proc p JOIN pg_namespace n "
+                 "ON n.oid=p.pronamespace WHERE n.nspname='change_ledger'")
+    recorded = "SELECT count(*) FROM living.schema_migrations WHERE version='040'"
+    raw = next(MIGRATIONS.glob("040_*.sql")).read_bytes()
+    async with owned_database(monkeypatch) as db:
+        conn = db.conn
+        await migrate(conn, 39)
+        await conn.execute("SELECT set_config('living.migration_checksum',$1,false)",
+                           hashlib.sha256(raw).hexdigest())
+        clean = await conn.fetchval(functions)
+
+        async def refused(error, tamper, restore):
+            await conn.execute(tamper)
+            tampered = await conn.fetchval(functions)
+            assert tampered != clean, tamper[:80]
+            with pytest.raises(asyncpg.RaiseError) as refusal:
+                await conn.execute(raw.decode("utf-8"))
+            await conn.execute("ROLLBACK")                  # the file opens its own transaction
+            assert str(refusal.value) == error
+            assert await conn.fetchval(functions) == tampered, error
+            assert await conn.fetchval(recorded) == 0, error
+            await conn.execute(restore)
+
+        # cancel_permit is the LAST entry of 040, so its refusal must also roll back the three edits before it
+        for name, args in entries.items():
+            for suffix, code in (("_pre_recovery_guard_v1", "RECOVERY_GUARD_IMPLEMENTATION_UNEXPECTED"),
+                                 ("_v1", "RECOVERY_GUARD_WRAPPER_UNEXPECTED")):
+                definition = await conn.fetchval(
+                    "SELECT pg_get_functiondef($1::regprocedure)", f"change_ledger.{name}{suffix}({args})")
+                altered, edits = re.subn(r"\bBEGIN\b", "BEGIN\n -- altered by the test\n", definition, count=1)
+                assert edits == 1, (name, suffix)
+                await refused(f"{code}: {name}", altered, definition)
+            inner = f"change_ledger.{name}_pre_recovery_guard_v1({args})"
+            await refused(f"RECOVERY_GUARD_IMPLEMENTATION_EXPOSED: {name}",
+                          f"GRANT EXECUTE ON FUNCTION {inner} TO operator_role",
+                          f"REVOKE EXECUTE ON FUNCTION {inner} FROM operator_role")
+        # positive control: with every tamper undone the same file applies and is recorded
+        await conn.execute(raw.decode("utf-8"))
+        assert await conn.fetchval(recorded) == 1
 
 
 # ================================================================ concurrency, rollback, reapplication
