@@ -1,7 +1,7 @@
 # Phase 2 operator backlog
 
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
-Only items that engineering cannot close without the operator. G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
+Items that engineering cannot close without the operator, and engineering follow-ups that say "no operator action is needed". G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
 ## Open - S19-01 manifest builder follow-ups from the closeout review (2026-12-31)
 

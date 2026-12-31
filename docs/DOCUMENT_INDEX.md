@@ -17,7 +17,8 @@ evidence limits and do not imply that every unique branch delta has been
 semantically cleared.
 
 The initial project-document reconciliation recorded 107/112 baseline tasks as
-`ACCEPTED_BOUNDED`. As of 2026-11-23, the live 119-task registry records 115/119
+`ACCEPTED_BOUNDED`. The 2026-11-23 snapshot, taken before S17-06 was accepted on
+2026-11-25, had 119 tasks (the live ledger has grown since) and recorded 115/119
 project-document acceptances, one superseded task outside ERP_MCP scope, and
 57/119 native-harness completions; these are separate measures. The remaining
 ERP_MCP product obligations are FIN-S1.2 (deferred to final project verification)
