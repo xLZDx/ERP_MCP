@@ -3,6 +3,12 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Only items that engineering cannot close without the operator. G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
+## Open - S19-01 manifest builder follow-ups from the closeout review (2026-12-31)
+
+- Owner: engineering; no operator action is needed. Source: code-reviewer on the S19/RBF closeout (`core/DECISION_LOG.md`, 2026-12-31).
+- Junction containment: `_output_path` in `scripts/assemble_s19_exact_head_manifest.py` does not require the resolved target to stay under the repository root, so a Windows junction at `reports/evidence/sprints` could redirect the manifest outside it. Reachable only by someone who can already change the checkout.
+- Schema drift: `tests/phase2/test_s19_exact_head_manifest.py` does not validate a generated manifest against `governance/schemas/S19_EXACT_HEAD_MANIFEST.schema.json`.
+
 ## Fixed — lane gateway restart on the merged OBS-FIX code and the hidden taskkill failure (2026-12-11, follow-up fixed in sprint OBS-SMALL)
 
 - Resolved 2026-12-11: the operator stopped the old listener (pid 29248, started 2026-12-10 01:37:31) from an elevated prompt and ran `ERP_MCP_Lane_Autostart`. The new listener (pid 25332) started at 2026-12-11 15:57:46 from the checkout at `26b94766`, which contains PR 83. Evidence: `core/DECISION_LOG.md`, OBS-RESTART-01. The engineering follow-up below was fixed later in sprint OBS-SMALL. The history below is kept as found: the "Why the operator" and "Action" bullets describe the state before the restart.
