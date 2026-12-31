@@ -58,7 +58,7 @@ from test_s19_boundary_scope_sql import (
 
 from business_ai_gateway.phase2.change import canonical_json
 from business_ai_gateway.phase2.change_ledger._common import LedgerError, Scope
-from business_ai_gateway.phase2.change_ledger.sql_ledger import SqlChangeLedger
+from business_ai_gateway.phase2.change_ledger.sql_ledger import _PRIVATE_WRITER_SPEC, SPEC, SqlChangeLedger
 
 pytestmark = pytest.mark.integration
 
@@ -132,10 +132,11 @@ FREED = {"target_locks": 0, "key_locks": 0, "leases": 0, "reservation": "RELEASE
 
 
 # ================================================================ success paths
-async def test_release_claim_frees_every_resource_once(world):  # noqa: F811
+@pytest.mark.parametrize("caller", ["req", "wrk"])          # wrk is the sweep caller (S12 draft, operations table)
+async def test_release_claim_frees_every_resource_once(world, caller):  # noqa: F811
     w = world
     cid, token, _gen = await _claimed(w)
-    req = actor("req", SCOPE)
+    req = actor(caller, SCOPE)
     assert await _resources(w, cid) == HELD
     assert await _as(w, SCOPE, req, "release_claim", token) == "SUPERSEDED"
     assert await _resources(w, cid) == FREED
@@ -264,6 +265,7 @@ DIRTY = {"xact advisory lock": ({}, "SELECT pg_advisory_xact_lock(1)"),
          "session advisory lock": ({}, "SELECT pg_advisory_lock(2)"),
          "assigned transaction id": ({}, "SELECT pg_current_xact_id()"),
          "serializable isolation": ({"isolation": "serializable"}, None),
+         "repeatable read isolation": ({"isolation": "repeatable_read"}, None),
          "read-only transaction": ({"readonly": True}, None),
          "stronger table lock": ({}, "LOCK TABLE public.s19_probe IN SHARE MODE")}
 SET_STATE = "UPDATE change_ledger.lifecycle_fences SET state=$3 WHERE tenant_id=$1 AND company_id=$2"
@@ -360,6 +362,97 @@ async def test_wrong_caller_is_refused_and_changes_nothing(world, name):  # noqa
             await w.run(actor("req", SCOPE), sql, *SCOPE, *args, scope=SCOPE)
         assert (refusal.value.sqlstate, str(refusal.value)) == ("42501", f"permission denied for function {name}")
     assert await w.snapshot() == before
+
+
+# ================================================================ who may execute the repaired entries
+# 004_change_ledger.sql grants: release_claim to requester_role (:1422) and worker_role (:1448); release_hold to
+# operator_role (:1430); cancel_permit to worker_role (:1449) and operator_role (:1452). 027 replaces the bodies
+# with CREATE OR REPLACE, which keeps those grants.
+GRANTED = {"release_claim": ("text,text,uuid", {"requester_role", "worker_role"}),
+           "release_hold": ("text,text,uuid,jsonb", {"operator_role"}),
+           "cancel_permit": ("text,text,uuid,bigint", {"worker_role", "operator_role"})}
+ADAPTER_ROLE = {"requester": "requester_role", "worker": "worker_role", "operator": "operator_role"}
+
+
+async def test_exactly_the_migrated_roles_may_execute_each_repaired_entry(world):  # noqa: F811
+    w = world
+    for name, (args, roles) in GRANTED.items():
+        signature = f"change_ledger.{name}({args})"
+        grantees = {r[0] for r in await w.admin.fetch(
+            "SELECT CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE a.grantee::regrole::text END FROM pg_proc p "
+            "CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a "
+            "WHERE p.oid=$1::regprocedure AND a.privilege_type='EXECUTE' AND a.grantee<>p.proowner", signature)}
+        assert grantees == roles, (name, grantees)
+        effective = {role for role in (*RUNTIME_ROLES, "public") if await w.admin.fetchval(
+            "SELECT has_function_privilege($1,$2,'EXECUTE')", role, signature)}
+        assert effective == roles, (name, effective)
+        for key, spec in ((name, SPEC[name]), (name + "_s13", _PRIVATE_WRITER_SPEC[name + "_s13"])):
+            assert {ADAPTER_ROLE[c] for c in spec.classes} == roles, key
+
+
+# ================================================================ cancel against dispatch admission
+@pytest.mark.parametrize("first", ["cancel", "admit"])
+async def test_cancel_permit_and_dispatch_admission_race_has_exactly_one_winner(world, first):  # noqa: F811
+    """S12 draft T6c: exactly one of the cancel and the dispatch succeeds. Both calls are in flight together: the
+    superuser holds the change record row, the first call is started and seen blocked, then the second."""
+    w = world
+    cid, _token, gen = await _permitted(w)
+    await _as(w, SCOPE, actor("wri", SCOPE), "verify_dispatch_payload", cid, gen,
+              canonical_json(payload_of(org_of(CELL))))
+    writer, canceller, instance = pw_login(CELL), actor("wrk", SCOPE), str(uuid.uuid4())
+    role = "business_ai_private_writer"
+    state = json.loads(await w.run(
+        writer, "SELECT to_jsonb(change_ledger.private_writer_startup_recovery_state_v1($1))", instance,
+        scope=SCOPE, forged=SCOPE, set_role=role))
+    call_id = await w.admin.fetchval("SELECT call_id FROM change_ledger.dispatch_permits WHERE change_id=$1", cid)
+    identity = await _m039_admission_identity(L(w.db), cid, call_id)
+    identity["change_id"], identity["call_id"] = str(identity["change_id"]), str(identity["call_id"])
+
+    async def cancel():
+        return await w.run(canceller, call("cancel_permit", 2), *SCOPE, cid, gen, scope=SCOPE)
+
+    async def admit():
+        return json.loads(await w.run(
+            writer, "SELECT to_jsonb(change_ledger.private_writer_admit_v1("
+            "jsonb_populate_record(NULL::change_ledger.private_writer_identity_v1,$1::jsonb),$2::text,$3::bigint))",
+            json.dumps(identity), instance, int(state["service_epoch"]), scope=SCOPE, forged=SCOPE, set_role=role))
+
+    order = [("cancel", cancel), ("admit", admit)] if first == "cancel" else [("admit", admit), ("cancel", cancel)]
+    watcher = await w.db.connect()
+    tasks = {}
+    try:
+        gate = w.admin.transaction()
+        await gate.start()
+        await w.admin.execute("SELECT 1 FROM change_ledger.records WHERE change_id=$1 FOR UPDATE", cid)
+        for count, (label, function) in enumerate(order, start=1):
+            tasks[label] = asyncio.create_task(function())
+            for _ in range(600):
+                blocked = await watcher.fetchval(
+                    "SELECT count(*) FROM pg_stat_activity WHERE datname=$1 AND usename=ANY($2::text[]) "
+                    "AND wait_event_type='Lock'", w.db.name, [writer, canceller])
+                if blocked == count:
+                    break
+                await asyncio.sleep(0.05)
+            assert blocked == count, (label, blocked)
+        await gate.commit()
+        results = dict(zip(tasks, await asyncio.wait_for(
+            asyncio.gather(*tasks.values(), return_exceptions=True), 60)))
+    finally:
+        await watcher.close()
+    cancelled = results["cancel"] is True
+    admitted = isinstance(results["admit"], dict) and results["admit"]["newly_admitted"] is True
+    print(f"\nS13 040 race first={first}: cancel={results['cancel']!r} admitted={admitted}")
+    assert cancelled != admitted, results
+    attempts = await w.admin.fetchval("SELECT count(*) FROM change_ledger.dispatch_attempts")
+    if cancelled:
+        assert attempts == 0 and await _events(w, "DISPATCHED") == []
+        assert await _record(w, cid) == ("APPROVED", "NOT_STARTED", "CANCELLED_UNDISPATCHED")
+        assert await _resources(w, cid) == FREED
+    else:
+        assert results["cancel"] is False or isinstance(results["cancel"], asyncpg.PostgresError), results
+        assert attempts == 1 and await _events(w, "PERMIT_CANCELLED") == []
+        assert await _record(w, cid) == ("CLAIMED", "APPLYING", "DISPATCHED")
+        assert await _resources(w, cid) == HELD
 
 
 # ================================================================ state guards that must survive 040
@@ -476,6 +569,12 @@ async def test_040_refuses_altered_bodies_and_exposed_implementations_without_an
             await refused(f"RECOVERY_GUARD_IMPLEMENTATION_EXPOSED: {name}",
                           f"GRANT EXECUTE ON FUNCTION {inner} TO operator_role",
                           f"REVOKE EXECUTE ON FUNCTION {inner} FROM operator_role")
+        for name, args in entries.items():
+            for suffix in ("_pre_recovery_guard_v1", "_v1"):
+                gone = f"change_ledger.{name}{suffix}"
+                await refused(f"RECOVERY_GUARD_FUNCTION_MISSING: {name}",
+                              f"ALTER FUNCTION {gone}({args}) RENAME TO s19_hidden",
+                              f"ALTER FUNCTION change_ledger.s19_hidden({args}) RENAME TO {name}{suffix}")
         # positive control: with every tamper undone the same file applies and is recorded
         await conn.execute(raw.decode("utf-8"))
         assert await conn.fetchval(recorded) == 1

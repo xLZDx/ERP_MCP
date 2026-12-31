@@ -267,6 +267,14 @@ async def world(monkeypatch):
                 conn.terminate()
 
 
+async def keep_permits_live(admin):
+    """A permit lives 60 seconds; a long matrix run would expire it, and an expired permit is refused at admission
+    with CALL_IDENTITY_CONFLICT, the same code as a wrong identity. The SUPERUSER moves the expiry forward so that
+    the identity is the only thing under test."""
+    await admin.execute("UPDATE change_ledger.dispatch_permits SET expires_at=clock_timestamp()+interval '10 minutes' "
+                        "WHERE state='PERMITTED'")
+
+
 def call(name, count):
     marks = ",".join(f"${i + 1}" for i in range(count + 2))
     return f"SELECT change_ledger.{name}({marks})"
@@ -465,6 +473,7 @@ async def test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds(
         assert await w.snapshot() == before, (label, "a refused admission changed rows")
         w.refusals += 1
 
+    await keep_permits_live(admin)
     for victim in CELLS:
         identity = st[victim]["identity"]
         for other in CELLS:
@@ -851,7 +860,7 @@ async def test_i15_payload_organization_must_match_the_record(world):
             canonical_json({"payload": payload, "target_version": "v1"}))
         await _as(w, scope, req, "propose", cid, kind, FP[cell], org, req, label, digest, "doc-" + label, "v1",
                   None, datetime.now(UTC) + timedelta(hours=1), None)
-        if kind == "CREATE_DRAFT":
+        if kind in ("CREATE_DRAFT", "UPDATE_DRAFT"):
             await _as(w, scope, req, "declare_business_key", cid, hashlib.sha256(label.encode()).hexdigest(),
                       None, None)
         await _as(w, scope, req, "declare_target_class", cid, "CLONE")
@@ -864,9 +873,11 @@ async def test_i15_payload_organization_must_match_the_record(world):
     approve = call("approve", 3)
     state = "SELECT authorization_state FROM change_ledger.records WHERE change_id=$1"
     digest_of_stored = "SELECT change_ledger.approval_digest($1)"
+    drafts = ("CREATE_DRAFT", "UPDATE_DRAFT")
     for label, payload in bad.items():
-        cid, nonce, text = await pending(label, "CREATE_DRAFT", payload)
-        await w.refused("SCOPE_MISMATCH", f"store {label}", req, store, *scope, cid, nonce, text, scope=scope)
+        for kind in drafts:
+            cid, nonce, text = await pending(f"{kind} {label}", kind, payload)
+            await w.refused("SCOPE_MISMATCH", f"store {kind} {label}", req, store, *scope, cid, nonce, text, scope=scope)
 
     async def arrange_as_superuser(cid, nonce, text):
         """No runtime call can store a mismatched envelope any more, so the SUPERUSER inserts the row, to show
@@ -889,7 +900,8 @@ async def test_i15_payload_organization_must_match_the_record(world):
     assert await w.admin.fetchval(state, cid) == "APPROVED"
 
     # positive twins on the runtime path: a matching draft, and the kinds that carry no payload
-    for label, kind, payload in (("match", "CREATE_DRAFT", good), ("post", "POST", None),
+    for label, kind, payload in (("match", "CREATE_DRAFT", good), ("update", "UPDATE_DRAFT", good),
+                                 ("post", "POST", None),
                                  ("unpost", "UNPOST", None)):
         cid, nonce, text = await pending(label, kind, payload)
         await _as(w, scope, req, "store_approval_text", cid, nonce, text)
@@ -921,9 +933,437 @@ async def test_041_changes_only_the_body_of_envelope_check_and_reapplies_as_a_no
         print(f"\nS19 041 envelope_check attributes: {after[0]}")
         assert after == before, (before, after)
         assert after[0]["prosecdef"] is True and "search_path=pg_catalog" in after[0]["config"]
-        assert new_body != old_body and "SCOPE_MISMATCH" in new_body
+        # exactly the 009 body plus the one block: nothing else moved
+        source = next(MIGRATIONS.glob("009_*.sql")).read_text(encoding="utf-8").replace("\r", "")
+        start = source.index("FUNCTION change_ledger.envelope_check(")
+        body_009 = source[source.index("$fn$", start) + 4:source.index("$fn$", source.index("$fn$", start) + 4)]
+        added = (" -- The payload is what reaches 1C, so its organization must be the one that was proposed and "
+                 "approved (I15).\n"
+                 " IF jsonb_typeof(p_env->'payload')='object'\n"
+                 "    AND p_env->'payload'->'organization_ref' IS DISTINCT FROM to_jsonb(p_rec.organization_ref) THEN\n"
+                 "  RAISE EXCEPTION 'SCOPE_MISMATCH' USING ERRCODE='P0001';\n"
+                 " END IF;\n")
+        old, new = old_body.replace("\r", ""), new_body.replace("\r", "")
+        assert old == body_009
+        cut = body_009.rindex("END ")
+        assert new == body_009[:cut] + added + body_009[cut:]
         await conn.execute("SELECT set_config('living.migration_checksum',$1,false)",     # consumed by each run
                            hashlib.sha256(raw).hexdigest())
         await conn.execute(raw.decode("utf-8"))
         assert [dict(r) for r in await conn.fetch(attributes)] == after
         assert await conn.fetchval(body) == new_body and await conn.fetchval(records) == recorded
+
+
+# ================================================================ I15: every entry the catalog grants
+RUNTIME_ROLES = ["requester_role", "approver_role", "operator_role", "writer_role", "worker_role", "auditor_role",
+                 "checkpoint_role", "business_ai_private_writer", "private_writer_evidence_ingest"]
+
+# Granted entries that are NOT probed across scopes, each with the reason.
+NOT_IN_MATRIX = {
+    "caller_role": "takes no argument; returns the session's own role name (004:61)",
+    "canonical_content_hash": "pure digest of its own argument; takes no scope and reads no table (007 grant)",
+    "checkpoint_payload": "pure text builder over its arguments; reads no table (014/015 signature payload)",
+    "event_hash_v2": "pure hash over its arguments; reads no table (011)",
+    "keyed_signature": "pure keyed hash over its arguments; reads no table (007)",
+    "private_writer_startup_recovery_state_v1": "takes no scope or object id; acts only on the service binding of "
+                                                "session_user (027:2335-2339)",
+    "t16_database_identity_v1": "takes no argument; identity of the database, global by design (031)",
+}
+
+# Probed across scopes, but the legitimate twin is NOT shown anywhere in this file, with the reason.
+TWIN_NOT_PROVEN = {
+    "anchor_gap_cosign": "needs a hold that carries an external head from a failed anchor check",
+    "approve_registry_change": "needs a second registered operator for the two-person change",
+    "attach_permit_signature": "needs a permit signature in the pre-S13 form",
+    "add_epoch_dependency": "no legitimate call was arranged for this legacy entry",
+    "claim_with_id_v1": "no legitimate call was arranged for the adapter's preallocated-token bridge",
+    "bind_duplicate_override": "needs a parked duplicate with a requested override",
+    "private_writer_attach_recovered_receipt_v1": "needs ingested writer evidence; no role may ingest it",
+    "private_writer_record_recovered_not_invoked_v1": "needs ingested writer evidence; cross-scope refusal does "
+                                                      "not reach the binding check",
+    "private_writer_record_recovered_terminal_v1": "needs ingested writer evidence",
+    "private_writer_record_terminal_v1": "needs ingested writer evidence",
+    "private_writer_record_verified_success_v1": "needs ingested writer evidence",
+    "record_dispatch_receipt": "needs a signed writer receipt",
+    "record_evidence": "needs a signed evidence record bound to a dispatched call",
+    "register_principal": "a single operator may not widen the registry (010); needs the two-person route",
+    "register_target": "same two-person rule (010)",
+    "register_verifier_key": "same two-person rule (010)",
+    "verify_inconclusive_v1": "needs an APPLIED change with a signed observation",
+    "witness_cosign_signed": "needs a signed completion proof of a dispatched change",
+}
+
+
+# entries of the catalog test whose legitimate twin is run by the lockstep test above
+# legitimate twins shown in test_s13_recovery_barrier_full_chain.py
+BARRIER_FILE_TWINS = {"private_writer_close_and_advance_v1", "private_writer_finish_barrier_v1"}
+LOCKSTEP_TWINS = {"approve", "claim", "declare_budget", "declare_business_key", "declare_target_class",
+                  "issue_approval_nonce", "observe_target", "propose", "record_checkpoint", "reject", "release_claim",
+                  "release_hold", "store_approval_text", "validate"}
+
+
+async def granted_entries(admin):
+    rows = await admin.fetch(
+        "SELECT DISTINCT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace, unnest($1::text[]) r "
+        "WHERE n.nspname='change_ledger' AND has_function_privilege(r,p.oid,'EXECUTE')", RUNTIME_ROLES)
+    return {r[0] for r in rows}
+
+
+async def _permitted_cell(w, cell):
+    """A claimed, begun and permitted (not yet dispatched) change with its ids."""
+    scope = cell[:2]
+    req, wrk, chk, kid = actor("req", scope), actor("wrk", scope), actor("chk", scope), signer(cell)
+    v = {"cell": cell, "cid": await _approved(w, cell), "call_id": uuid.uuid4(), "permit_id": uuid.uuid4()}
+    token = json.loads(await _as(w, scope, req, "claim", v["cid"], None, grant_id(scope), 1, False, False, row=True))
+    v["token"], v["gen"] = uuid.UUID(token["token_id"]), int(token["generation"])
+    await _as(w, scope, actor("wri", scope), "observe_target", v["token"], FP[cell], "CLONE")
+    await _as(w, scope, req, "change_ledger_begin_apply_v1", v["token"], v["call_id"], M039_WRITER_HOST, "sess",
+              row=True)
+    intent = json.loads(await _as(w, scope, wrk, "private_writer_dispatch_intent_for_call_v1", v["call_id"],
+                                  row=True))
+    v["intent"] = uuid.UUID(intent["dispatch_intent_id"])
+    head = json.loads(await _as(w, scope, chk, "ledger_head"))
+    at = datetime.now(UTC)
+    payload = await w.admin.fetchval("SELECT change_ledger.checkpoint_payload($1,$2,$3,$4,$5,$6,'REAL','sink-1')",
+                                     *scope, head["seq"], head["head_hash"], at, kid)
+    await _as(w, scope, chk, "record_checkpoint", head["seq"], head["head_hash"], "REAL", "sink-1", kid,
+              sign_hex(kid, payload), at, True)
+    v["head"] = head
+    cp = await w.admin.fetchval("SELECT max(seq) FROM change_ledger.checkpoints WHERE tenant_id=$1 AND company_id=$2",
+                                *scope)
+    digest = hashlib.sha256(f"{v['cid']}:{v['gen']}:{cp}".encode()).hexdigest()
+    v["permit_sig"] = sign_hex(kid, "change-ledger-permit|v1|" + digest)
+    await _as(w, scope, wrk, "private_writer_issue_permit_v1", v["cid"], v["gen"], v["intent"], v["permit_id"], kid,
+              KEY_VERSION, v["permit_sig"], row=True)
+    return v
+
+
+# own-scope answer of an entry that reports "nothing there" instead of raising: NULL and no row changed
+EMPTY = "<empty>"
+# the writer's identity entries that look the evidence up before the service binding (027:3392-3404), so a foreign
+# writer is refused there: the refusal does NOT show that the binding guard would have stopped it
+EVIDENCE_FIRST = {"private_writer_attach_recovered_receipt_v1", "private_writer_record_terminal_v1",
+                  "private_writer_record_recovered_not_invoked_v1", "private_writer_record_verified_success_v1"}
+
+
+def _entries():
+    """(function, argument count after tenant/company, caller, arguments(victim), own-scope expectation, twin).
+
+    own-scope expectation: a refusal code for a call inside the caller's own scope that names the victim's object,
+    or None when the entry takes no object id. twin: True = run here in a rolled-back transaction."""
+    soon = lambda: datetime.now(UTC) + timedelta(hours=1)           # noqa: E731
+    past = lambda: datetime.now(UTC) - timedelta(hours=1)           # noqa: E731
+    h, sig = "a" * 64, "0" * 128
+    payload = lambda v: canonical_json(payload_of(org_of(v["cell"])))  # noqa: E731
+    nf = "CHANGE_NOT_FOUND"
+    return [
+        ("add_epoch_dependency", 2, "req", lambda v: (v["cid"], "s19-key"), nf, False),
+        ("amount_consumed", 2, "ops", lambda v: ("doc1", grant_id(v["cell"][:2])), None, True),
+        ("anchor_gap_cosign", 2, "ops", lambda v: (v["hold"], "{}"), "BASE_HOLD", False),
+        ("approve", 3, "apr", lambda v: (v["pending"], v["nonce"], h), nf, False),
+        ("approve_registry_change", 2, "ops", lambda v: (v["registry"], h), nf, False),
+        ("attach_permit_signature", 4, "chk", lambda v: (v["cid"], v["gen"], signer(v["cell"]), sig), nf, False),
+        ("bind_duplicate_override", 2, "apr", lambda v: (v["pending"], h), nf, False),
+        ("budget_admin", 7, "ops", lambda v: (grant_id(v["cell"][:2]), "EUR", 1, 1, 1, past(), soon()),
+         "SCOPE_NOT_GRANTED", True),
+        ("budget_revoke", 1, "ops", lambda v: (grant_id(v["cell"][:2]),), "SCOPE_NOT_GRANTED", True),
+        ("budget_snapshot", 3, "ops", lambda v: (grant_id(v["cell"][:2]), 1, "EUR"), "BUDGET_EXCEEDED", True),
+        ("bump_epoch", 1, "ops", lambda v: ("s19-epoch",), None, True),
+        ("cancel_permit", 2, "wrk", lambda v: (v["cid"], v["gen"]), nf, True),
+        ("change_ledger_begin_apply_v1", 4, "req", lambda v: (v["token"], v["call_id"], M039_WRITER_HOST, "sess"),
+         nf, True),
+        ("check_anchor", 2, "wrk", lambda v: (v["head"]["seq"], v["head"]["head_hash"]), None, True),
+        ("claim", 6, "req", lambda v: (v["cid"], None, grant_id(v["cell"][:2]), 1, False, False), nf, False),
+        ("claim_with_id_v1", 7, "req",
+         lambda v: (v["cid"], None, grant_id(v["cell"][:2]), 1, False, False, uuid.uuid4()), nf, False),
+        ("declare_anchor_gap", 2, "wrk", lambda v: (FP[v["cell"]], "{}"), "TARGET_REJECTED", True),
+        ("declare_budget", 6, "req", lambda v: (v["cid"], grant_id(v["cell"][:2]), "EUR", 1, False, False), nf, False),
+        ("declare_business_key", 4, "req", lambda v: (v["cid"], h, None, None), nf, False),
+        ("declare_target_class", 2, "req", lambda v: (v["cid"], "CLONE"), nf, False),
+        ("declare_unclean_restart", 2, "wrk", lambda v: (FP[v["cell"]], "{}"), "TARGET_REJECTED", True),
+        ("enforce_registry", 0, "ops", lambda v: (), None, True),
+        ("issue_approval_nonce", 1, "apr", lambda v: (v["pending"],), nf, False),
+        ("kill_switch", 1, "ops", lambda v: ("STOP_ADMIT",), None, True),
+        ("ledger_head", 0, "chk", lambda v: (), None, True),
+        ("lifecycle_checkpoint_suffix", 3, "aud", lambda v: (v["head"]["seq"], v["head"]["head_hash"], 10),
+         None, True),
+        ("lifecycle_permit_epoch", 2, "wrk", lambda v: (v["cid"], v["gen"]), EMPTY, True),
+        ("lifecycle_status", 0, "aud", lambda v: (), None, True),
+        ("list_inflight", 2, "aud", lambda v: (10, 0), None, True),
+        ("observe_target", 3, "wri", lambda v: (v["token"], FP[v["cell"]], "CLONE"), nf, False),
+        ("operator_status", 1, "aud", lambda v: (v["cid"],), nf, True),
+        ("private_writer_dispatch_intent_for_call_v1", 1, "wrk", lambda v: (v["call_id"],), "NOT_ENTITLED", True),
+        ("private_writer_issue_permit_v1", 7, "wrk",
+         lambda v: (v["cid"], v["gen"], v["intent"], v["permit_id"], signer(v["cell"]), KEY_VERSION, v["permit_sig"]),
+         "PERMIT_MISSING", True),
+        ("private_writer_permit_binding_for_intent_v1", 1, "wrk", lambda v: (v["intent"],), EMPTY, True),
+        ("propose", 12, "req", lambda v: (uuid.uuid4(), "CREATE_DRAFT", FP[v["cell"]], org_of(v["cell"]),
+                                          "{caller}", "s19-cat", h, "doc-cat", "v1", None, soon(), None),
+         "TARGET_REJECTED", False),
+        ("propose_registry_change", 2, "ops", lambda v: ("PRINCIPAL", v["registry_params"]), None, True),
+        ("read_approval_text", 1, "apr", lambda v: (v["cid"],), nf, True),
+        ("read_evidence", 1, "aud", lambda v: (v["cid"],), nf, True),
+        ("read_status", 1, "aud", lambda v: (v["cid"],), nf, True),
+        ("record_checkpoint", 8, "chk",
+         lambda v: (v["head"]["seq"], v["head"]["head_hash"], "REAL", "sink-1", signer(v["cell"]), sig,
+                    datetime.now(UTC), True), "CHECKPOINT_UNAVAILABLE", False),
+        ("record_dispatch_receipt", 6, "wri",
+         lambda v: (v["cid"], v["gen"], signer(v["cell"]), h, "v2", sig), nf, False),
+        ("record_dispatch_receipt", 7, "wri",
+         lambda v: (v["cid"], v["gen"], signer(v["cell"]), h, "v2", sig, uuid.uuid4()), nf, False),
+        ("record_evidence", 10, "wri",
+         lambda v: (v["cid"], "OBSERVATION", h, datetime.now(UTC), "{}", signer(v["cell"]), h, sig, v["gen"],
+                    v["call_id"]), "NOT_ENTITLED", False),
+        ("register_principal", 4, "ops", lambda v: ("s19-new", "s19-person", ["requester"], True), None, False),
+        ("register_target", 5, "ops", lambda v: (h, "org-1", "DISPOSABLE_CLONE", "ACTIVE", None), None, False),
+        ("register_verifier_key", 3, "ops", lambda v: ("s19-new-key", "checkpoint_role", h), None, False),
+        ("reject", 2, "apr", lambda v: (v["pending"], v["nonce"]), nf, False),
+        ("release_claim", 1, "req", lambda v: (v["token"],), nf, False),
+        ("release_hold", 2, "ops", lambda v: (v["hold"], '{"store_accepted": true}'), "BASE_HOLD", False),
+        ("renew_writer_lease", 3, "wri", lambda v: (v["cid"], v["gen"], 300), nf, True),
+        ("require_dispatch_receipt", 2, "wri", lambda v: (v["cid"], v["gen"]), nf, True),
+        ("revoke_change", 2, "ops", lambda v: (v["cid"], "SESSION_REVOKED"), nf, True),
+        ("revoke_verifier_key", 1, "ops", lambda v: (signer(v["cell"]),), EMPTY, True),
+        ("set_scope", 0, "aud", lambda v: (), None, True),
+        ("set_sweep_policy", 1, "ops", lambda v: ("{}",), None, True),
+        ("store_approval_text", 3, "req", lambda v: (v["pending"], v["nonce"], "{}"), nf, False),
+        ("validate", 1, "req", lambda v: (v["pending"],), nf, False),
+        ("verify_chain", 0, "aud", lambda v: (), None, True),
+        ("verify_dispatch_payload", 3, "wri", lambda v: (v["cid"], v["gen"], payload(v)), nf, True),
+        ("verify_dispatch_payload", 4, "wri", lambda v: (v["cid"], v["gen"], payload(v), uuid.uuid4()), nf, True),
+        ("verify_inconclusive_v1", 2, "wrk", lambda v: (v["cid"], uuid.uuid4()), nf, False),
+        ("witness_cosign_signed", 2, "ops", lambda v: (v["cid"], uuid.uuid4()), nf, False),
+    ]
+
+
+WRITER_IDENTITY = {        # function -> (extra argument placeholders after the identity, extra arguments)
+    "private_writer_admit_v1": ("$2::text,$3::bigint", lambda x: x["serving"]),
+    "private_writer_lookup_v1": ("", lambda x: ()),
+    "private_writer_mark_invoking_v1": ("$2::uuid,$3::text,$4::bigint", lambda x: (x["cas"], *x["serving"])),
+    "private_writer_begin_com_entry_v1": ("$2::uuid,$3::text,$4::bigint", lambda x: (x["cas"], *x["serving"])),
+    "private_writer_record_terminal_v1": ("$2::uuid,$3::text,$4::text",
+                                          lambda x: (x["cas"], x["serving"][0], "ref")),
+    "private_writer_attach_recovered_receipt_v1": (
+        "$2::uuid,$3::text,$4::bigint,$5::text,$6::text",
+        lambda x: (x["cas"], *x["serving"], x["serving"][0], "ref")),
+    "private_writer_record_verified_success_v1": (
+        "$2::uuid,$3::text,$4::bigint,$5::text,$6::text,$7::text",
+        lambda x: (x["cas"], *x["serving"], "r", "o", "c")),
+    "private_writer_record_recovered_not_invoked_v1": (
+        "$2::uuid,$3::text,$4::bigint,$5::text", lambda x: (x["cas"], *x["serving"], "r")),
+    "private_writer_record_recovered_terminal_v1": (
+        "$2::uuid,$3::text,$4::bigint,$5::text,$6::text,$7::text,$8::text,$9::uuid",
+        lambda x: (x["cas"], *x["serving"], "o", "c", "h", "a", uuid.uuid4())),
+}
+# other private-writer entries probed below
+WRITER_OTHER = {"private_writer_close_and_advance_v1", "private_writer_finish_barrier_v1",
+                "private_writer_lookup_barrier_v1"}
+SPECIAL = {"row_in_scope", "requested_by_caller"}
+
+
+async def test_i15_every_granted_entry_is_refused_across_scopes(world):
+    """Coverage comes from the live catalog: a newly granted change_ledger function fails this test until it is
+    probed here or listed in NOT_IN_MATRIX. Forged scope is tried for every entry that takes a scope; entries that
+    take an object id are also called inside the caller's own scope naming the victim's object. Victims: one
+    company of each tenant and company id (base-1 of each scope).
+
+    Own-scope refusal codes: CHANGE_NOT_FOUND follows CHANGE_RECORD_403.md:57; the others are what the SQL does
+    and have NO contract source. Legitimate twins: True entries here (rolled back), the others in the lockstep
+    test above, except those listed in TWIN_NOT_PROVEN."""
+    w, admin = world, world.admin
+    entries = _entries()
+    covered = {e[0] for e in entries} | set(WRITER_IDENTITY) | WRITER_OTHER | SPECIAL
+    granted = await granted_entries(admin)
+    without_twin = {e[0] for e in entries if not e[5]} | {"private_writer_close_and_advance_v1"} | EVIDENCE_FIRST \
+        | {"private_writer_record_recovered_terminal_v1"}
+    elsewhere = LOCKSTEP_TWINS | BARRIER_FILE_TWINS
+    assert without_twin - elsewhere == set(TWIN_NOT_PROVEN), sorted((without_twin - elsewhere) ^ set(TWIN_NOT_PROVEN))
+    assert not covered & set(NOT_IN_MATRIX)
+    assert granted == covered | set(NOT_IN_MATRIX), {"granted but not listed": sorted(granted - covered
+                                                     - set(NOT_IN_MATRIX)),
+                                                     "listed but not granted": sorted((covered | set(NOT_IN_MATRIX))
+                                                                                      - granted)}
+    overloads = await admin.fetch(
+        "SELECT DISTINCT p.proname, p.pronargs FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace, "
+        "unnest($1::text[]) r WHERE n.nspname='change_ledger' AND has_function_privilege(r,p.oid,'EXECUTE')",
+        RUNTIME_ROLES)
+    probed = {(e[0], e[1] + 2) for e in entries}
+    unprobed = {(r[0], r[1]) for r in overloads if r[0] in {e[0] for e in entries} and r[0] != "set_scope"} - probed
+    assert not unprobed, f"granted overloads not probed: {sorted(unprobed)}"
+
+    victims = {}
+    for scope in SCOPES:
+        cell, sibling = (*scope, BASE_NAMES[0]), (*scope, BASE_NAMES[1])
+        v = await _permitted_cell(w, cell)
+        v["pending"] = await _validated(w, sibling, request="req-pending", target="doc-pending",
+                                        key=hashlib.sha256(b"pending").hexdigest())
+        v["nonce"] = await _as(w, scope, actor("apr", scope), "issue_approval_nonce", v["pending"])
+        v["approved"] = await _approved(w, sibling, request="req-revoke", target="doc-revoke",
+                                        key=hashlib.sha256(b"revoke").hexdigest())
+        await _as(w, scope, actor("wrk", scope), "declare_anchor_gap", FP[sibling], "{}")
+        v["hold"] = await admin.fetchval(
+            "SELECT hold_id FROM change_ledger.holds WHERE base_fingerprint=$1 AND released_at IS NULL", FP[sibling])
+        v["registry_params"] = json.dumps({"principal": actor("chk", scope), "person_id": "s19-added-person",
+                                           "capabilities": ["requester"], "active": True})
+        v["registry"] = await _as(w, scope, actor("ops", scope), "propose_registry_change", "PRINCIPAL",
+                                  v["registry_params"])
+        victims[scope] = v
+
+    wrong = []
+    empty = 0
+
+    async def probe(code, label, login, sql, *args, scope, forged=None, set_role=None):
+        try:
+            await w.refused(code, label, login, sql, *args, scope=scope, forged=forged, set_role=set_role)
+        except AssertionError as error:
+            wrong.append(f"{label}: wanted {code}: {str(error)[:220]}")
+
+    for name, nargs, kind, args_of, own_code, twin in entries:
+        sql = (f"SELECT change_ledger.{name}($1,$2)" if nargs == 0 else call(name, nargs))
+        if name == "set_scope":
+            sql = "SELECT change_ledger.set_scope($1,$2)"
+        for vscope, v in victims.items():
+            for other in SCOPES:
+                if other == vscope:
+                    continue
+                login = actor(kind, other)
+                args = [login if a == "{caller}" else a for a in args_of(v)]
+                await probe("SCOPE_NOT_GRANTED", f"{name}/{nargs} forged {other}->{vscope}", login, sql, *vscope,
+                            *args, scope=other, forged=vscope)
+                if own_code == EMPTY:
+                    before = await w.snapshot()
+                    got = await w.run(login, sql, *other, *args, scope=other)
+                    if got is not None or await w.snapshot() != before:
+                        wrong.append(f"{name}/{nargs} own {other}->{vscope}: wanted empty: returned {got!r}")
+                    empty += 1
+                elif own_code:
+                    await probe(own_code, f"{name}/{nargs} own {other}->{vscope}", login, sql, *other, *args,
+                                scope=other)
+        if twin:
+            vscope, v = next(iter(victims.items()))
+            login = actor(kind, vscope)
+            args = [login if a == "{caller}" else a for a in args_of(v)]
+            if name == "revoke_change":          # 008:1023: only APPROVED or CLAIMED, not started
+                args[0] = v["approved"]
+            try:
+                await w.would_return(login, sql, *vscope, *args, scope=vscope)
+            except asyncpg.PostgresError as error:
+                wrong.append(f"{name}/{nargs} twin: {error}")
+
+    for vscope, v in victims.items():
+        for other in SCOPES:
+            if other == vscope:
+                continue
+            assert await w.run(actor("aud", other), "SELECT change_ledger.row_in_scope($1,$2)", *vscope,
+                               scope=other, forged=vscope) is False
+            assert await w.run(actor("req", other), "SELECT change_ledger.requested_by_caller($1)", v["cid"],
+                               scope=other) is False
+        assert await w.run(actor("aud", vscope), "SELECT change_ledger.row_in_scope($1,$2)", *vscope,
+                           scope=vscope) is True
+        assert await w.run(actor("req", vscope), "SELECT change_ledger.requested_by_caller($1)", v["cid"],
+                           scope=vscope) is True
+
+    # ------------------------------------------------ private writer: the victim's call is admitted, then probed
+    role = "business_ai_private_writer"
+    await keep_permits_live(admin)
+    for vscope, v in victims.items():
+        cell = v["cell"]
+        await _as(w, vscope, actor("wri", vscope), "verify_dispatch_payload", v["cid"], v["gen"],
+                  canonical_json(payload_of(org_of(cell))))
+    serving = {}
+    for cell in CELLS:
+        instance = str(uuid.uuid4())
+        state = json.loads(await w.run(
+            pw_login(cell), "SELECT to_jsonb(change_ledger.private_writer_startup_recovery_state_v1($1))", instance,
+            scope=cell[:2], forged=cell[:2], set_role=role))
+        serving[cell] = (instance, int(state["service_epoch"]))
+
+    def writer_sql(name):
+        marks = WRITER_IDENTITY[name][0]
+        identity = "jsonb_populate_record(NULL::change_ledger.private_writer_identity_v1,$1::jsonb)"
+        return f"SELECT to_jsonb(change_ledger.{name}({identity}{',' + marks if marks else ''}))"
+
+    for vscope, v in victims.items():
+        cell = v["cell"]
+        identity = await _m039_admission_identity(L(w.db), v["cid"], v["call_id"])
+        identity["change_id"], identity["call_id"] = str(identity["change_id"]), str(identity["call_id"])
+        v["identity"] = json.dumps(identity)
+        mine = {"serving": serving[cell], "cas": None}
+        await keep_permits_live(admin)
+        decision = json.loads(await w.run(pw_login(cell), writer_sql("private_writer_admit_v1"), v["identity"],
+                                          *serving[cell], scope=vscope, forged=vscope, set_role=role))
+        assert decision["newly_admitted"] is True, decision
+        mine["cas"] = uuid.UUID(decision["dispatch_cas_id"])
+        for other in CELLS:
+            if other == cell:
+                continue
+            theirs = {"serving": serving[other], "cas": mine["cas"]}
+            for name, (_marks, extra) in WRITER_IDENTITY.items():
+                code = "RECOVERY_EVIDENCE_REJECTED" if name in EVIDENCE_FIRST else "NOT_ENTITLED"
+                await probe(code, f"{name} writer {other}->{cell}", pw_login(other), writer_sql(name),
+                            v["identity"], *extra(theirs), scope=vscope, forged=vscope, set_role=role)
+        async def twin(name):                  # positive twin in a transaction that is rolled back
+            conn = w.conns[pw_login(cell)]
+            tx = conn.transaction()
+            await tx.start()
+            try:
+                await conn.execute(f'SET LOCAL ROLE "{role}"')
+                await conn.fetchval("SELECT set_config('change_ledger.tenant_id',$1,true),"
+                                    "set_config('change_ledger.company_id',$2,true)", *vscope)
+                return await conn.fetchval(writer_sql(name), v["identity"], *WRITER_IDENTITY[name][1](mine))
+            finally:
+                await tx.rollback()
+
+        assert await twin("private_writer_lookup_v1") is not None
+        assert json.loads(await twin("private_writer_mark_invoking_v1")) is True
+        # one mutation per transaction: the mark is committed before the COM-entry twin
+        await w.run(pw_login(cell), writer_sql("private_writer_mark_invoking_v1"), v["identity"],
+                    *WRITER_IDENTITY["private_writer_mark_invoking_v1"][1](mine), scope=vscope, forged=vscope,
+                    set_role=role)
+        assert await twin("private_writer_begin_com_entry_v1") is not None
+
+    # barrier entries last: closing a base fences its scope. Each victim's own writer opens the barrier after the
+    # foreign writers were refused; a foreign barrier id must look exactly like an unknown one (027:2302)
+    close = ("SELECT to_jsonb(change_ledger.private_writer_close_and_advance_v1($1,"
+             "ROW($2,$3)::change_ledger.private_writer_scope_v1,$4,$5,$6,$7))")
+    finish = ("SELECT to_jsonb(change_ledger.private_writer_finish_barrier_v1("
+              "jsonb_populate_record(NULL::change_ledger.private_writer_barrier_snapshot_v1,$1::jsonb),$2,$3,$4))")
+    lookup = "SELECT to_jsonb(change_ledger.private_writer_lookup_barrier_v1($1))"
+    for vscope, v in victims.items():
+        cell, barrier = v["cell"], uuid.uuid4()
+        for other in CELLS:
+            if other != cell:
+                await probe("NOT_ENTITLED", f"close_and_advance writer {other}->{cell}", pw_login(other), close,
+                            FP[cell], *vscope, 1, barrier, *serving[other], scope=vscope, forged=vscope,
+                            set_role=role)
+        opened = await w.run(pw_login(cell), close, FP[cell], *vscope, 1, barrier, *serving[cell], scope=vscope,
+                             forged=vscope, set_role=role)
+        for other in CELLS:
+            if other == cell:
+                continue
+            await probe("NOT_ENTITLED", f"finish_barrier writer {other}->{cell}", pw_login(other), finish, opened,
+                        "ack", *serving[other], scope=vscope, forged=vscope, set_role=role)
+            before = await w.snapshot()
+            for barrier_id in (barrier, uuid.uuid4()):
+                got = await w.run(pw_login(other), lookup, barrier_id, scope=vscope, forged=vscope, set_role=role)
+                if got is not None:
+                    wrong.append(f"lookup_barrier writer {other}->{cell}: wanted empty: {got!r}")
+            assert await w.snapshot() == before
+            empty += 1
+        mine = await w.run(pw_login(cell), lookup, barrier, scope=vscope, forged=vscope, set_role=role)
+        assert mine == opened, (cell, mine)
+
+    summary = {}
+    for item in wrong:
+        label, _, rest = item.partition(": wanted ")
+        key = (label.split(" forged ")[0].split(" own ")[0].split(" writer ")[0],
+               "forged" if " forged " in label else "own" if " own " in label else "other",
+               rest.split("', ")[-1][:110] if rest else "")
+        summary.setdefault(key, []).append(item)
+    assert not wrong, f"{len(wrong)} unexpected results:\n" + "\n".join(
+        f"{len(items)}x {k[0]} | {k[1]} | {items[0].split(': wanted ')[-1][:12]} got {k[2]}"
+        for k, items in sorted(summary.items()))
+    print(f"\nS19 I15 catalog: {len(granted)} granted entries, {w.refusals} refusals with unchanged snapshots, "
+          f"{empty} empty answers; "
+          f"NOT_IN_MATRIX={sorted(NOT_IN_MATRIX)}")
+

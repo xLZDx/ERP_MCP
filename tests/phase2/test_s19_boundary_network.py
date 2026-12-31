@@ -132,19 +132,28 @@ async def _serve(lan, port):
     class Authenticator:
         def authenticate(self, _scope, headers):
             counters["authenticate"] += 1
+            now = datetime.now(UTC)
             if headers.get("authorization") == "Bearer s19-requester":
-                return replace(env.requester, expires_at=datetime.now(UTC) + timedelta(hours=1))
+                return replace(env.requester, expires_at=now + timedelta(hours=1))
+            if headers.get("authorization") == "Bearer s19-approver":
+                principal = replace(env.session.principal, expires_at=now + timedelta(minutes=10))
+                return replace(env.session, principal=principal, created_at=now, last_seen_at=now,
+                               idle_expires_at=now + timedelta(minutes=5), expires_at=now + timedelta(minutes=10))
             return None
 
         def reauthenticate(self, *_args, **_kwargs):
             return None
+
+    class CurrentClock:
+        def now(self):
+            return datetime.now(UTC)
 
     config = PrivateNetworkConfig(origin=f"https://127.0.0.1:{port}")
     app = create_private_s16_gateway_app(
         change_service=Counting(env.change_service, "change_service"),
         approval_service=Counting(env.approval_service, "approval_service"),
         request_authenticator=Authenticator(), approver_session_authenticator=Authenticator(),
-        config=config, clock=env.clock)
+        config=config, clock=CurrentClock())       # the running time, so the approver session is current
 
     captured = []
     original = uvicorn.Server
@@ -213,12 +222,17 @@ async def _serve(lan, port):
                             "downstream_calls": counters["change_service"] - before}
 
                 out["positive_before"] = await positive()
+                approver = {"Authorization": "Bearer s19-approver"}
+                before = counters["authenticate"]
+                normal = await client.get("/approval/s16.css", headers=approver)
+                out["approval_normal"] = {"status": normal.status_code,
+                                          "authenticate_calls": counters["authenticate"] - before}
                 out["hostile"] = {}
                 for label, extra in HOSTILE.items():
                     before = dict(counters)
                     extra = {k: v.format(port=port, other=port + 1, lan=lan) for k, v in extra.items()}
                     reply = await client.post("/mcp", headers={**headers, **extra}, json=call)
-                    approval = await client.get("/approval/pending", headers={**headers, **extra})
+                    approval = await client.get("/approval/s16.css", headers={**approver, **extra})
                     out["hostile"][label] = {
                         "status": reply.status_code, "code": reply.json().get("error", {}).get("code"),
                         "approval_status": approval.status_code,
@@ -304,71 +318,72 @@ def _payload(lines, kind, tail):
 def test_i14_private_listener_is_local_only_and_refuses_relayed_requests():
     import pytest                            # not at module level: the stand's environment has no pytest
 
-    failure = None
+    failures, port = [], random.randrange(42000, 47000, 2)
+    # every exception is redacted and reported without a traceback, which would show the address and local paths;
+    # the first failure stays first and the cleanup result is added to it
     try:
-        _listener_scenario()
-    except AssertionError as error:          # no traceback: it would show the address and local paths
-        failure = _redact(str(error))
-    if failure is not None:                  # raised outside the except block, so nothing is chained
-        pytest.fail(failure, pytrace=False)
+        _listener_scenario(port)
+    except BaseException as error:  # noqa: BLE001
+        failures.append(f"{type(error).__name__}: {_redact(str(error))}")
+    try:
+        checked, checked_tail = _stand_run(["--check", str(port)], lambda _line: None)
+        left = _payload(checked, "LEFT", checked_tail)
+        assert left == {"listeners": []}, left
+    except BaseException as error:  # noqa: BLE001
+        failures.append(f"cleanup check: {type(error).__name__}: {_redact(str(error))}")
+    if failures:                             # raised outside the except blocks, so nothing is chained
+        pytest.fail("\n".join(failures), pytrace=False)
 
 
-def _listener_scenario():
+def _listener_scenario(port):
     lan = _stand_address()
-    port = random.randrange(42000, 47000, 2)
-    outside, arrived = {}, {}
+    outside = {}
 
     def on_line(line):
-        if line.startswith(MARK + "RESULT "):
-            arrived["result"] = time.monotonic()
         if line != MARK + "READY":
             return
-        arrived["ready"] = time.monotonic()
         outside["ssh_before"] = _can_connect(lan, 22)
         outside["private_port"] = _can_connect(lan, port)
         outside["control_port"] = _can_connect(lan, port + 1)
         outside["ssh_after"] = _can_connect(lan, 22)
-        arrived["probed"] = time.monotonic()
         try:                                 # release the stand only after every probe has returned
             with socket.create_connection((lan, port + 1), timeout=10) as handshake:
                 handshake.sendall(DONE)
         except OSError:
             pass                             # seen["outside_done"] is then False and the assertion says so
 
-    try:
-        lines, tail = _stand_run(["--serve", lan, str(port)], on_line)
-        seen = _payload(lines, "RESULT", tail)
-        print("S19 I14 from the main machine:", outside)
-        print("S19 I14 on the stand:", _redact(json.dumps(seen, sort_keys=True)))
+    lines, tail = _stand_run(["--serve", lan, str(port)], on_line)
+    seen = _payload(lines, "RESULT", tail)
+    print("S19 I14 from the main machine:", outside)
+    print("S19 I14 on the stand:", _redact(json.dumps(seen, sort_keys=True)))
 
-        # the listener answers on the stand, both before and after the outside probes were made
-        answered = {"status": 200, "has_result": True, "downstream_calls": 1}
-        assert seen["initialize_status"] == 200, seen
-        assert seen["positive_before"] == answered, seen
-        assert seen["positive_after_probes"] == answered, seen
-        # order: READY, then every outside probe, then the handshake, and only then shutdown and RESULT
-        assert seen["outside_done"] is True, (outside, tail)
-        assert arrived["ready"] < arrived["probed"] < arrived["result"], sorted(arrived, key=arrived.get)
-        # the host is reachable at that moment, a wildcard socket there is reachable, the private port is not
-        assert outside["ssh_before"][0] is True and outside["ssh_after"][0] is True, outside
-        assert outside["control_port"][0] is True, outside
-        assert outside["private_port"][0] is False, outside
-        # independent of any firewall: the socket table shows loopback only, and the stand itself is refused on
-        # its LAN address while a wildcard socket on that same address answers
-        assert seen["listeners"] == [f"127.0.0.1:{port}"], seen["listeners"]
-        assert seen["self_lan_control"][0] is True, seen
-        assert seen["self_lan_port"][0] is False, seen
-        # relayed or foreign-host requests are refused with nothing called downstream (400 and SCHEMA_INVALID are
-        # the ingress's own fixed answer; no contract document gives them)
-        assert set(seen["hostile"]) == set(HOSTILE)
-        for label, got in seen["hostile"].items():
-            assert (got["status"], got["code"], got["approval_status"]) == (400, "SCHEMA_INVALID", 400), (label, got)
-            assert got["calls"] == {"authenticate": 0, "change_service": 0, "approval_service": 0}, (label, got)
-        # it ended by itself and left no listener
-        assert seen["listeners_after_shutdown"] == [] and seen["loopback_after_shutdown"][0] is False, seen
-    finally:
-        checked, checked_tail = _stand_run(["--check", str(port)], lambda _line: None)
-        assert _payload(checked, "LEFT", checked_tail) == {"listeners": []}
+    # the listener answers on the stand, both before and after the outside probes were made
+    answered = {"status": 200, "has_result": True, "downstream_calls": 1}
+    assert seen["initialize_status"] == 200, seen
+    assert seen["positive_before"] == answered, seen
+    assert seen["positive_after_probes"] == answered, seen
+    # The order is causal, not timed: the probes start when READY is read, and the stand keeps listening until it
+    # receives the handshake that is sent after the last probe returned. A missing handshake fails here.
+    assert seen["outside_done"] is True, (outside, tail)
+    # an ordinary approval request (approver session, no relay header) is served, so the 400s below are refusals
+    assert seen["approval_normal"] == {"status": 200, "authenticate_calls": 2}, seen["approval_normal"]
+    # the host is reachable at that moment, a wildcard socket there is reachable, the private port is not
+    assert outside["ssh_before"][0] is True and outside["ssh_after"][0] is True, outside
+    assert outside["control_port"][0] is True, outside
+    assert outside["private_port"][0] is False, outside
+    # independent of any firewall: the socket table shows loopback only, and the stand itself is refused on
+    # its LAN address while a wildcard socket on that same address answers
+    assert seen["listeners"] == [f"127.0.0.1:{port}"], seen["listeners"]
+    assert seen["self_lan_control"][0] is True, seen
+    assert seen["self_lan_port"][0] is False, seen
+    # relayed or foreign-host requests are refused with nothing called downstream (400 and SCHEMA_INVALID are
+    # the ingress's own fixed answer; no contract document gives them)
+    assert set(seen["hostile"]) == set(HOSTILE)
+    for label, got in seen["hostile"].items():
+        assert (got["status"], got["code"], got["approval_status"]) == (400, "SCHEMA_INVALID", 400), (label, got)
+        assert got["calls"] == {"authenticate": 0, "change_service": 0, "approval_service": 0}, (label, got)
+    # it ended by itself and left no listener
+    assert seen["listeners_after_shutdown"] == [] and seen["loopback_after_shutdown"][0] is False, seen
 
 
 def test_i14_public_v1_surface_has_no_write_tool_and_no_s16_tool():

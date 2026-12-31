@@ -49,9 +49,19 @@ to the checker. This sprint runs one assertion set at one committed head and rec
 | I12 | E35 | A-1C | new: the real COM lane connects to two distinct bases; the matching fingerprint is admitted and the other base is refused |
 | I13 | E30 | A-1C | new: after rotation the old 1C credential is refused and the new one works; a planted canary secret does not appear in logs, errors or artifacts, and the scanner finds its positive twin |
 | I14 | E16 | B-NET | new: the real private HTTPS listener on `Ivan` answers locally, is unreachable from the other host, and refuses forwarded and foreign-host requests; the public v1 surface has no write tool |
-| I15 | E32 | A-PG | new: 2 tenants x 2 companies x 2 bases; every cross-scope call is refused in the database and state is unchanged |
+| I15 | E32 | A-PG | new: 2 tenants x 2 companies x 2 bases; every cross-scope call in the matrix is refused in the database and state is unchanged; the test reads the granted entries from the catalog and names each entry it does not exercise |
 
 A test that only repeats a fake or an in-memory double does not count for the row.
+
+## I12 identity requirement (found before the first licensed run)
+
+The contract defines the base fingerprint as the authenticated infobase id plus an epoch. The draft I12 test uses
+metadata names and table row counts. Those change with every business write and can be equal in two copies, so they are a
+content snapshot and not an identity; a pass with them does not count for the row. First measure on both clones, read-only,
+which per-base identifier 1C itself exposes (for example an infobase identifier constant of the standard subsystem library,
+if this configuration has one) and whether it differs between a base and its copy. If only a registry epoch can tell copies
+apart, the test must bind that epoch and say so. If no authenticated identifier is available, I12 stays `NOT_RUN` and S19-03
+stays open. No product code supplies `read_base_fingerprint` to `windows_com_sta_lane` today; that is part of this check.
 
 ## Safety rules
 
