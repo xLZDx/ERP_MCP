@@ -4268,3 +4268,7 @@ Decision: `docs/DOCUMENT_INDEX.md`, the first file a new developer reads, called
 Decision: functional-test-reviewer returned FAIL for RBF-02 because two clean detached worktrees had no written disposition and one census digest was malformed. The facts were checked with `git merge-base --is-ancestor`, `git patch-id --stable` and `sha256sum`, and the dated addendum now records them. The tester's fourth remark (3 commits ahead for `codex/rebaseline-status-20261120`) was rejected: the audit compares with `origin/main` at `7916d16e`, where `git rev-list --count` gives 3; 2 is the count against local `main`.
 
 Evidence for the other tasks, at `720d1103`: the two named S19 files passed 45 of 45 cases in five concurrent groups (9, 6, 8, 8 and 14 passed, exit 0 each); the committed manifest matched 88 of 88 recorded artifacts and rebuilt byte-equal; 50 of 50 file digests cited by the S19-04 register matched; the two rebaseline test files gave `14 passed, 18 subtests passed`. I1-I15 runtime results stay `NOT_RUN` at exact head and S19-03 stays `PARTIAL`.
+
+## 2026-12-31 - Same I1/I6/I8 wording in the plan and the S19 register
+
+Decision: functional-test-reviewer passed all six closeout tasks at `9d9dfadb` and noted that `PROJECT_PLAN.md` still called I1, I6 and I8 `PASS_BOUNDED` in three places, while the corrected register calls the whole invariants `PARTIAL`. The plan now uses the wording of the register. No task, invariant or gate changed state.
