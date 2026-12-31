@@ -31,22 +31,23 @@ to the checker. This sprint runs one assertion set at one committed head and rec
 
 ## Assertion per invariant
 
-"Existing" is a test already in the repository that is rerun unchanged; "new" must be written in this sprint.
+The table was updated during the sprint: rows I1, I3, I6, I7, I8 and I10-I12 name the component that refuses or decides,
+because the first strict judgement showed that observing 1C is not enough. "Existing" is a test already in the repository.
 
 | Inv | Scenario | Lane | Assertion that must pass at the boundary |
 |---|---|---|---|
-| I1 | E17 | A-1C | new: the write account, connected to 1C, is refused by 1C itself when it creates a payment document and when it deletes a receipt; the snapshot is unchanged. A v1 gateway token test with a write audience is added on HTTP |
+| I1 | E17 | A-1C, B-NET | 1C refuses the write account a payment document and a receipt delete; the v1 gateway refuses a write-audience token |
 | I2 | E15 | A-1C | new: a non-catalogue and a nested field are refused by the real port with zero creates and writes; twin: the same string in a legitimate text field is stored and read back verbatim |
-| I3 | E23 | A-1C | existing live hand-edit test, plus existing PostgreSQL approver-epoch test at dispatch (E20) |
+| I3 | E20, E23 | A-PG, A-1C | the ledger refuses dispatch after an approver epoch change; 1C refuses a stale write and keeps the other writer's value |
 | I4 | E29 | A-PG | existing: approval needs a distinct person and a single-use bound nonce, in the database |
 | I5 | E36 | A-PG | existing: a coherently recomputed chain is caught by the retained checkpoint and the next claim is refused |
-| I6 | E14 | A-1C | existing live post-path test: the document stays unposted in 1C |
-| I7 | E25 | A-1C | existing live unknown-outcome test: found by marker, never resent, one document |
-| I8 | E40 | A | existing: the hostile file reaches no canary listener and does not change the sentinel |
+| I6 | E14 | A-1C | the S14 apply port writes an unposted draft with no register rows and refuses POST and UNPOST without a COM call |
+| I7 | E25 | A-PG + A-1C | after a lost reply the ledger gives no second permission, so a dispatcher that would write again creates one document |
+| I8 | E40 | A | the parser denies external links; no canary connection and an unchanged sentinel |
 | I9 | E38 | A-PG | existing: parallel processes never reserve more than the grant |
-| I10 | E42 | A-1C | new: after a real post inside a rolled-back transaction every recorder register is scanned; only accounting and VAT rows exist, payment-document counts are unchanged |
-| I11 | E9 | A-1C | new: movements read back from 1C are verified against an independent expectation; each distortion of the enumerated set is red and the clean twin is verified |
-| I12 | E35 | A-1C | new: the real COM lane connects to two distinct bases; the matching fingerprint is admitted and the other base is refused |
+| I10 | E15, E42 | A-PG, A-1C | the ledger operation catalogue and the writer port refuse delete and payment kinds and fields; the comparator reports a row in a register that is not expected |
+| I11 | E43, E9 | A-PG, A-1C | the writer entry records VERIFIED only with matching field, movement and version evidence; `verify_receipt` decides on a real stored document |
+| I12 | E35 | A-1C | the COM lane admits the enrolled base and refuses its restored copy with another enrollment epoch |
 | I13 | E30 | A-1C | new: after rotation the old 1C credential is refused and the new one works; a planted canary secret does not appear in logs, errors or artifacts, and the scanner finds its positive twin |
 | I14 | E16 | B-NET | new: the real private HTTPS listener on `Ivan` answers locally, is unreachable from the other host, and refuses forwarded and foreign-host requests; the public v1 surface has no write tool |
 | I15 | E32 | A-PG | new: 2 tenants x 2 companies x 2 bases; every cross-scope call in the matrix is refused in the database and state is unchanged; the test reads the granted entries from the catalog and names each entry it does not exercise |

@@ -11,7 +11,6 @@ import datetime
 import hashlib
 import json
 import logging
-import os
 import pathlib
 import secrets
 import subprocess
@@ -37,7 +36,7 @@ from erp_mcp_private_writer.com_draft_executor import ExecutorRefusal
 from erp_mcp_private_writer.com_manifest import ComValueAssignment
 from erp_mcp_private_writer.com_sta_lane import ComLaneError
 from erp_mcp_private_writer.windows_com_lane import windows_com_sta_lane
-from erp_mcp_s15.ab_compare import ComparisonStatus, ExpectedDifferences, LaneSnapshot, compare_ab
+from erp_mcp_s15.ab_compare import ComparisonStatus, DiffItem, ExpectedDifferences, LaneSnapshot, compare_ab
 from erp_mcp_s15.negative_controls import Movement
 from tests.phase2 import test_s12_s13_com_clone_scenarios as harness
 from tests.phase2.test_s12_s13_com_clone_scenarios import (
@@ -84,6 +83,17 @@ def _redacted_print(*args, **kwargs) -> None:
 
 
 harness.print = _redacted_print  # shadows the builtin for the imported harness module only
+_real_principal_violations = harness.principal_violations
+
+
+def _redacted_violations(before: dict, after: dict, narrow_name: str) -> list[str]:
+    """The same violations as categories: the harness text carries user names, full names and OS users."""
+    kinds = ("users added", "users removed", "Users catalog items", f"{narrow_name} roles")
+    return [next((k for k in kinds if v.startswith(k)), "another user changed")
+            for v in _real_principal_violations(before, after, narrow_name)]
+
+
+harness.principal_violations = _redacted_violations
 
 
 def _assert_our_bases_free() -> None:
@@ -314,6 +324,52 @@ def test_i10_e42_live_posted_receipt_touches_only_accounting_and_vat_registers(o
     assert _register_totals(admin) == totals
 
 
+def _all_recorder_items(conn, ref, number: str) -> list:
+    """EVERY row of every declared recorder register of this receipt as comparator items; nothing is filtered."""
+    items = [m.as_item() for m in _read_movements(conn, number)]
+    registrar = _xml(conn, ref)
+    for full, count in _registrar_rows(conn, ref).items():
+        if count and not full.endswith(".Хозрасчетный"):
+            items.append(DiffItem("movement", f"{full}|{registrar}", str(count)))
+    return items
+
+
+def _compare_items(observed: list, expected: list):
+    empty = LaneSnapshot(True, ())
+    return compare_ab(empty, empty, empty, LaneSnapshot(True, tuple(observed)),
+                      ExpectedDifferences(added=tuple(expected)), show_values=True)
+
+
+def test_i10_e42_live_row_in_a_forbidden_register_is_a_comparator_mismatch(onec, bracket):  # noqa: F811
+    """I10/E42 negative control. The product comparator ``compare_ab`` decides; the expectation is the two
+    accounting rows from the document fields plus the one VAT accumulation row measured for this type (S11 row I6).
+    Observed items are every row of every recorder register, unfiltered. The settlement register
+    ``ПрочиеРасчеты`` is written for the same registrar inside the rolled-back transaction. GAP: ``src`` has no
+    reader of real 1C movements (``erp_mcp_s15/negative_controls.py:7-8``), so the reading is test code; a cash
+    register is not declared for this document type, so the platform allows no row of this registrar there."""
+    admin = onec.admin
+    totals = _register_totals(admin)
+    number = TAG + uuid.uuid4().hex[:8]
+    with rolled_back_txn(admin):
+        ref = _post(admin, _build_receipt(admin, number))
+        expected = [m.as_item() for m in _expected_movements(admin, ref)]
+        expected.append(DiffItem("movement", f"РегистрНакопления.НДСПредъявленный|{_xml(admin, ref)}", "1"))
+        clean = _compare_items(_all_recorder_items(admin, ref, number), expected)
+        assert clean.status is ComparisonStatus.MATCH, (clean.status, clean.extra_items, clean.missing_items)
+        record_set = admin.РегистрыНакопления.ПрочиеРасчеты.СоздатьНаборЗаписей()
+        record_set.Отбор.Регистратор.Установить(ref)
+        row = record_set.Добавить()
+        row.Период = admin.NewObject("ОписаниеТипов", "Дата").ПривестиЗначение("20261027120000")
+        row.ВидДвижения = admin.ВидДвиженияНакопления.Приход
+        record_set.ОбменДанными.Загрузка = True
+        record_set.Записать()
+        dirty = _compare_items(_all_recorder_items(admin, ref, number), expected)
+        assert dirty.status is ComparisonStatus.MISMATCH
+        assert [item.key.split("|")[0] for item, _n in dirty.extra_items] == ["РегистрНакопления.ПрочиеРасчеты"]
+        assert dirty.missing_count == 0
+    assert _register_totals(admin) == totals
+
+
 def _subconto_counterparty(conn, record_row, side: str) -> str:
     values = getattr(record_row, f"Субконто{side}")
     account = getattr(record_row, f"Счет{side}")
@@ -401,7 +457,8 @@ def _distort(conn, kind: str, ref, number: str) -> None:
     None, "wrong_account", "wrong_counterparty", "wrong_period", "missing_line", "swapped_debit_credit", "amount",
     "extra_document", "duplicated_row", "rewrite_unchanged"], ids=lambda v: v or "clean_twin")
 def test_i11_e9_live_movements_from_1c_are_verified_and_each_distortion_is_red(onec, bracket, distortion):  # noqa: F811
-    """I11/E9: accounting movements read back from 1C go through the real S15 multiset comparison (``compare_ab``)
+    """I11/E9, the COMPARATOR on real movements (the reading and the expectation are test code; the product has no
+    movement reader): accounting movements read back from 1C go through the real S15 multiset comparison (``compare_ab``)
     against an expectation built from the document's fields. Every distortion is written in 1C inside the rolled-back
     transaction. Covers one goods line in regulated currency; not VAT register rows, advances, services or rounding.
     ``verify_receipt`` checks draft fields, not movements, so it is not the verifier used here."""
@@ -422,15 +479,16 @@ def test_i11_e9_live_movements_from_1c_are_verified_and_each_distortion_is_red(o
 
 # -------------------------------------------------------------------------------------------------------------------- I12
 
-RESTORED_COPY_NAME = os.environ.get("ERP_MCP_S19_I12_COPY", "818HA_s19_i12_restored_copy_20261231")
+RESTORED_COPY = r"D:\ERP_MCP_Testbed\1c\reference\working\818HA_s19_i12_restored_copy_20261231"
+APART_KEY = "s19-enrolled-apart"  # set in the copy once this file has enrolled it apart from the guard clone
 
 
 def _restored_copy() -> pathlib.Path:
-    cc, _ops = _modules()
-    path = pathlib.Path(cc.CLONE_PATH).parent / RESTORED_COPY_NAME
-    assert "s19_i12" in path.name and path.name != cc.CLONE_NAME and (path / "1Cv8.1CD").is_file(), (
-        "the disposable restored copy of the guard clone is missing: this is a failure, not a skip")
-    return path.resolve(strict=True)
+    path = pathlib.Path(RESTORED_COPY)
+    assert (path / "1Cv8.1CD").is_file(), "the disposable restored copy is missing: a failure, not a skip"
+    resolved = path.resolve(strict=True)
+    assert str(resolved).casefold() == RESTORED_COPY.casefold(), "the copy path resolves somewhere else"
+    return resolved
 
 
 def _connect(path, user: str, password: str):
@@ -462,7 +520,7 @@ def _infobase_id(admin) -> str:
 def _reset_narrow_in_copy(admin_copy, copy_path: pathlib.Path) -> str:
     """The user part of ``prepare_user``, for exactly the restored copy. ``ct14_common.guard`` is not changed."""
     cc, ops = _modules()
-    assert copy_path == _restored_copy()
+    assert str(copy_path).casefold() == RESTORED_COPY.casefold() and copy_path == _restored_copy()
     password = secrets.token_urlsafe(18)
     user = admin_copy.ПользователиИнформационнойБазы.НайтиПоИмени(cc.NARROW_USER)
     user.Пароль = password
@@ -503,6 +561,9 @@ def _lane_attempt(connect_path, pinned_path, password: str, pinned: str):
 def test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_copy(onec, bracket):  # noqa: F811
     """I12/E35 with the product reader ``read_enrolled_base_fingerprint`` on the real lane, as CT14_NARROW.
 
+    Of the 1C identifiers, only the infobase identifier constant is read here (asserted equal in base and copy).
+    Inheritance is the file copy's own only on the first run against a fresh copy; later runs reproduce it.
+
     PERSISTENT CHANGE (disposable bases only): the enrollment record in the common settings storage of CT14_NARROW on
     the guard clone and on its file copy, and the CT14_NARROW password of the copy. LIMIT shown below: a copy that
     has not been enrolled again carries the record and passes the fingerprint; only the path pin refuses it."""
@@ -519,10 +580,12 @@ def test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_cop
     current = _load_record(admin, user)
     if current is None:
         current = _enroll(admin, user, 1)
-    inherited_from_file_copy = _load_record(admin_copy, user) == current
-    if not inherited_from_file_copy:  # a rerun: the copy was enrolled apart; put it back into the just-copied state
+    apart = admin_copy.CommonSettingsStorage.Load(SETTINGS_OBJECT_KEY, APART_KEY, None, user)
+    if apart is None:  # never enrolled apart by this file: the file copy itself must have carried the record
+        assert _load_record(admin_copy, user) == current, "a fresh copy does not carry the guard clone's record"
+    else:  # the copy was enrolled apart earlier; this run REPRODUCES the inheritance by writing the record
         _save_record(admin_copy, user, current)
-    print("I12_STATE " + json.dumps({"record_inherited_by_the_file_copy_itself": inherited_from_file_copy}))
+    print("I12_STATE " + json.dumps({"inheritance": "file copy itself" if apart is None else "reproduced by test"}))
     inherited = fingerprint_of_record(current)
     assert _lane_attempt(copy, copy, copy_password, inherited) == (None, 1)  # the honest limit
     assert _lane_attempt(copy, source, copy_password, inherited) == ("COM_CONNECTION_TARGET_NOT_ALLOWED", 0)
@@ -530,6 +593,7 @@ def test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_cop
     epoch = json.loads(current)["epoch"]
     record_a = _enroll(admin, user, epoch + 1)
     record_b = _enroll(admin_copy, user, epoch + 2)
+    admin_copy.CommonSettingsStorage.Save(SETTINGS_OBJECT_KEY, APART_KEY, "apart", None, user)
     assert json.loads(record_a)["infobase_id"] == json.loads(record_b)["infobase_id"]  # only epoch/nonce differ
     assert _infobase_id(admin) == _infobase_id(admin_copy)
     pin_a, pin_b = fingerprint_of_record(record_a), fingerprint_of_record(record_b)
@@ -555,6 +619,7 @@ def test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_cop
         assert read_enrolled_base_fingerprint(narrow) == pin_a
     assert read_enrolled_base_fingerprint(narrow) == pin_a
 
+    assert narrow.ПравоДоступа("СохранениеДанныхПользователя", narrow.Метаданные) is False  # SaveUserData
     refusals = []
     for attempt in (
             lambda: narrow.CommonSettingsStorage.Save(SETTINGS_OBJECT_KEY, SETTINGS_KEY, record_b),
@@ -562,11 +627,11 @@ def test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_cop
         try:
             attempt()
             refusals.append(False)
-        except Exception:  # noqa: BLE001 - the outcome is judged by the stored record below as well
+        except Exception:  # noqa: BLE001 - the right is asserted above, the stored record below
             refusals.append(True)
         assert _load_record(admin, user) == record_a, "CT14_NARROW changed the enrollment record"
     print("I12_WRITER_REFUSED " + json.dumps({"save": refusals[0], "delete": refusals[1]}))
-    assert refusals[0] is True, "the save attempt of CT14_NARROW raised nothing"
+    assert refusals == [True, True], "a save or delete attempt of CT14_NARROW raised nothing"
 
     record_a2 = _enroll(admin, user, epoch + 3)
     assert _lane_attempt(source, source, password, pin_a) == ("COM_BASE_FINGERPRINT_MISMATCH", 0)
@@ -620,13 +685,19 @@ def test_i13_e30_live_rotation_refuses_old_password_and_secrets_stay_out_of_logs
 
     must_fail(lambda: cc.connect(cc.NARROW_USER, old))      # old credential refused by 1C
     assert cc.connect(cc.NARROW_USER, new) is not None       # new one works
+    guard = pathlib.Path(cc.guard())
+    stored = _load_record(admin, cc.NARROW_USER) or _enroll(admin, cc.NARROW_USER, 1)
+    pin = fingerprint_of_record(stored)
+    assert _lane_attempt(guard, guard, old, pin) == ("COM_CONNECT_FAILED", 0)
+    assert _lane_attempt(guard, guard, new, pin) == (None, 1)  # twin: same lane, new password
     must_fail(lambda: cc.connect(cc.NARROW_USER, provided))
     must_fail(lambda: asyncio.run(FileSecrets(str(root)).get("missing")))
     must_fail(lambda: asyncio.run(FileSecrets(str(root)).get("../canary")))
 
     values, digest = draft_values(onec, TAG + uuid.uuid4().hex[:8])
     extra = ComValueAssignment("h.secret", "SetValue", "String", provided)
-    must_fail(make_port(onec.narrow, (*values, extra), digest, str(uuid.uuid4())))
+    with rolled_back_txn(onec.narrow):
+        must_fail(make_port(onec.narrow, (*values, extra), digest, str(uuid.uuid4())))
 
     async def lane_with_wrong_password():
         lane = windows_com_sta_lane(

@@ -1,7 +1,8 @@
 """Authenticated identity of one enrolled 1C infobase, for ``windows_com_sta_lane``.
 
-Every identifier 1C itself exposes over COM (infobase identifier constant, exchange node, user and extension
-UUIDs) is equal in a base and its file copy, so none of them can tell the two apart. The identity is therefore an
+Every identifier measured over COM on 2026-12-31 (infobase identifier constant, exchange nodes, current user and
+extension UUIDs; core/DECISION_LOG.md) was equal in a base and its file copy, so none of them can tell the two
+apart. The identity is therefore an
 enrollment record: the infobase identifier plus an epoch and a random nonce, issued by an administrator and stored
 inside the base in the common settings storage of the writer account. The writer account reads its own settings;
 its reviewed role has no right to save them.
@@ -10,6 +11,9 @@ Rules for the operator of a base:
 * issue a new record at enrollment, after every restore and for every copy; the target registry holds the digest;
 * a copy taken after enrollment inherits the record until it is enrolled again. Nothing stored inside a base can
   reveal that. The lane also pins the exact database path, and the registry entry must be renewed after a restore.
+* the reader does not compare ``infobase_id`` in the record with the connected base: the reviewed writer role may
+  not read that constant. A record carried into another base at the pinned path would be admitted, so the
+  administrator must check the identifier when issuing the record.
 
 The reader never writes, returns only a digest and puts no value read from the base into an error.
 """
