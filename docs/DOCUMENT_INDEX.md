@@ -5,27 +5,28 @@
 The operator authorized a full evidence-based program rebaseline across source,
 architecture, plans, reports, commits and branches. Current execution order is
 in `../PROJECT_PLAN.md`. The bounded REBASELINE, MAIN_CONSOLIDATION and
-REBASELINE_FOLLOWUP work is recorded closed. S16-04 is resumed as the current
-bounded task under the operator's 2026-11-22 authorization to wire a separate
-private TEST gateway/listener; the existing R1/public gateway remains read-only.
-The latest audit snapshot is
-`rebaseline/2026-11-20_BRANCH_AUDIT.md`; current worktree path/status data is in
-`rebaseline/2026-11-20_WORKTREE_CENSUS.json`, and the source-restricted
+REBASELINE_FOLLOWUP work is recorded closed. S16-04 (a separate private TEST
+gateway/listener) is `ACCEPTED_BOUNDED` since 2026-11-22; the existing R1/public
+gateway remains read-only. The detailed branch audit is
+`rebaseline/2026-11-20_BRANCH_AUDIT.md`, refreshed by
+`rebaseline/2026-11-21_BRANCH_AUDIT_ADDENDUM.md`; the latest recorded worktree
+path/status snapshot is `rebaseline/2026-11-21_WORKTREE_CENSUS_POST_RBF01.json`, and the source-restricted
 decision-log comparison is in
 `rebaseline/2026-11-20_DECISION_LOG_DIFF_DIGESTS.json`. These records state
 evidence limits and do not imply that every unique branch delta has been
 semantically cleared.
 
 The initial project-document reconciliation recorded 107/112 baseline tasks as
-`ACCEPTED_BOUNDED`. As of 2026-11-23, the live 119-task registry records 115/119
+`ACCEPTED_BOUNDED`. The 2026-11-23 snapshot, taken before S17-06 was accepted on
+2026-11-25, had 119 tasks (the live ledger has grown since) and recorded 115/119
 project-document acceptances, one superseded task outside ERP_MCP scope, and
 57/119 native-harness completions; these are separate measures. The remaining
-ERP_MCP product obligations are FIN-S1.2 (deferred to final project verification),
-S17-06 and S19-03 (`PARTIAL`).
+ERP_MCP product obligations are FIN-S1.2 (deferred to final project verification)
+and S19-03 (`PARTIAL`). S17-06 is `ACCEPTED_BOUNDED` for its test-lane scope.
 `REBASELINE_FOLLOWUP` closed bounded after PR #73 merged as
 `b991658159634553a48f7d21d4e0bd9b293aa1a4`. Restricted to the original 112-task
-baseline, project acceptance remains 107/112 and native-harness completion
-remains 55/112; keep the two measures distinct.
+baseline, that snapshot had project acceptance 107/112 and native-harness
+completion 55/112; keep the two measures distinct.
 Historical bounded acceptance does not establish runtime, product or production
 readiness.
 

@@ -1,7 +1,18 @@
 # Phase 2 operator backlog
 
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
-Only items that engineering cannot close without the operator. G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
+Items that engineering cannot close without the operator, and engineering follow-ups that say "no operator action is needed". G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
+
+## Open - Engineering Command Center copies differ in page language (2026-12-31)
+
+- Owner: engineering; no operator action is needed. Source: sprint S19-RBF-CLOSEOUT (`core/DECISION_LOG.md`, 2026-12-31).
+- `ERP_MCP_ENGINEERING_COMMAND_CENTER.html` has an English page shell and `docs/ERP_MCP_ENGINEERING_COMMAND_CENTER.html` a Russian one, so `scripts/sync_dashboard_documents.py` stops with `DASHBOARD_COPIES_DIFFER`. Decide whether the copies must be identical, then change either the copies or the script. The embedded documents in both copies are current.
+
+## Open - S19-01 manifest builder follow-ups from the closeout review (2026-12-31)
+
+- Owner: engineering; no operator action is needed. Source: code-reviewer on the S19/RBF closeout (`core/DECISION_LOG.md`, 2026-12-31).
+- Junction containment: `_output_path` in `scripts/assemble_s19_exact_head_manifest.py` does not require the resolved target to stay under the repository root, so a Windows junction at `reports/evidence/sprints` could redirect the manifest outside it. Reachable only by someone who can already change the checkout.
+- Schema drift: `tests/phase2/test_s19_exact_head_manifest.py` does not validate a generated manifest against `governance/schemas/S19_EXACT_HEAD_MANIFEST.schema.json`.
 
 ## Fixed — lane gateway restart on the merged OBS-FIX code and the hidden taskkill failure (2026-12-11, follow-up fixed in sprint OBS-SMALL)
 
@@ -409,7 +420,7 @@ No live database key rows, secrets, signatures, deployed write paths, or product
 
 | ID | Item |
 | --- | --- |
-| OB-20 | R2-US-047 (FOLLOW_ON/P2): confirm in or out of Release 2 scope |
+| OB-20 | ANSWERED 2026-11-23, no action needed. R2-US-047 (FOLLOW_ON/P2) is out of scope: the operator clarified on 2026-11-23 that PDCC (Personal Data Control Center) is a separate project outside ERP_MCP. Original question: confirm in or out of Release 2 scope |
 | OB-21 | Final release-owner approval for `PRODUCTION_GO` (only after G0–G7 actual PASS) |
 
 ## Historical unblock criteria (superseded by current workspace workflow)
@@ -1940,9 +1951,11 @@ The S9 decision modules do not execute migrations, rollback, backup restore, exp
 
 The bounded code supports a synthetic development/test capture and an evidence manifest that preserves NO-GO. For a live canary, qualify the exact R2 entrypoint, source and company, report and comparison profile, accountable operator and rollback owner, permitted window and budgets, and the scope-bound kill switch before issuing separate source-specific authorization. Collect actual capture/comparison and independent user, administrator and production acceptance evidence. The release owner then reviews the exact candidate manifest and unresolved predecessor gates. None of those live actions were performed by the bounded continuation. Roles are required by the product process; no individuals are assigned in this backlog entry.
 
-## R2-US-047 additional data provider follow-on
+## R2-US-047 additional data provider follow-on - SUPERSEDED (2026-11-23)
 
-Resume when a concrete additional Personal Data Control Center provider and its permitted data corpus are identified. Pin an immutable upstream revision with license and digest evidence, then verify the existing connector SDK's scoped result and provenance contract against that revision (TC139). Refuse any expansion to a personal corpus outside the approved scope (TC140). Invalidate qualification and rerun the mapped tests when the pin changes (TC141). The owner of the provider/corpus decision is unassigned. No additional provider is installed or admitted, and the frozen release scope is unaffected.
+Closed: the operator clarified on 2026-11-23 that PDCC (Personal Data Control Center) is a separate project outside ERP_MCP. Do not resume this item. The earlier text is kept as history.
+
+Earlier text: resume when a concrete additional Personal Data Control Center provider and its permitted data corpus are identified. Pin an immutable upstream revision with license and digest evidence, then verify the existing connector SDK's scoped result and provenance contract against that revision (TC139). Refuse any expansion to a personal corpus outside the approved scope (TC140). Invalidate qualification and rerun the mapped tests when the pin changes (TC141). The owner of the provider/corpus decision is unassigned. No additional provider is installed or admitted, and the frozen release scope is unaffected.
 
 ## S13-03 operational checkpoint and physical-writer qualification
 

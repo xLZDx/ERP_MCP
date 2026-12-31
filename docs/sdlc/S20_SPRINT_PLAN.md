@@ -9,7 +9,7 @@ Base: main at `7cea4dea18193d12a7514081aca5954f4fb19e0d`
 
 Wire operation-duration telemetry into the registered read-only MCP tool execution path. Keep the existing audit append path as the single owner of tool/outcome counters; measure duration at dispatch without increasing the data exposed by logs or metric labels.
 
-This is a scope-preserving P8/D12 completion slice. It does not add business features, metric labels containing tenant/source identity, or new telemetry sinks. It does not qualify production observability, alert delivery, live source health, load objectives, G8, pilot, or production readiness. S17-06 and S19-03 remain partial, and FIN-S1.2 remains deferred to final project verification.
+This is a scope-preserving P8/D12 completion slice. It does not add business features, metric labels containing tenant/source identity, or new telemetry sinks. It does not qualify production observability, alert delivery, live source health, load objectives, G8, pilot, or production readiness. When this plan was written S17-06 and S19-03 were partial and FIN-S1.2 was deferred to final project verification; S17-06 was accepted later (2026-11-25, bounded test-lane scope).
 
 ## Priority and readiness
 

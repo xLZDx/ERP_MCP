@@ -4242,3 +4242,53 @@ OBS-SMALL records fix (2026-12-11): GPT-PM approved `2dfd16f1` (request `d8f2a5b
 - The restart section of the backlog said "The engineering follow-up below stays open" under a "Fixed" heading. It now says the follow-up was fixed later in sprint OBS-SMALL.
 - The review-round entry pointed to "the first bullet" for the regression results. It now says "the functional regression bullet".
 - The SUCCESS lesson of the sprint claimed that the checks were strengthened so that the round would fail on the old code. The log shows no red run on the old code. The lesson text now says only that the check was added after the 27-check run found the defect.
+
+## 2026-12-31 - S19-04 closeout correction
+
+Decision: code-reviewer returned CHANGES on the current register. The table showed `PASS_BOUNDED` for I1, I6 and I8 under the heading "S19 exact-head state", while the text of the same file says no exact-head artifact adjudicates any invariant; two passages still said GPT-PM approval was pending although it was given at `1e359e3b`. The overall state of the three rows is now `PARTIAL` with the bounded component named, the approval text is dated, the Python run file is called a summary, and the completed R7 company-scope run is recorded. No test was run and no invariant, gate or authorization changed. Rejected: closing the task on its 2026-11 acceptance without reading the current file. The digest `5d63d8e2...` in the 2026-11-19 entry of this log lost one digit; the correct value is `5d63d8e2a5229fba544b78d7479df35584650d4dd0bbf07441ca355a17b87380`.
+
+## 2026-12-31 - S19-05 closeout correction
+
+Decision: the entry conditions of the canary recipe require an independent observer and a notification route, but the table of values to fill had no row for them. Both rows are added as `UNSET`. The recipe stays non-executable and production authorization stays `NONE`.
+
+## 2026-12-31 - RBF-02 closeout correction
+
+Decision: the audit counted 68 local branches but gave no commit disposition for four of them: `codex/erp-mcp-autonomous-2026-10-21` (`c8f986bc`), `codex/s11-lf-pointer-fix-20261109` (`89e7a498`), `codex/s11-only-s1-1` (`9454d904`) and `codex/v2-s12-01-20261108` (`7e1e732e`). `git merge-base --is-ancestor` returned 0 for each against `7916d16e`, the `origin/main` of the audit, so they hold no unique commits. The rows are added; no ref or worktree was changed or deleted.
+
+## 2026-12-31 - RBF-03 closeout correction
+
+Decision: the queue in `PROJECT_PLAN.md` still described finished work as open: order 9 (UTIL-01) read as future work, and the closing paragraph called R2-US-047 deferred and S17-06 partial while the rows above say superseded and accepted. The text now agrees with the rows, orders 10-22 have the explicit disposition `OPEN_CANDIDATE` (superseded the same day: order 22 is closed by `bb6550e5`, see the entry "RBF-03 and RBF-04: finished order 22 and dated registry counts"), and the 2026-11-20 Git figures and the S19-01 manifest digest are labelled as snapshots. No accepted task was reopened and no candidate was scheduled.
+
+## 2026-12-31 - RBF-04 closeout correction
+
+Decision: `docs/DOCUMENT_INDEX.md`, the first file a new developer reads, called S16-04 the current task and S17-06 partial, while `PROJECT_PLAN.md` records both as `ACCEPTED_BOUNDED`; it also pointed to the 2026-11-20 snapshots only. It now agrees with the plan and points to the 2026-11-21 addendum and census. Two minor S19-01 findings (junction containment, schema check) went to the backlog: they do not affect the accepted manifest, and a code change would need its own sprint. S19-03 stays open as `PARTIAL`; it is not closed or blocked, because part of its remaining work can be done on the test lane.
+
+## 2026-12-31 - RBF-02 worktree mapping correction and closeout test evidence
+
+Decision: functional-test-reviewer returned FAIL for RBF-02 because two clean detached worktrees had no written disposition and one census digest was malformed. The facts were checked with `git merge-base --is-ancestor`, `git patch-id --stable` and `sha256sum`, and the dated addendum now records them. The tester's fourth remark (3 commits ahead for `codex/rebaseline-status-20261120`) was rejected: the audit compares with `origin/main` at `7916d16e`, where `git rev-list --count` gives 3; 2 is the count against local `main`.
+
+Evidence for the other tasks, at `720d1103`: the two named S19 files passed 45 of 45 cases in five concurrent groups (9, 6, 8, 8 and 14 passed, exit 0 each); the committed manifest matched 88 of 88 recorded artifacts and rebuilt byte-equal; 50 of 50 file digests cited by the S19-04 register matched; the two rebaseline test files gave `14 passed, 18 subtests passed`. I1-I15 runtime results stay `NOT_RUN` at exact head and S19-03 stays `PARTIAL`.
+
+## 2026-12-31 - Same I1/I6/I8 wording in the plan and the S19 register
+
+Decision: functional-test-reviewer passed all six closeout tasks at `9d9dfadb` and noted that `PROJECT_PLAN.md` still called I1, I6 and I8 `PASS_BOUNDED` in three places, while the corrected register calls the whole invariants `PARTIAL`. The plan now uses the wording of the register. No task, invariant or gate changed state.
+
+## 2026-12-31 - RBF-03 and RBF-04: finished order 22 and dated registry counts
+
+Decision: code-reviewer accepted S19-01, S19-04, S19-05 and RBF-02 at `9d9dfadb` and returned one finding each for RBF-03 and RBF-04. Order 22 of the queue was still open although `git log -S4ad73019 -- .github/workflows/ci.yml` shows that the pin was committed in `bb6550e5` on 2026-11-22; it is now closed. The figure 115/119 was presented as current next to S17-06 as accepted, which does not add up; it is a 2026-11-23 snapshot from before the S17-06 acceptance and is now labelled so in the plan, the index, `docs/TDD.md` and `docs/MASTER_PLAN.md`. Rejected: writing a new hand-made total, because the live ledger has 135 tasks and is the only current source of counts. Three minor notes were fixed as well: S16-04 in the S19 register, the ancestor count in the branch audit, and the backlog scope line. No test, CI run or image build was made.
+
+## 2026-12-31 - RBF-04 index count and three minor record fixes
+
+Decision: this commit carries the `docs/DOCUMENT_INDEX.md` part of the previous entry and its three minor fixes (S16-04 in the S19 register, the ancestor count in the branch audit, the backlog scope line). S16-04 acceptance covers the private TEST composition; the production-ingress residual stays open.
+
+## 2026-12-31 - S19-RBF-CLOSEOUT: GPT-PM round 1 fixes
+
+Decision: GPT-PM returned REVISE at `a5a87512` (request `b93d9cba-966d-42e5-a1a8-30c82d260e88`) with two MAJOR and two MINOR findings; all four were checked against the files and accepted. F01: `docs/MASTER_PLAN.md` and `docs/TDD.md` still called S17-06 partial. F02: `PROJECT_PLAN.md` still said "I6 is `PASS_BOUNDED`" and the like before the qualified text; each statement now names the component and the `PARTIAL` whole. F03: the earlier same-day entry about orders 10-22 now points to the order-22 correction. F04: the 2026-11-23 counts are in past tense. A search for the same claims found four more documents that the review did not name (`docs/sdlc/tdd.md`, `docs/sdlc/next-sprint-preparation.md`, `docs/sdlc/S20_SPRINT_PLAN.md`, `docs/sdlc/functional-evidence.md`), corrected in the same commit, and a second search by task ID alone found `docs/ARCHITECTURE.md` and another sentence in `docs/sdlc/functional-evidence.md`, corrected in the next commit. Dated GPT-PM round records from 2026-11-19 that call S17-06 partial are left unchanged as history. No task, invariant, gate or authorization changed state.
+
+## 2026-12-31 - S19-RBF-CLOSEOUT-01: delivery sprint and embedded document copies
+
+Decision: the record corrections are delivered as sprint S19-RBF-CLOSEOUT (branch `codex/s19-rbf-closeout`), because the push gate accepts only a branch that belongs to an open ledger sprint and a final receipt of the PM Bridge review tool. The six old tasks keep their own evidence in their original sprints. GPT-PM approved the content at `4bded497` (request `4c1f7e52-8a36-4d09-b7e4-5f20c9a1d683`); this commit changes the head, so a final review of the new head is required. It corrects one more stale sentence found by code-reviewer in `docs/ARCHITECTURE.md` ("Independent code reviews are in progress") and refreshes the two Engineering Command Center pages, because they embed the corrected documents. `python -m scripts.sync_dashboard_documents` refused with `DASHBOARD_COPIES_DIFFER`: before this change the root copy already had an English page shell and the `docs/` copy a Russian one. The difference was inspected, and `synchronize()` of the same script was applied to each copy separately, with an assertion that everything outside the embedded documents is unchanged. The shell difference itself went to the backlog; the consistency check of that script stays failing until it is resolved. Rejected: a sprint without a task, which would have opened the gate without a recorded acceptance.
+
+## 2026-12-31 - S19-RBF-CLOSEOUT-01: R2-US-047 is superseded in every current document
+
+Decision: code-reviewer returned CHANGES at `a00d74bb`: `docs/phase2/TASK_LEDGER.md` and two places of `docs/phase2/OPERATOR_BACKLOG.md` still treated R2-US-047 as open, although `PROJECT_PLAN.md` marks it `SUPERSEDED` since the operator's clarification of 2026-11-23. All mentions of S16-04, S17-06, S19-03, R2-US-047 and UTIL-01 in Markdown documents outside the logs, reports and dated change records were then listed and read; one more open mention was found in `docs/phase2/S10_RELEASE_HANDOFF.md`. The four places are corrected with the earlier text kept as history. The story definition and the S9 plan carry no conflicting status and are unchanged. The GPT-PM review started at `a00d74bb` does not cover this commit; a final review of the new head is required.
