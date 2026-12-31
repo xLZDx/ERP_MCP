@@ -4272,3 +4272,7 @@ Evidence for the other tasks, at `720d1103`: the two named S19 files passed 45 o
 ## 2026-12-31 - Same I1/I6/I8 wording in the plan and the S19 register
 
 Decision: functional-test-reviewer passed all six closeout tasks at `9d9dfadb` and noted that `PROJECT_PLAN.md` still called I1, I6 and I8 `PASS_BOUNDED` in three places, while the corrected register calls the whole invariants `PARTIAL`. The plan now uses the wording of the register. No task, invariant or gate changed state.
+
+## 2026-12-31 - RBF-03 and RBF-04: finished order 22 and dated registry counts
+
+Decision: code-reviewer accepted S19-01, S19-04, S19-05 and RBF-02 at `9d9dfadb` and returned one finding each for RBF-03 and RBF-04. Order 22 of the queue was still open although `git log -S4ad73019 -- .github/workflows/ci.yml` shows that the pin was committed in `bb6550e5` on 2026-11-22; it is now closed. The figure 115/119 was presented as current next to S17-06 as accepted, which does not add up; it is a 2026-11-23 snapshot from before the S17-06 acceptance and is now labelled so in the plan, the index, `docs/TDD.md` and `docs/MASTER_PLAN.md`. Rejected: writing a new hand-made total, because the live ledger has 135 tasks and is the only current source of counts. Three minor notes were fixed as well: S16-04 in the S19 register, the ancestor count in the branch audit, and the backlog scope line. No test, CI run or image build was made.
