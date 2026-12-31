@@ -3,6 +3,11 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Items that engineering cannot close without the operator, and engineering follow-ups that say "no operator action is needed". G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
+## Open - permit replay after an approver epoch change (2026-12-31)
+
+- Owner: engineering; no operator action is needed. Source: code-reviewer on RBF-06 (`core/DECISION_LOG.md`, 2026-12-31). The private writer is test-only and absent from the public gateway.
+- `private_writer_issue_permit_v1` (`db/phase2/030_private_writer_consolidation.sql`) returns an existing exact permit binding without calling `assert_approval_current`, so a repeated permit request after the approver epoch changed gets the old binding and not `EPOCH_CHANGED`. Admission (`private_writer_admit_v1`) still checks the epoch, so by static reading no effect can follow. Decide whether the replay must refuse too, and add a named case for the decision.
+
 ## Open - RBF-01 contract test follow-ups (2026-12-31)
 
 - Owner: engineering; no operator action is needed. Source: code-reviewer on RBF-01 (`core/DECISION_LOG.md`, 2026-12-31). All three are minor and in `tests/test_rebaseline_rbf01_contract.py`.

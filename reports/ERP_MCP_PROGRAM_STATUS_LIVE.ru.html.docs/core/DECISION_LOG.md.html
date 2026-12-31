@@ -4308,4 +4308,10 @@ Merge record: PR 87 (https://github.com/xLZDx/ERP_MCP/pull/87, sprint S19-RBF-CL
 Decision: RBF-01, RBF-05 and RBF-06 had passing tests but no accepted internal review. code-reviewer accepted RBF-01 and RBF-05 (three minor RBF-01 findings went to the backlog). RBF-06 needed the test change of RBF-CLOSEOUT-2-01.
 
 Correction: the RBF-06 entry of 2026-11-21 says that the second case refuses `record_call`. The test calls `change_ledger.private_writer_admit_v1`, so that is the gate it covers.
+
+## 2026-12-31 - RBF-CLOSEOUT-2: test and review results
+
+Evidence at `9ba9bd4fc5d1ceef69875110bb7eeee18747a63f`: functional-test-reviewer ran the four nodes that use the changed helpers on disposable PostgreSQL clusters in two concurrent processes. The two `test_m039_approver_epoch_rotation_*` cases gave `2 passed in 25.81s` and the two `test_i15_tampered_persisted_writer_intent_*` cases `2 passed in 25.95s`, exit 0 each, none skipped, clusters removed. The logged call order was intent read, checkpoint, epoch change, snapshot, `issue_permit_s13`, and the permit call raised `EPOCH_CHANGED`. reliability-reviewer and code-reviewer accepted RBF-06; code-reviewer also accepted RBF-01, RBF-05 and both sprint tasks. A mutation run is prohibited, so the claim that the case fails without migration 039 rests on reading the SQL.
+
+Decision: the permit replay found by code-reviewer goes to the backlog. It is existing behavior outside the RBF-06 criterion, and admission still checks the epoch. Rejected: changing the SQL in this sprint, because it needs its own migration, criterion and tests.
 </pre></main></body></html>
