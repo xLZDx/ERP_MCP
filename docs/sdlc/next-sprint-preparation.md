@@ -2,7 +2,7 @@
 
 **Purpose:** preserve the approved S17–S19 scope and closeout evidence. S17, S18 and S19 are closed in bounded engineering scope, with their documented partial and runtime residuals carried forward. This planning artifact does not pass a formal gate or claim runtime evidence.
 
-**Current program status — 2026-11-23:** S20-01 is also closed bounded and merged (PR #72). The live 119-task registry records 115 project-document acceptances, one superseded task outside ERP_MCP scope, and 57 native-harness tasks in `done`. The remaining ERP_MCP obligations are FIN-S1.2 (deferred to final project verification), S17-06 (H3 N=30/trusted receipt), and S19-03 (exact-head I1–I15 runtime evidence). The older handoff text below preserves its original S17–S19 planning context; `PROJECT_PLAN.md` is authoritative for current status.
+**Current program status — 2026-11-23:** S20-01 is also closed bounded and merged (PR #72). The registry snapshot of that date had 119 tasks: 115 project-document acceptances, one superseded task outside ERP_MCP scope, and 57 native-harness tasks in `done`. Update 2026-12-31: the remaining ERP_MCP obligations are FIN-S1.2 (deferred to final project verification) and S19-03 (exact-head I1–I15 runtime evidence). `S17-06` is `ACCEPTED_BOUNDED` since 2026-11-25 for its test-lane scope only (synthetic-generated sources, no production invoice claim). Statements below that call S17-06 `PARTIAL` describe the 2026-11-19 closeout. The older handoff text below preserves its original S17–S19 planning context; `PROJECT_PLAN.md` is authoritative for current status.
 
 ## Scope decision
 
@@ -15,7 +15,7 @@ Therefore no new scope approval or intermediate GPT-PM gate is needed to prepare
 inside those existing boundaries. The original finisher brief's S16-only scope bounded that
 sprint; it does not cancel the later stages authorized by the current direction.
 
-S17, S18 and S19 have closed as bounded engineering sprints. S17-06 H3 and S19-03 remain `PARTIAL`; their runtime, measurement and trusted receipt obligations remain final-acceptance residuals. S19 received GPT-PM `APPROVE` for exact HEAD `1e359e3bc6e6d86f712123b1b83590e86da72ecb` (request `678c6012-e086-4bd9-9f26-36b48c1a634c`) and PR #71 merged at `74527f821548297b66b6407437b06e7f896d6aeb`. This does not advance the formal manifest or imply G8/C1 acceptance. S20 later closed as a bounded engineering slice; no S21 sprint is currently defined in the approved roadmap.
+S17, S18 and S19 have closed as bounded engineering sprints. At their 2026-11-19 closeout S17-06 H3 and S19-03 were `PARTIAL`; S17-06 was accepted later in bounded test-lane scope, and S19-03 is still `PARTIAL`. S19 received GPT-PM `APPROVE` for exact HEAD `1e359e3bc6e6d86f712123b1b83590e86da72ecb` (request `678c6012-e086-4bd9-9f26-36b48c1a634c`) and PR #71 merged at `74527f821548297b66b6407437b06e7f896d6aeb`. This does not advance the formal manifest or imply G8/C1 acceptance. S20 later closed as a bounded engineering slice; no S21 sprint is currently defined in the approved roadmap.
 
 ## Evidence snapshot and limits
 

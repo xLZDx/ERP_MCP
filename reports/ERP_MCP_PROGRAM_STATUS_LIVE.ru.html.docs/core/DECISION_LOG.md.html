@@ -4259,7 +4259,7 @@ Decision: the audit counted 68 local branches but gave no commit disposition for
 
 ## 2026-12-31 - RBF-03 closeout correction
 
-Decision: the queue in `PROJECT_PLAN.md` still described finished work as open: order 9 (UTIL-01) read as future work, and the closing paragraph called R2-US-047 deferred and S17-06 partial while the rows above say superseded and accepted. The text now agrees with the rows, orders 10-22 have the explicit disposition `OPEN_CANDIDATE`, and the 2026-11-20 Git figures and the S19-01 manifest digest are labelled as snapshots. No accepted task was reopened and no candidate was scheduled.
+Decision: the queue in `PROJECT_PLAN.md` still described finished work as open: order 9 (UTIL-01) read as future work, and the closing paragraph called R2-US-047 deferred and S17-06 partial while the rows above say superseded and accepted. The text now agrees with the rows, orders 10-22 have the explicit disposition `OPEN_CANDIDATE` (superseded the same day: order 22 is closed by `bb6550e5`, see the entry &quot;RBF-03 and RBF-04: finished order 22 and dated registry counts&quot;), and the 2026-11-20 Git figures and the S19-01 manifest digest are labelled as snapshots. No accepted task was reopened and no candidate was scheduled.
 
 ## 2026-12-31 - RBF-04 closeout correction
 
@@ -4282,4 +4282,8 @@ Decision: code-reviewer accepted S19-01, S19-04, S19-05 and RBF-02 at `9d9dfadb`
 ## 2026-12-31 - RBF-04 index count and three minor record fixes
 
 Decision: this commit carries the `docs/DOCUMENT_INDEX.md` part of the previous entry and its three minor fixes (S16-04 in the S19 register, the ancestor count in the branch audit, the backlog scope line). S16-04 acceptance covers the private TEST composition; the production-ingress residual stays open.
+
+## 2026-12-31 - S19-RBF-CLOSEOUT: GPT-PM round 1 fixes
+
+Decision: GPT-PM returned REVISE at `a5a87512` (request `b93d9cba-966d-42e5-a1a8-30c82d260e88`) with two MAJOR and two MINOR findings; all four were checked against the files and accepted. F01: `docs/MASTER_PLAN.md` and `docs/TDD.md` still called S17-06 partial. F02: `PROJECT_PLAN.md` still said &quot;I6 is `PASS_BOUNDED`&quot; and the like before the qualified text; each statement now names the component and the `PARTIAL` whole. F03: the earlier same-day entry about orders 10-22 now points to the order-22 correction. F04: the 2026-11-23 counts are in past tense. A search for the same claims found four more documents that the review did not name (`docs/sdlc/tdd.md`, `docs/sdlc/next-sprint-preparation.md`, `docs/sdlc/S20_SPRINT_PLAN.md`, `docs/sdlc/functional-evidence.md`), corrected in the same commit. Dated GPT-PM round records from 2026-11-19 that call S17-06 partial are left unchanged as history. No task, invariant, gate or authorization changed state.
 </pre></main></body></html>

@@ -25,8 +25,8 @@ ERP_MCP product obligations are FIN-S1.2 (deferred to final project verification
 and S19-03 (`PARTIAL`). S17-06 is `ACCEPTED_BOUNDED` for its test-lane scope.
 `REBASELINE_FOLLOWUP` closed bounded after PR #73 merged as
 `b991658159634553a48f7d21d4e0bd9b293aa1a4`. Restricted to the original 112-task
-baseline, project acceptance remains 107/112 and native-harness completion
-remains 55/112; keep the two measures distinct.
+baseline, that snapshot had project acceptance 107/112 and native-harness
+completion 55/112; keep the two measures distinct.
 Historical bounded acceptance does not establish runtime, product or production
 readiness.
 
