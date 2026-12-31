@@ -100,7 +100,7 @@ There are 30 `origin/*` tracking refs in the local Git view. The following 22 re
 
 ## Ref tips already ancestral to origin/main
 
-The fresh complete census contains 68 local branches. The 11 local branch names below were absent from the earlier non-ancestor table because each tip is already an ancestor of `origin/main`; `git rev-list --left-right --count origin/main...<ref>` returned a right-side count of zero, and `git cherry origin/main <ref>` returned zero unique patch IDs for each. Their history is present in current main; preserve the local refs, with no candidate patch to port.
+The fresh complete census contains 68 local branches. The 15 local branch names below (11 in the original audit, 4 added on 2026-12-31) were absent from the earlier non-ancestor table because each tip is already an ancestor of `origin/main`; `git rev-list --left-right --count origin/main...<ref>` returned a right-side count of zero, and `git cherry origin/main <ref>` returned zero unique patch IDs for each. Their history is present in current main; preserve the local refs, with no candidate patch to port.
 
 | Local ref | Tip | Disposition |
 |---|---|---|
@@ -115,6 +115,10 @@ The fresh complete census contains 68 local branches. The 11 local branch names 
 | `codex/v2-s12-01-review-20261108` | `78a852c5155ea4ba93a3596037175ed10ff54a7e` | Ancestor of `origin/main`; zero unique patches. |
 | `codex/v2-s13-01-ledger-20261110` | `e3c98f2d514f2d25981030379558a1ab4b0a9407` | Ancestor of `origin/main`; zero unique patches. |
 | `codex/v2-s13-02-transactional-claim-20261110` | `06b6895c162aececba26bdb210b94deac75db794` | Ancestor of `origin/main`; zero unique patches. |
+| `codex/erp-mcp-autonomous-2026-10-21` | `c8f986bcafdcb3be09aae9d5026e08c2805a32a5` | Ancestor of `origin/main`; zero unique commits. Row added 2026-12-31. The remote ref of the same name (`900a3d06`, PR #41) is a different tip and keeps its own disposition. |
+| `codex/s11-lf-pointer-fix-20261109` | `89e7a498abd449fc00eb93d763b1499ae92f124a` | Ancestor of `origin/main`; zero unique commits. Row added 2026-12-31. Uncommitted worktree content is dispositioned separately below. |
+| `codex/s11-only-s1-1` | `9454d904d60d371920608088cb326b688895f0cf` | Ancestor of `origin/main`; zero unique commits. Row added 2026-12-31. Uncommitted worktree content is dispositioned separately below. |
+| `codex/v2-s12-01-20261108` | `7e1e732ead6a130c9e39159c8a2efbe72c4411b8` | Ancestor of `origin/main`; zero unique commits. Row added 2026-12-31. Uncommitted worktree content is dispositioned separately below. |
 
 Seven actual ancestor refs in the `origin/*` namespace plus the `origin/HEAD` symbolic ref are reconciled here. The branch tips are `origin/archive/ERP_MCP-phase2-4-af2f36a1` at `af2f36a17e16d8bafc3bfa36cbe569898e5b299d`, `origin/codex/s11-lf-pointer-fix-20261109` at `7b36785e5d19c53be77c86f9de9baa01fa16fe77`, `origin/docs/english-only-translation-20261010` at `8d17448cf2788f48a2b3f26eb70800cefed4d992`, `origin/docs/public-readme-install-guide-20261009` at `26324d43e9d42af8512f0f531f98770c0cf7daa0`, `origin/integration/1c-mvp-production-candidate` at `78493a3ab5a5d7309aeadd1af21c6b69b6d03448`, `origin/main` at `7916d16ed8da13ee0060fbe4072e173ea5d2bf35`, and `origin/phase2/living-model-connectors-reconciliation` at `88753c207602927c0a72ce2805534b4929e4879f`; `origin/HEAD` points to `origin/main`. Each actual branch tip is an ancestor and has no unique patch to port.
 

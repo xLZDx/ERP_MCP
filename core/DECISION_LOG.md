@@ -4250,3 +4250,7 @@ Decision: code-reviewer returned CHANGES on the current register. The table show
 ## 2026-12-31 - S19-05 closeout correction
 
 Decision: the entry conditions of the canary recipe require an independent observer and a notification route, but the table of values to fill had no row for them. Both rows are added as `UNSET`. The recipe stays non-executable and production authorization stays `NONE`.
+
+## 2026-12-31 - RBF-02 closeout correction
+
+Decision: the audit counted 68 local branches but gave no commit disposition for four of them: `codex/erp-mcp-autonomous-2026-10-21` (`c8f986bc`), `codex/s11-lf-pointer-fix-20261109` (`89e7a498`), `codex/s11-only-s1-1` (`9454d904`) and `codex/v2-s12-01-20261108` (`7e1e732e`). `git merge-base --is-ancestor` returned 0 for each against `7916d16e`, the `origin/main` of the audit, so they hold no unique commits. The rows are added; no ref or worktree was changed or deleted.
