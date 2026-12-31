@@ -80,3 +80,10 @@ stays open. No product code supplies `read_base_fingerprint` to `windows_com_sta
 
 If an invariant fails, the product defect is fixed first. If it cannot be proven, its row is recorded as `NOT_RUN` or
 `BLOCKED` and S19-03 stays open.
+
+## Result
+
+All 15 rows passed at tested head `fc66b494a17110ae4347b5f8c0476ebb8f4c4422`; the assertions, limits and run lines are in
+`docs/phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md`, section "2026-12-31 — I1-I15 boundary matrix at one head". The I12
+identity requirement was met by an enrollment record, because no identifier of 1C differs between a base and its copy.
+The sprint also repaired four product defects: migrations 040, 041 and 042, and the missing base identity reader.

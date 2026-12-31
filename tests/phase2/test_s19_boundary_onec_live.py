@@ -5,7 +5,7 @@ Persistent writes, all to disposable bases:
   guard clone (``ct14_common.guard``): the ``prepare_user`` reset of ``CT14_NARROW``; the enrollment record in that
   account's common settings storage (I12 issues new ones; I13 creates one when the clone has none);
   restored copy (``RESTORED_COPY``): the enrollment record, the enrolled-apart marker and the ``CT14_NARROW``
-  password (I12).
+  account: password, standard authentication and roles (I12).
 Missing 1C access is a test FAILURE here, never a skip.
 """
 from __future__ import annotations
@@ -350,8 +350,8 @@ def test_i10_e42_live_row_in_a_forbidden_register_is_a_comparator_mismatch(onec,
     Observed items are every row of every recorder register, unfiltered. The settlement register
     ``ПрочиеРасчеты`` is written for the same registrar inside the rolled-back transaction. GAP: ``src`` has no
     reader of real 1C movements (``erp_mcp_s15/negative_controls.py:7-8``), so the reading is test code. The forbidden
-    row is written by the ADMINISTRATOR session as a data-exchange load write (``ОбменДанными.Загрузка``), which skips
-    the configuration's write handlers: it shows that the comparator sees such a row, not that the writer account
+    row is written by the ADMINISTRATOR session as a data-exchange load write (``ОбменДанными.Загрузка``), which
+    the configuration's write handlers conventionally treat as a reason to skip their checks: it shows that the comparator sees such a row, not that the writer account
     could create one. No cash register is declared for this document type; a write to one was not tried."""
     admin = onec.admin
     totals = _register_totals(admin)

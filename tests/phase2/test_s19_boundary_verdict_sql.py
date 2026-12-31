@@ -232,7 +232,7 @@ async def test_i11_writer_entry_records_verified_only_with_every_matching_eviden
         "writer_receipt_id"]))
     await refused("TERMINAL_EVIDENCE_REJECTED", "other change same scope outcome",
                   good["receipt"], rebound, good["completion"])
-    # a foreign receipt or completion differs in every attempt column AND in process / session ids, and a foreign
+    # a foreign receipt or completion differs in several attempt columns AND in process / session ids, and a foreign
     # receipt also breaks the outcome link: these two show the refusal, not which of those clauses made it
     for name in ("receipt", "completion"):
         await refused("TERMINAL_EVIDENCE_REJECTED", f"other change same scope {name}",
