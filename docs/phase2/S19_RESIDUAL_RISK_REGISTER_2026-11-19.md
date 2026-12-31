@@ -227,8 +227,9 @@ tests/phase2/<file>`; the PostgreSQL files also had `ERP_PHASE2_CHANGE_LEDGER_DI
 | `test_s13_recovery_guard_full_chain.py`, first run | 1 | 1 failed, 1 passed, 23 errors in 314.99s (Docker Desktop stopped) |
 | `test_s13_recovery_guard_full_chain.py`, rerun | 0 | 25 passed in 386.08s |
 
-The program report `reports/ERP_MCP_PROGRAM_STATUS_LIVE.ru.html` takes the status of S19-03 from the plan of the main
-checkout, so it shows `PARTIAL` until this sprint is merged and `ledger.py reconcile-project` has run.
+The program report `reports/ERP_MCP_PROGRAM_STATUS_LIVE.ru.html` takes the status of S19-03 from the ledger record that
+`ledger.py reconcile-project` makes from the plan of the main checkout. It shows `PARTIAL` until this sprint is merged, that
+command has run and the report is rebuilt.
 
 | Inv | Scenario and assertion | Limit |
 |---|---|---|

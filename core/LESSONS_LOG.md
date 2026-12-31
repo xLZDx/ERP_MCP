@@ -1366,3 +1366,5 @@ A claim may be released only while failure is still before durable `BEGIN_APPLY`
 2026-12-31 — SHORTCOMING: the limits table was written from the judgement summary and left out four limits that the test docstrings already stated, for example that the I7 dispatcher is test code. Missed by the author, found by code-reviewer. Rule: write each limit from the test source, row by row, not from a summary.
 
 2026-12-31 — SHORTCOMING: the matrix checker was run with the head after the results commit and answered `INCOMPLETE`, because a results file names the evidence commit and not its own. Rule: give the checker the `selected_head` written in the file; for a later head use a copy with only that field changed.
+
+2026-12-31 — FAILURE: a checker looked for a test name as text, so a prefix or a comment passed, and its own fixture used comments and hid it. Missed by the author and by earlier reviews, found by a negative control with a truncated name. Rule: a checker that proves a named test exists must parse the source, and its tests must include a name that is almost right.

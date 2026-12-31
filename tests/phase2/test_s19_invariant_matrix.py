@@ -61,7 +61,12 @@ def _json_bytes(value: dict[str, Any]) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
 
 
-def _fixture(tmp_path: Path, *, dirty_matrix: bool = False) -> dict[str, Any]:
+def _test_source() -> str:
+    return "".join(f"def test_assertion_{i:02d}(): pass\n" for i in range(1, 16))
+
+
+def _fixture(tmp_path: Path, *, dirty_matrix: bool = False, source_text: str | None = None,
+             first_assertion_id: str = "test_assertion_01") -> dict[str, Any]:
     root = tmp_path / "repo"
     root.mkdir(parents=True)
     matrix_bytes = _matrix_text().encode("utf-8")
@@ -70,8 +75,7 @@ def _fixture(tmp_path: Path, *, dirty_matrix: bool = False) -> dict[str, Any]:
     matrix_path.write_bytes(matrix_bytes)
     test_source = root / "tests" / "boundary_contract.py"
     test_source.parent.mkdir(parents=True)
-    assertions = "\n".join(f"# assertion-{i:02d}" for i in range(1, 16)) + "\n"
-    test_source.write_text(assertions, encoding="utf-8")
+    test_source.write_text(_test_source() if source_text is None else source_text, encoding="utf-8")
 
     _run_git(root, "init", "--initial-branch=main")
     _run_git(root, "config", "user.name", "S19 invariant matrix fixture")
@@ -89,7 +93,7 @@ def _fixture(tmp_path: Path, *, dirty_matrix: bool = False) -> dict[str, Any]:
         invariant_id = f"I{number}"
         scenario_ids = [number for number in range(1, 46) if number != 8]
         scenario_id = f"E{scenario_ids[(number - 1) * 3]}"
-        assertion_id = f"assertion-{number:02d}"
+        assertion_id = first_assertion_id if number == 1 else f"test_assertion_{number:02d}"
         evidence_path = f"evidence/{invariant_id}.json"
         evidence = {
             "schema_version": 1,
@@ -276,6 +280,43 @@ def test_cli_accepts_fifteen_exact_head_pass_claims_as_unadjudicated_only(tmp_pa
     assert output["gate_status"] == "UNCHANGED"
     assert output["production_authorization"] == "NONE"
     assert "do not establish real 1C observations" in output["limitations"][0]
+
+
+_DEFINITION = "def test_assertion_01(): pass\n"
+
+
+@pytest.mark.parametrize("assertion_id, first_line", [
+    pytest.param("test_assertion_0", _DEFINITION, id="truncated-prefix"),
+    pytest.param("test_assertion_01", "# test_assertion_01\n", id="comment-only"),
+    pytest.param("test_assertion_01", 'NOTE = "test_assertion_01"\n', id="string-only"),
+    pytest.param("test_assertion_01", '"""test_assertion_01"""\n', id="docstring-only"),
+])
+def test_cli_requires_assertion_id_to_name_a_defined_function(
+    tmp_path: Path, assertion_id: str, first_line: str,
+) -> None:
+    source = _test_source()
+    assert source.startswith(_DEFINITION)
+
+    result = _run_checker(_fixture(
+        tmp_path, source_text=source.replace(_DEFINITION, first_line), first_assertion_id=assertion_id,
+    ))
+    output = _output(result)
+
+    assert result.returncode == 1
+    assert output["missing_pass_invariants"] == ["I1"]
+    assert output["findings"] == [
+        "result row 1: assertion_id is not present in the exact tested-head test source",
+        "invariants without a verified-digest PASS claim: I1",
+    ]
+
+
+def test_cli_rejects_test_source_that_is_not_valid_python(tmp_path: Path) -> None:
+    result = _run_checker(_fixture(tmp_path, source_text=_test_source() + "def (\n"))
+    output = _output(result)
+
+    assert result.returncode == 1
+    assert output["missing_pass_invariants"] == [f"I{i}" for i in range(1, 16)]
+    assert "result row 1: test source at tested_head is not valid Python" in output["findings"]
 
 
 def test_cli_requires_pass_for_every_invariant(tmp_path: Path) -> None:
