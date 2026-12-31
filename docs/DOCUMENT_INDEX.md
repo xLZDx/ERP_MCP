@@ -143,7 +143,7 @@ No lower-precedence document may silently weaken a higher-precedence invariant.
 ## Existing normative/supporting documents
 
 Current S19 residual register and production-canary preparation are supporting evidence only:
-[`phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md`](phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md)
+[`phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md`](phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md),
 [`phase2/S19_03_BOUNDARY_MATRIX_PLAN_2026-12-31.md`](phase2/S19_03_BOUNDARY_MATRIX_PLAN_2026-12-31.md)
 and [`phase2/S19_PRODUCTION_CANARY_RECIPE.md`](phase2/S19_PRODUCTION_CANARY_RECIPE.md). The
 recipe is not executable and does not authorize production activity.

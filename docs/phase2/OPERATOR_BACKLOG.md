@@ -2203,3 +2203,9 @@ Historical combined designated run on 2026-11-21: the same two RBF-06 nodes and 
 
 2026-11-24: `reports/evidence/sprints/S19_I8_CURRENT_HEAD_20261124.txt` records two designated current-head runs: the frozen hostile-corpus file (23 passed) and the Windows child/job observation (1 passed), both at HEAD `92cf5898cb732a9a61f344529cdc47db3fd26e8a` with parser/test hashes matching Git. They cover per-file refusal, review-only positive extraction, canary/sentinel behavior, child cleanup and the Job Object memory cap. No positive proposal digest was measured because the current review-only intake intentionally never allows a proposal. Keep I8 `PARTIAL` for that existing S11 assertion. The broader host-wide process/privilege telemetry remains in the pre-existing S17-04 section above; do not reclassify it as an extra S19 gate.
 
+
+## Migration 040 follow-ups (2026-12-31)
+
+- `retry_verify`: no runtime role can execute `retry_verify`, `retry_verify_v1` or its implementation, by design of migration 027, so the adapter key `retry_verify_s13` always returns `NOT_ENTITLED` and the bounded retry that releases a `FAILED_VERIFY_HALT` hold is unreachable. Before the private writer is enabled: accept the race gates named in migration 027, grant the entry, and prove a successful retry on the full chain.
+- `tests/phase2/test_s13_current_turn_sql.py` and the files that use its fixture apply migrations 001-027 only, and `_pg_harness.FILES` applies 001-018. Move the tests of functions redefined later to the full chain; until then their passes do not describe the current schema.
+- `release_hold` is proven for `ANCHOR_GAP` only. `RLC_UNCLEAN`, the two-person cosign path and operator resolution are `NOT_RUN` on the full chain.
