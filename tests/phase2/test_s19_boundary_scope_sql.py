@@ -1159,6 +1159,13 @@ WRITER_IDENTITY = {        # function -> (extra argument placeholders after the 
 WRITER_OTHER = {"private_writer_close_and_advance_v1", "private_writer_finish_barrier_v1",
                 "private_writer_lookup_barrier_v1"}
 SPECIAL = {"row_in_scope", "requested_by_caller"}
+# argument counts of the granted functions that are not described by _entries or WRITER_IDENTITY
+OTHER_ARITY = {
+    "private_writer_close_and_advance_v1": 6, "private_writer_finish_barrier_v1": 4,
+    "private_writer_lookup_barrier_v1": 1, "row_in_scope": 2, "requested_by_caller": 1, "caller_role": 0,
+    "canonical_content_hash": 1, "checkpoint_payload": 8, "event_hash_v2": 9, "keyed_signature": 2,
+    "private_writer_startup_recovery_state_v1": 1, "t16_database_identity_v1": 0,
+}
 
 
 async def test_i15_every_granted_entry_is_refused_across_scopes(world):
@@ -1183,13 +1190,19 @@ async def test_i15_every_granted_entry_is_refused_across_scopes(world):
                                                      - set(NOT_IN_MATRIX)),
                                                      "listed but not granted": sorted((covered | set(NOT_IN_MATRIX))
                                                                                       - granted)}
+    # every overload of every granted name, probed or exempted, with the argument count this file knows
+    expected_overloads = {(e[0], e[1] + 2) for e in entries}
+    expected_overloads |= {(n, 1 + (len(marks.split(",")) if marks else 0))
+                           for n, (marks, _extra) in WRITER_IDENTITY.items()}
+    expected_overloads |= set(OTHER_ARITY.items())
     overloads = await admin.fetch(
-        "SELECT DISTINCT p.proname, p.pronargs FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace, "
-        "unnest($1::text[]) r WHERE n.nspname='change_ledger' AND has_function_privilege(r,p.oid,'EXECUTE')",
-        RUNTIME_ROLES)
-    probed = {(e[0], e[1] + 2) for e in entries}
-    unprobed = {(r[0], r[1]) for r in overloads if r[0] in {e[0] for e in entries} and r[0] != "set_scope"} - probed
-    assert not unprobed, f"granted overloads not probed: {sorted(unprobed)}"
+        "SELECT p.proname, p.pronargs, count(*) AS n FROM pg_proc p JOIN pg_namespace s ON s.oid=p.pronamespace "
+        "WHERE s.nspname='change_ledger' AND EXISTS(SELECT 1 FROM unnest($1::text[]) r "
+        "WHERE has_function_privilege(r,p.oid,'EXECUTE')) GROUP BY 1,2", RUNTIME_ROLES)
+    actual_overloads = {(r["proname"], r["pronargs"]) for r in overloads}
+    assert actual_overloads == expected_overloads, {"unknown": sorted(actual_overloads - expected_overloads),
+                                                    "missing": sorted(expected_overloads - actual_overloads)}
+    assert all(r["n"] == 1 for r in overloads), [tuple(r) for r in overloads if r["n"] != 1]
 
     victims = {}
     for scope in SCOPES:
@@ -1246,9 +1259,14 @@ async def test_i15_every_granted_entry_is_refused_across_scopes(world):
             if name == "revoke_change":          # 008:1023: only APPROVED or CLAIMED, not started
                 args[0] = v["approved"]
             try:
-                await w.would_return(login, sql, *vscope, *args, scope=vscope)
+                got = await w.would_return(login, sql, *vscope, *args, scope=vscope)
             except asyncpg.PostgresError as error:
                 wrong.append(f"{name}/{nargs} twin: {error}")
+            else:            # the two entries that answer NULL for a foreign id must answer the owner
+                if name == "lifecycle_permit_epoch":
+                    assert got == 1, got                                     # the fixture's lifecycle epoch
+                elif name == "private_writer_permit_binding_for_intent_v1":
+                    assert got is not None and got["permit_id"] == v["permit_id"], got
 
     for vscope, v in victims.items():
         for other in SCOPES:
@@ -1262,6 +1280,35 @@ async def test_i15_every_granted_entry_is_refused_across_scopes(world):
                            scope=vscope) is True
         assert await w.run(actor("req", vscope), "SELECT change_ledger.requested_by_caller($1)", v["cid"],
                            scope=vscope) is True
+
+    # amount_consumed: a consumed POST amount per victim. No runtime call can consume a reservation here (that
+    # needs ingested writer evidence), so the SUPERUSER inserts the CONSUMED row for a proposed POST change.
+    posted = {}
+    for vscope in SCOPES:
+        cell, req, cid = (*vscope, BASE_NAMES[1]), actor("req", vscope), uuid.uuid4()
+        await _as(w, vscope, req, "propose", cid, "POST", FP[cell], org_of(cell), req, "req-posted",
+                  FIXTURE_NULL_DIGEST, "doc-posted", "v1", None, datetime.now(UTC) + timedelta(hours=1), None)
+        await admin.execute(
+            "INSERT INTO change_ledger.reservations(change_id,grant_id,amount,counts_create_update,counts_post,state) "
+            "VALUES($1,$2,7,false,true,'CONSUMED')", cid, grant_id(vscope))
+        posted[vscope] = grant_id(vscope)
+    consumed = call("amount_consumed", 2)
+    for vscope, grant in posted.items():
+        assert await w.run(actor("ops", vscope), consumed, *vscope, "doc-posted", grant, scope=vscope) == 7
+        for other in SCOPES:
+            if other != vscope:
+                before = await w.snapshot()
+                got = await w.run(actor("ops", other), consumed, *other, "doc-posted", grant, scope=other)
+                assert got == 0, (other, vscope, got)
+                assert await w.snapshot() == before
+
+    # revoke_verifier_key, committed: the owner's call revokes the row (the unused key of the second base)
+    vscope = SCOPES[0]
+    key = signer((*vscope, BASE_NAMES[1]))
+    status = "SELECT status FROM change_ledger.verifier_keys WHERE tenant_id=$1 AND company_id=$2 AND key_id=$3"
+    assert await admin.fetchval(status, *vscope, key) == "ACTIVE"
+    await _as(w, vscope, actor("ops", vscope), "revoke_verifier_key", key)
+    assert await admin.fetchval(status, *vscope, key) == "REVOKED"
 
     # ------------------------------------------------ private writer: the victim's call is admitted, then probed
     role = "business_ai_private_writer"

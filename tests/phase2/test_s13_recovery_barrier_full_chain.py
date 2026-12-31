@@ -251,6 +251,63 @@ async def test_two_simultaneous_opens_leave_one_barrier(world, same_id):  # noqa
         assert won[0]["barrier_id"] == str(state["barriers"][0]["barrier_id"])
 
 
+async def test_two_bases_opening_the_same_barrier_id_leave_one_snapshot_and_one_conflict(world):  # noqa: F811
+    """Two writers, two bases in two different companies, one barrier id. The companies differ on purpose: base and
+    scope fences are then distinct and the only lock the two calls share is the global fence of the barrier id.
+
+    How the overlap is forced: before the calls start, a superuser session takes exactly that advisory lock
+    (namespace 6, hashtext('barrier-id:v1:<id>')) and releases it only when pg_locks shows BOTH backends waiting
+    for it. Both are then past everything that precedes the global fences. With 042 the prior-barrier read comes
+    after the fence, so the second caller sees the first one's committed row and gets BARRIER_CONFLICT. If the
+    read were above the fences, both would already have read "no barrier" and the second would run into the
+    primary key instead (a unique violation), which this test rejects. That variant was reasoned, not run."""
+    w = world
+    cells = (CELL, OTHER_SCOPE_CELL)
+    serving = {cell: await _start(w, cell) for cell in cells}
+    barrier = uuid.uuid4()
+
+    async def open_(cell):
+        conn = w.conns[pw_login(cell)]
+        async with conn.transaction():
+            await conn.execute(f'SET LOCAL ROLE "{ROLE}"')
+            return json.loads(await conn.fetchval(CLOSE, FP[cell], *cell[:2], 1, barrier, *serving[cell]))
+
+    key = f"barrier-id:v1:{barrier}"
+    holder, watcher = await w.db.connect(), await w.db.connect()
+    try:
+        await holder.execute("SELECT pg_advisory_lock(6, hashtext($1))", key)
+        tasks = [asyncio.create_task(open_(cell)) for cell in cells]
+        waiting = 0
+        for _ in range(600):
+            waiting = await watcher.fetchval(
+                "SELECT count(DISTINCT a.usename) FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid "
+                "WHERE l.locktype='advisory' AND NOT l.granted AND l.classid=6 AND a.datname=$1 "
+                "AND a.usename=ANY($2::text[])", w.db.name, [pw_login(cell) for cell in cells])
+            if waiting == 2:
+                break
+            await asyncio.sleep(0.05)
+        await holder.execute("SELECT pg_advisory_unlock(6, hashtext($1))", key)
+        results = await asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True), 60)
+    finally:
+        await holder.close()
+        await watcher.close()
+
+    assert waiting == 2, (waiting, results)
+    won = [(cell, r) for cell, r in zip(cells, results) if isinstance(r, dict)]
+    lost = [(cell, r) for cell, r in zip(cells, results) if not isinstance(r, dict)]
+    assert len(won) == 1 and len(lost) == 1, results
+    assert isinstance(lost[0][1], asyncpg.RaiseError) and str(lost[0][1]) == "BARRIER_CONFLICT", repr(lost[0][1])
+    winner, loser = won[0][0], lost[0][0]
+    rows = await w.admin.fetch("SELECT barrier_id,base_fingerprint FROM change_ledger.writer_barriers")
+    assert [tuple(r) for r in rows] == [(barrier, FP[winner])]
+    fence = "SELECT state,epoch FROM change_ledger.lifecycle_fences WHERE tenant_id=$1 AND company_id=$2"
+    assert tuple(await w.admin.fetchrow(fence, *winner[:2])) == ("RECOVERING", 2)
+    assert tuple(await w.admin.fetchrow(fence, *loser[:2])) == ("READY", 1)
+    assert tuple(await w.admin.fetchrow(
+        "SELECT admission_closed,open_barrier_id FROM change_ledger.physical_base_slots WHERE base_fingerprint=$1",
+        FP[loser])) == (False, None)
+
+
 # ================================================================ finish
 async def _register_ack(w, snapshot, *, call_ids=()):
     """See the module docstring: the real routine, synthetic TEST keys, superuser-arranged grant and session."""
