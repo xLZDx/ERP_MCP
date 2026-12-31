@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "selected_head": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+  "results": [
+    {
+      "invariant_id": "I1",
+      "scenario_id": "E17",
+      "assertion_id": "test_i1_e17_live_write_account_is_refused_by_1c_for_payment_add_and_receipt_delete",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I1_E17_beaf55d9.json",
+      "evidence_sha256": "3a09a99a257022a057f82e13e3b64f48c89a78dc6e11197c2063dc1dbe1e9da0",
+      "reason": null
+    },
+    {
+      "invariant_id": "I1",
+      "scenario_id": "E17",
+      "assertion_id": "test_i1_write_audience_token_is_refused_by_the_v1_app_before_any_tool_runs",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I1_E17_93666ee6.json",
+      "evidence_sha256": "65e14a3bbe1b18ba305ca4307c31dd9f4a329b123db0bcc6adccbb4a35caea65",
+      "reason": null
+    },
+    {
+      "invariant_id": "I2",
+      "scenario_id": "E15",
+      "assertion_id": "test_i2_e15_live_port_refuses_non_catalogue_and_nested_field_with_zero_writes",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I2_E15_9c5d6a49.json",
+      "evidence_sha256": "e919d5a57d450a6ab8367ac1935ae7caf6d2afa796648649489a6739a5857a23",
+      "reason": null
+    },
+    {
+      "invariant_id": "I3",
+      "scenario_id": "E20",
+      "assertion_id": "test_m039_approver_epoch_rotation_after_permit_refuses_dispatch",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I3_E20_c2a8e716.json",
+      "evidence_sha256": "1cb158ab427900c5f3edfd44ca9bb095f38b1d3eed2f96da5a8a97c064b796ab",
+      "reason": null
+    },
+    {
+      "invariant_id": "I3",
+      "scenario_id": "E23",
+      "assertion_id": "test_i3_e23_live_committed_stale_write_leaves_exactly_the_other_writers_value",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I3_E23_d06b20d7.json",
+      "evidence_sha256": "6b73a9e974b6442848c18cae712d527109f9a094d053596a839dc43d531f32bf",
+      "reason": null
+    },
+    {
+      "invariant_id": "I4",
+      "scenario_id": "E29",
+      "assertion_id": "test_i4_approval_needs_another_person_and_a_single_use_bound_nonce_on_the_full_chain",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I4_E29_26be04d3.json",
+      "evidence_sha256": "706aebd5ac1b72dc7d95172b64f51a67776d2f5f04fe3408ae635ef1f3bdde49",
+      "reason": null
+    },
+    {
+      "invariant_id": "I5",
+      "scenario_id": "E36",
+      "assertion_id": "test_i5_recomputed_chain_is_caught_by_the_retained_head_and_blocks_claim_on_the_full_chain",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I5_E36_0942fb06.json",
+      "evidence_sha256": "75ef6b74b1029e99cf2258cf61e2a02f4a1a7ea5d140fbd78e1487c8fcaf86a4",
+      "reason": null
+    },
+    {
+      "invariant_id": "I6",
+      "scenario_id": "E14",
+      "assertion_id": "test_i6_e14_live_draft_port_leaves_unposted_and_refuses_post_and_unpost_without_com",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I6_E14_f6579d27.json",
+      "evidence_sha256": "ee6c5ccced18d1a29487fc014d3b1992a69a7f540518c1a1bb319c67fc8054c1",
+      "reason": null
+    },
+    {
+      "invariant_id": "I7",
+      "scenario_id": "E25",
+      "assertion_id": "test_i7_e25_live_lost_reply_gives_one_document_and_no_second_permission",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I7_E25_2b5df62e.json",
+      "evidence_sha256": "aa8bb99d123cd2c067a14628ce658dd20e25990ad5e600214d368663fa8ec46e",
+      "reason": null
+    },
+    {
+      "invariant_id": "I8",
+      "scenario_id": "E40",
+      "assertion_id": "test_i8_hostile_links_reach_no_canary_and_leave_the_linked_sentinel_unchanged",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I8_E40_12e8d846.json",
+      "evidence_sha256": "ef97a63bb051e1e1d6cf697d3f0bd268a38e7f07650a2261da30283a328688e8",
+      "reason": null
+    },
+    {
+      "invariant_id": "I9",
+      "scenario_id": "E38",
+      "assertion_id": "test_i9_parallel_claims_never_reserve_more_than_the_grant_on_the_full_chain",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I9_E38_202809b3.json",
+      "evidence_sha256": "776a5e607f747e2050572ca4a21da182bc4701fb568c689fd6c11c7512a0ecec",
+      "reason": null
+    },
+    {
+      "invariant_id": "I10",
+      "scenario_id": "E15",
+      "assertion_id": "test_i10_catalogue_is_closed_at_propose_and_at_the_tables",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I10_E15_ce58a0c6.json",
+      "evidence_sha256": "de7031d4ed57dfba73dd24b3808ad736b237b55d226fdb25c0da45c59329915c",
+      "reason": null
+    },
+    {
+      "invariant_id": "I10",
+      "scenario_id": "E42",
+      "assertion_id": "test_i10_e42_port_refuses_forbidden_kinds_and_fields_with_zero_com_operations",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I10_E42_740a3db7.json",
+      "evidence_sha256": "43532546782b595c9291e7839dd5505113e4db7c7b3d4e5a3c1a6d6c8e1a15af",
+      "reason": null
+    },
+    {
+      "invariant_id": "I11",
+      "scenario_id": "E43",
+      "assertion_id": "test_i11_writer_entry_records_verified_only_with_every_matching_evidence",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I11_E43_c1277426.json",
+      "evidence_sha256": "cd05050d52eb5677ba71295280c17b669649ea6029b1a7cc97d0a4b13c9fedc0",
+      "reason": null
+    },
+    {
+      "invariant_id": "I11",
+      "scenario_id": "E9",
+      "assertion_id": "test_i11_e9_live_product_verifier_judges_the_stored_document",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I11_E9_39d1b4b3.json",
+      "evidence_sha256": "62c2a08540c000e87a7ae2302a6f55ffff11140ddad1dd4347d4eceb146a8d40",
+      "reason": null
+    },
+    {
+      "invariant_id": "I12",
+      "scenario_id": "E35",
+      "assertion_id": "test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_copy",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I12_E35_e4e493d6.json",
+      "evidence_sha256": "7819e1adb172220251f8eff1f0681f1245b9ac28dc670a8743d4753e5d804fe0",
+      "reason": null
+    },
+    {
+      "invariant_id": "I13",
+      "scenario_id": "E30",
+      "assertion_id": "test_i13_e30_live_rotation_refuses_old_password_and_secrets_stay_out_of_logs_errors_and_artifacts",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I13_E30_3fbe8269.json",
+      "evidence_sha256": "5097261b793422d4482a51211d7e7a120b74b2a0fee0e65af9199ded9f896f78",
+      "reason": null
+    },
+    {
+      "invariant_id": "I14",
+      "scenario_id": "E16",
+      "assertion_id": "test_i14_private_listener_is_local_only_and_refuses_relayed_requests",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I14_E16_49c3270d.json",
+      "evidence_sha256": "fa2570bc48e95563353c33a5506fcd87aeda80e6f54581eba7479eff7e95776c",
+      "reason": null
+    },
+    {
+      "invariant_id": "I15",
+      "scenario_id": "E32",
+      "assertion_id": "test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I15_E32_a762193c.json",
+      "evidence_sha256": "4ff30066665417f668441ea6e72f8ca42d57c4092ec814fbf435bea5a99ef2df",
+      "reason": null
+    },
+    {
+      "invariant_id": "I15",
+      "scenario_id": "E32",
+      "assertion_id": "test_i15_every_granted_entry_is_refused_across_scopes",
+      "result": "PASS",
+      "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422",
+      "evidence_commit": "0f9a5af9e78f129f3a4a972c2d683a998f7b9d79",
+      "evidence_path": "reports/evidence/sprints/s19_03_matrix/I15_E32_d66af4ca.json",
+      "evidence_sha256": "a2386d25a85853e62a89fb264a6e37f695b5022660deae9c5703bc128eb35821",
+      "reason": null
+    }
+  ]
+}

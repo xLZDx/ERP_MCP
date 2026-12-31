@@ -1,0 +1,10 @@
+{
+  "assertion_id": "test_i6_e14_live_draft_port_leaves_unposted_and_refuses_post_and_unpost_without_com",
+  "invariant_id": "I6",
+  "result": "PASS",
+  "scenario_id": "E14",
+  "schema_version": 1,
+  "test_source_path": "tests/phase2/test_s19_boundary_onec_apply_live.py",
+  "test_source_sha256": "a97d74eadf0da518770c79f651eefb8b6c4405c6e20a8774ebd5784bbc88fc54",
+  "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422"
+}

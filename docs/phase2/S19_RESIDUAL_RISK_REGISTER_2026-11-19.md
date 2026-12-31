@@ -197,3 +197,59 @@ The authenticated source registry returned `onec-818ha-reference` as read-only a
 2026-11-26 S19-03 I12 GPT direct Razer check: GPT confirmed that the ERP_MCP_Razer `system_status` and `sources_list` tools are registered and invoked them directly. Both returned `The tool failed internally`; no authorized source IDs or company IDs were returned, so GPT did not guess inputs for `source_health` or metadata. This does not prove Razer absence, lack of authorization, or source absence. Prior bounded local file-identity, COM metadata, and SQL registry evidence remain unchanged; no physical source-to-copy binding or new acceptance credit was established. No business rows, invoice files, secrets, or writes were involved. PM Bridge request `925f74b0-36e4-4f8e-b1e2-ec8a045f9018`; I12 and S19-03 remain PARTIAL, G8 remains NOT_PASSED.
 
 2026-12-31 closeout correction: the I15 company-scope tamper entries of 2026-11-25 that say `NOT_COMPLETED` describe the R5 attempt. The later R7 run completed (`1 passed in 19.95s`, exit 0) and GPT accepted that component as `PASS_BOUNDED` under request `9fb0496e-28be-4225-a85b-83144ca64938`; evidence `reports/evidence/sprints/S19_I15_PERSISTED_INTENT_TAMPER_R7_CURRENT_FILE_20261125.json` (SHA-256 `ABABC6840B0048230E08D80176F39411CAACE9AA705A2ECA78C3246CE8D20D4A`). I15 stays `PARTIAL`. The same correction separates the component state of I1, I6 and I8 from the overall invariant state; no test was run and no invariant, gate or authorization changed.
+
+## 2026-12-31 — I1-I15 boundary matrix at one head
+
+This section supersedes the invariant table above for the question "does each invariant have a passing boundary
+assertion"; the table stays as the history of component evidence. Sprint `S19-03-BOUNDARY-MATRIX`, tested head
+`fc66b494a17110ae4347b5f8c0476ebb8f4c4422`. functional-test-reviewer ran the named files, no skips: `test_s19_boundary_onec_live.py` 21 passed,
+`test_s19_boundary_onec_apply_live.py` 23, `test_com_base_identity.py` 34, `test_s19_boundary_network.py` 3,
+`test_s19_boundary_scope_sql.py` 11, `test_s19_boundary_verdict_sql.py` 14, the approver-epoch node 1,
+`test_s13_recovery_barrier_full_chain.py` 10. `test_s13_recovery_guard_full_chain.py` first ended with
+1 failed, 1 passed and 23 errors because Docker Desktop stopped during the run; its one rerun gave 25 passed. No matrix row
+uses that file. The judgement is PASS_WITH_LIMIT for all 15 rows. After that head only comments and docstrings changed in
+two test files.
+
+Run lines, 2026-12-31, functional-test-reviewer. Command for each file: `python -m pytest -v -rs -p no:cacheprovider
+tests/phase2/<file>`; the PostgreSQL files also had `ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE=1`,
+`ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1` and `ERP_PHASE2_REQUIRE_PG=1`.
+
+| File | Exit code | Result line |
+|---|---|---|
+| `test_s19_boundary_onec_live.py` | 0 | 21 passed in 269.38s |
+| `test_s19_boundary_onec_apply_live.py` | 0 | 23 passed in 171.33s |
+| `test_com_base_identity.py` | 0 | 34 passed in 0.82s |
+| `test_s19_boundary_network.py` | 0 | 3 passed in 33.90s |
+| `test_s19_boundary_scope_sql.py` | 0 | 11 passed in 304.85s |
+| `test_s19_boundary_verdict_sql.py` | 0 | 14 passed in 103.55s |
+| `test_change_ledger_sql.py::test_m039_approver_epoch_rotation_after_permit_refuses_dispatch` | 0 | 1 passed in 10.80s |
+| `test_s13_recovery_barrier_full_chain.py` | 0 | 10 passed in 138.28s |
+| `test_s13_recovery_guard_full_chain.py`, first run | 1 | 1 failed, 1 passed, 23 errors in 314.99s (Docker Desktop stopped) |
+| `test_s13_recovery_guard_full_chain.py`, rerun | 0 | 25 passed in 386.08s |
+
+The program report `reports/ERP_MCP_PROGRAM_STATUS_LIVE.ru.html` takes the status of S19-03 from the ledger record that
+`ledger.py reconcile-project` makes from the plan of the main checkout. It shows `PARTIAL` until this sprint is merged, that
+command has run and the report is rebuilt.
+
+| Inv | Scenario and assertion | Limit |
+|---|---|---|
+| I1 | E17 `test_i1_e17_live_write_account_is_refused_by_1c_for_payment_add_and_receipt_delete`; E17 `test_i1_write_audience_token_is_refused_by_the_v1_app_before_any_tool_runs` | listed payment documents and one receipt delete; local signing keys |
+| I2 | E15 `test_i2_e15_live_port_refuses_non_catalogue_and_nested_field_with_zero_writes` | writer port only, not the intake schema |
+| I3 | E20 `test_m039_approver_epoch_rotation_after_permit_refuses_dispatch`; E23 `test_i3_e23_live_committed_stale_write_leaves_exactly_the_other_writers_value` | the product has no update of an existing document; the 1C half is the platform version check |
+| I4 | E29 `test_i4_approval_needs_another_person_and_a_single_use_bound_nonce_on_the_full_chain` | database only; forged session and CSRF not covered |
+| I5 | E36 `test_i5_recomputed_chain_is_caught_by_the_retained_head_and_blocks_claim_on_the_full_chain` | the test retains the head; no external checkpoint store, unavailable sink not tested |
+| I6 | E14 `test_i6_e14_live_draft_port_leaves_unposted_and_refuses_post_and_unpost_without_com` | 1C itself allows the writer account to post, the port refuses; in-memory registries |
+| I7 | E25 `test_i7_e25_live_lost_reply_gives_one_document_and_no_second_permission` | `APPLY_UNKNOWN` not reached; ledger and 1C payloads are joined by the change id only; the dispatcher that writes only on a new permission is test code, so "one document" is not a property of a product dispatcher |
+| I8 | E40 `test_i8_hostile_links_reach_no_canary_and_leave_the_linked_sentinel_unchanged` | external links only; not an operating-system sandbox |
+| I9 | E38 `test_i9_parallel_claims_never_reserve_more_than_the_grant_on_the_full_chain` | budget only; does not isolate the grant row lock; kill switch not covered here |
+| I10 | E15 `test_i10_catalogue_is_closed_at_propose_and_at_the_tables`; E42 `test_i10_e42_port_refuses_forbidden_kinds_and_fields_with_zero_com_operations` | the ledger accepts a forbidden payload key and only the writer refuses it; one document type; the writer's payload-key refusal runs with stubbed collaborators; no end-to-end `FAILED_VERIFY` and base halt |
+| I11 | E43 `test_i11_writer_entry_records_verified_only_with_every_matching_evidence`; E9 `test_i11_e9_live_product_verifier_judges_the_stored_document` | synthetic evidence keys; ingest verifies no signature; the 1C reader is test code; a mismatch has no runtime verdict; receipt and completion columns have no one-field refusal case; `verify_receipt` does not check movements or the comment |
+| I12 | E35 `test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_copy` | a copy not enrolled again passes the fingerprint and only the path pin refuses it; no product code composes the lane yet |
+| I13 | E30 `test_i13_e30_live_rotation_refuses_old_password_and_secrets_stay_out_of_logs_errors_and_artifacts` | 1C log files, process memory and OAuth not covered; the leak scan covers the exercised flows only |
+| I14 | E16 `test_i14_private_listener_is_local_only_and_refuses_relayed_requests` | loopback configuration; no public tunnel, proxy, redirect or SSRF case |
+| I15 | E32 `test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds`; E32 `test_i15_every_granted_entry_is_refused_across_scopes` | seven granted entries take no scope and are exempt; 18 have no legitimate twin in the file; for four writer entries the cross-writer refusal comes from the evidence lookup and does not test the service-binding guard |
+
+S19-03 is `ACCEPTED_BOUNDED` against its written criterion, effective with the GPT-PM approval of the sprint head. Not
+changed: G8 `NOT_PASSED` (46 scenarios on both lanes are not adjudicated), C1 `NOT_ESTABLISHED`, release `NO_GO`, production
+authorization `NONE`. The findings S19-B01, B02, M02 and M03 of 2026-11-26 stay open for G8. Open product work is
+in `docs/phase2/OPERATOR_BACKLOG.md` under "Migration 040 follow-ups" and "Live 1C follow-ups of S19-03".

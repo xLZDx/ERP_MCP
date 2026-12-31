@@ -1,0 +1,10 @@
+{
+  "assertion_id": "test_i14_private_listener_is_local_only_and_refuses_relayed_requests",
+  "invariant_id": "I14",
+  "result": "PASS",
+  "scenario_id": "E16",
+  "schema_version": 1,
+  "test_source_path": "tests/phase2/test_s19_boundary_network.py",
+  "test_source_sha256": "1ca602f393c6edb3e3fe9007bc4def12a72ac82b0ca28470e0aae7228de4d4e8",
+  "tested_head": "fc66b494a17110ae4347b5f8c0476ebb8f4c4422"
+}

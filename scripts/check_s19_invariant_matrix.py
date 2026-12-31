@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -176,6 +177,18 @@ def _tree_entry(root: Path, commit: str, path: str) -> tuple[str, str] | None:
     return None
 
 
+def _test_names(source: bytes) -> set[str]:
+    """Names pytest can collect: ``test_*`` at module level or in a module-level ``Test*`` class, not helpers."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError("test source at tested_head is not valid Python") from exc
+    bodies = [tree.body] + [node.body for node in tree.body
+                            if isinstance(node, ast.ClassDef) and node.name.startswith("Test")]
+    return {node.name for body in bodies for node in body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_")}
+
+
 def _validate_result_artifact(root: Path, row: dict[str, Any], selected_head: str) -> None:
     evidence_commit = _resolve_commit(root, row["evidence_commit"], "evidence_commit")
     tested_head = row["tested_head"]
@@ -220,7 +233,7 @@ def _validate_result_artifact(root: Path, row: dict[str, Any], selected_head: st
         ["git", "--no-replace-objects", "show", f"{tested_head}:{test_source_path}"],
         cwd=root, timeout=30,
     )
-    if row["assertion_id"].encode("utf-8") not in test_source_bytes:
+    if row["assertion_id"] not in _test_names(test_source_bytes):
         raise ValueError("assertion_id is not present in the exact tested-head test source")
     source_digest = evidence["test_source_sha256"]
     if not isinstance(source_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", source_digest):

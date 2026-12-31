@@ -21,8 +21,8 @@ The initial project-document reconciliation recorded 107/112 baseline tasks as
 2026-11-25, had 119 tasks (the live ledger has grown since) and recorded 115/119
 project-document acceptances, one superseded task outside ERP_MCP scope, and
 57/119 native-harness completions; these are separate measures. The remaining
-ERP_MCP product obligations are FIN-S1.2 (deferred to final project verification)
-and S19-03 (`PARTIAL`). S17-06 is `ACCEPTED_BOUNDED` for its test-lane scope.
+ERP_MCP product obligation is FIN-S1.2 (deferred to final project verification).
+S19-03 is `ACCEPTED_BOUNDED` since 2026-12-31, effective with the GPT-PM approval of its sprint head. S17-06 is `ACCEPTED_BOUNDED` for its test-lane scope.
 `REBASELINE_FOLLOWUP` closed bounded after PR #73 merged as
 `b991658159634553a48f7d21d4e0bd9b293aa1a4`. Restricted to the original 112-task
 baseline, that snapshot had project acceptance 107/112 and native-harness
@@ -143,7 +143,8 @@ No lower-precedence document may silently weaken a higher-precedence invariant.
 ## Existing normative/supporting documents
 
 Current S19 residual register and production-canary preparation are supporting evidence only:
-[`phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md`](phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md)
+[`phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md`](phase2/S19_RESIDUAL_RISK_REGISTER_2026-11-19.md),
+[`phase2/S19_03_BOUNDARY_MATRIX_PLAN_2026-12-31.md`](phase2/S19_03_BOUNDARY_MATRIX_PLAN_2026-12-31.md)
 and [`phase2/S19_PRODUCTION_CANARY_RECIPE.md`](phase2/S19_PRODUCTION_CANARY_RECIPE.md). The
 recipe is not executable and does not authorize production activity.
 
