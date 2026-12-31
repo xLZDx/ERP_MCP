@@ -1067,10 +1067,12 @@ async def test_m039_approver_epoch_rotation_after_begin_apply_refuses_permit(led
     )
     gen = tok["generation"]
 
+    # The intent is read and the checkpoint is written before the rotation, so only the permit gate can refuse.
+    issue = await _m039_prepare_permit(led, cid, tok, call_id)
     await led.call("clt_dave", "bump_epoch", "principal:clt_bob")
     before = await _m039_effect_snapshot(led, cid)
     with pytest.raises(LedgerError) as refusal:
-        await _m039_issue_permit(led, cid, tok, call_id)
+        await issue()
     assert refusal.value.code == "EPOCH_CHANGED"
 
     after = await _m039_effect_snapshot(led, cid)
@@ -1165,6 +1167,12 @@ async def _m039_seed_checkpoint_signer(led, base):
 
 
 async def _m039_issue_permit(led, cid, tok, call_id):
+    issue = await _m039_prepare_permit(led, cid, tok, call_id)
+    return await issue()
+
+
+async def _m039_prepare_permit(led, cid, tok, call_id):
+    """Do every step that comes before the permit gate; the returned callable makes only the issue_permit_s13 call."""
     scope = Scope(T, C)
     worker = SqlChangeLedger(
         led.conn, actors={"worker": "clt_wrk"}, private_writer_schema_enabled=True,
@@ -1188,10 +1196,14 @@ async def _m039_issue_permit(led, cid, tok, call_id):
     permit_id = uuid.uuid4()
     digest = hashlib.sha256(f"{cid}:{tok['generation']}:{checkpoint['seq']}".encode()).hexdigest()
     signature = sign_hex("vk-chk", "change-ledger-permit|v1|" + digest)
-    return await worker.issue_permit_s13(
-        scope, cid, tok["generation"], intent["dispatch_intent_id"], permit_id,
-        "vk-chk", M039_SIGNER_KEY_VERSION, signature,
-    )
+
+    async def issue():
+        return await worker.issue_permit_s13(
+            scope, cid, tok["generation"], intent["dispatch_intent_id"], permit_id,
+            "vk-chk", M039_SIGNER_KEY_VERSION, signature,
+        )
+
+    return issue
 
 
 async def _m039_private_call(conn, sql, *args, scope=None):

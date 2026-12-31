@@ -4294,4 +4294,24 @@ Decision: the record corrections are delivered as sprint S19-RBF-CLOSEOUT (branc
 ## 2026-12-31 - S19-RBF-CLOSEOUT-01: R2-US-047 is superseded in every current document
 
 Decision: code-reviewer returned CHANGES at `a00d74bb`: `docs/phase2/TASK_LEDGER.md` and two places of `docs/phase2/OPERATOR_BACKLOG.md` still treated R2-US-047 as open, although `PROJECT_PLAN.md` marks it `SUPERSEDED` since the operator&#x27;s clarification of 2026-11-23. All mentions of S16-04, S17-06, S19-03, R2-US-047 and UTIL-01 in Markdown documents outside the logs, reports and dated change records were then listed and read; one more open mention was found in `docs/phase2/S10_RELEASE_HANDOFF.md`. The four places are corrected with the earlier text kept as history. The story definition and the S9 plan carry no conflicting status and are unchanged. The GPT-PM review started at `a00d74bb` does not cover this commit; a final review of the new head is required.
+
+## 2026-12-31 - RBF-CLOSEOUT-2-01: RBF-06 permit case pins the refusal to the permit gate
+
+Decision: reliability-reviewer returned CHANGES for RBF-06. In `test_m039_approver_epoch_rotation_after_begin_apply_refuses_permit` the epoch was rotated before the worker read the dispatch intent, and `pytest.raises` covered the whole helper. If the epoch check moved from the permit gate to the intent read, the test would stay green. The existing test was changed for this reason: `_m039_prepare_permit` now does every earlier step (intent read, signer, checkpoint, signature), the epoch is rotated after it, and only the `issue_permit_s13` call is inside `pytest.raises`. `_m039_issue_permit` keeps its behavior for the other tests. No product code or migration changed; the scope stays sequential only, so concurrency, retry and crash behavior are still not proven.
+
+Rejected finding: code-reviewer said that this case stays green without migration 039, because of the `epoch_deps_current` check at `db/phase2/009_approval_digest_2.sql:666`. That line is in `begin_apply`; `issue_permit` (lines 582-633) and `private_writer_issue_permit_v1` reach the principal epoch only through `assert_approval_current`, which migration 039 replaces.
+
+## 2026-12-31 - RBF-CLOSEOUT-2-02: merge of PR 87 and the RBF-01, RBF-05, RBF-06 reviews
+
+Merge record: PR 87 (https://github.com/xLZDx/ERP_MCP/pull/87, sprint S19-RBF-CLOSEOUT) was merged into `main` on 2026-12-31 with `gh pr merge 87 --merge --match-head-commit c248226c6c9ab74f5e82fd69f1e2d3c7198931a7`. The merge commit is `c0ce040fef5b210fd3dd405f57a80b8b350db871`; GitHub reported state MERGED and no auto-merge request. GPT-PM approved that head under request `90de885b-fb91-4358-b6dc-b32676afa73f`. The sprint is closed. S19-01, S19-04, S19-05, RBF-02, RBF-03 and RBF-04 are `done`; S19-03 stays open as `PARTIAL`.
+
+Decision: RBF-01, RBF-05 and RBF-06 had passing tests but no accepted internal review. code-reviewer accepted RBF-01 and RBF-05 (three minor RBF-01 findings went to the backlog). RBF-06 needed the test change of RBF-CLOSEOUT-2-01.
+
+Correction: the RBF-06 entry of 2026-11-21 says that the second case refuses `record_call`. The test calls `change_ledger.private_writer_admit_v1`, so that is the gate it covers.
+
+## 2026-12-31 - RBF-CLOSEOUT-2: test and review results
+
+Evidence at `9ba9bd4fc5d1ceef69875110bb7eeee18747a63f`: functional-test-reviewer ran the four nodes that use the changed helpers on disposable PostgreSQL clusters in two concurrent processes. The two `test_m039_approver_epoch_rotation_*` cases gave `2 passed in 25.81s` and the two `test_i15_tampered_persisted_writer_intent_*` cases `2 passed in 25.95s`, exit 0 each, none skipped, clusters removed. The logged call order was intent read, checkpoint, epoch change, snapshot, `issue_permit_s13`, and the permit call raised `EPOCH_CHANGED`. reliability-reviewer and code-reviewer accepted RBF-06; code-reviewer also accepted RBF-01, RBF-05 and both sprint tasks. A mutation run is prohibited, so the claim that the case fails without migration 039 rests on reading the SQL.
+
+Decision: the permit replay found by code-reviewer goes to the backlog. It is existing behavior outside the RBF-06 criterion, and admission still checks the epoch. Rejected: changing the SQL in this sprint, because it needs its own migration, criterion and tests.
 </pre></main></body></html>
