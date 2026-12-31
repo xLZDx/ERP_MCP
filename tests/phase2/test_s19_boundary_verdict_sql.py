@@ -71,6 +71,9 @@ async def _writer_keys(w, cell):
         pw_login(cell))
     for suffix, role in (("rcpt", "writer_receipt"), ("outc", "verification_worker")):
         kid = f"{signer(cell)}-{suffix}"
+        if await w.admin.fetchval("SELECT EXISTS(SELECT 1 FROM change_ledger.private_writer_signer_key_versions "
+                                  "WHERE key_id=$1)", kid):
+            continue
         await w.admin.execute(
             "INSERT INTO change_ledger.private_writer_signer_key_versions(key_id,key_version,public_key,"
             "signer_role,service_id,host_id,valid_from,valid_until) "
@@ -151,6 +154,41 @@ async def _evidence(w, cell, v, **overrides):
             for name, record in (await _projections(w, cell, v, **overrides)).items()}
 
 
+OWN_BYTES = {"evidence_ref", "signed_bytes", "signed_bytes_sha256", "record_digest"}
+
+
+def _clone(record, **changes):
+    """The same record with its own reference and signed bytes (they must be unique), plus `changes`."""
+    body = f"s19-clone-{uuid.uuid4()}".encode()
+    return {**record, "evidence_ref": f"s19-{uuid.uuid4()}", "signed_bytes": "\\x" + body.hex(),
+            "signed_bytes_sha256": "\\x" + hashlib.sha256(body).hexdigest(),
+            "record_digest": hashlib.sha256(body).hexdigest(), **changes}
+
+
+async def _differing(w, first, second):
+    """Columns in which two STORED evidence rows differ, apart from their own bytes and the ingest clock."""
+    a, b = [json.loads(await w.admin.fetchval(
+        "SELECT to_jsonb(e) FROM change_ledger.private_writer_evidence e WHERE evidence_ref=$1", ref))
+        for ref in (first, second)]
+    return {key for key in a if a[key] != b[key]} - OWN_BYTES - {"verified_at"}
+
+
+async def _accepted_then_rolled_back(w, cell, v, refs):
+    """The positive twin in exactly the current state: the call succeeds and is rolled back."""
+    conn = w.conns[pw_login(cell)]
+    before = await w.snapshot()
+    tx = conn.transaction()
+    await tx.start()
+    try:
+        await conn.execute(f'SET LOCAL ROLE "{KW["set_role"]}"')
+        await conn.fetchval("SELECT set_config('change_ledger.tenant_id',$1,true),"
+                            "set_config('change_ledger.company_id',$2,true)", *cell[:2])
+        got = await conn.fetchval(VERIFIED, v["identity"], v["cas"], *v["serving"], *refs)
+    finally:
+        await tx.rollback()
+    assert got == refs[1] and await w.snapshot() == before
+
+
 def _create_without_target(monkeypatch):
     """The success finalizer accepts CREATE_DRAFT only when the attempt carries no target ref / pre-version, while
     the shared S19 fixtures propose every draft with ('doc1', 'v1'). Propose them without a target here."""
@@ -171,9 +209,14 @@ async def test_i11_writer_entry_records_verified_only_with_every_matching_eviden
     _create_without_target(monkeypatch)
     cell, neighbour, foreign = CELLS[0], CELLS[1], CELLS[2]   # same scope other base; other company
     assert neighbour[:2] == cell[:2] and foreign[:2] != cell[:2]
+    for each in (cell, neighbour, foreign):
+        await _writer_keys(w, each)
     v = await _entered(w, cell)
-    good = await _evidence(w, cell, v)
-    other = await _evidence(w, neighbour, await _entered(w, neighbour))
+    records = await _projections(w, cell, v)
+    good = {name: await _register(w, record) for name, record in records.items()}
+    other_v = await _entered(w, neighbour)
+    other_records = await _projections(w, neighbour, other_v)
+    other = {name: await _register(w, record) for name, record in other_records.items()}
     far = await _evidence(w, foreign, await _entered(w, foreign))
     login, kw = pw_login(cell), _kw(cell)
 
@@ -183,35 +226,62 @@ async def test_i11_writer_entry_records_verified_only_with_every_matching_eviden
         assert await _record(w, v) == ("APPLYING", "NOT_VERIFIED"), label
         print(f"REFUSED writer-path {label}: {code}")
 
+    # the neighbour's outcome re-bound to THIS receipt, so the receipt link is not a second reason to refuse it:
+    # what is left is that it was recorded for another attempt
+    rebound = await _register(w, _clone(other_records["outcome"], outcome_dispatch_receipt_id=records["receipt"][
+        "writer_receipt_id"]))
+    await refused("TERMINAL_EVIDENCE_REJECTED", "other change same scope outcome",
+                  good["receipt"], rebound, good["completion"])
+    # a foreign receipt or completion differs in every attempt column AND in process / session ids, and a foreign
+    # receipt also breaks the outcome link: these two show the refusal, not which of those clauses made it
+    for name in ("receipt", "completion"):
+        await refused("TERMINAL_EVIDENCE_REJECTED", f"other change same scope {name}",
+                      *{**good, name: other[name]}.values())
     for name in good:
         refs = {**good, name: "s19-never-registered"}
         await refused("RECOVERY_EVIDENCE_REJECTED", f"missing {name}", *refs.values())
-        await refused("TERMINAL_EVIDENCE_REJECTED", f"other change same scope {name}",
-                      *{**good, name: other[name]}.values())
         await refused("RECOVERY_EVIDENCE_REJECTED", f"foreign scope {name}", *{**good, name: far[name]}.values())
+    # a record of another type has none of the required columns (table CHECKs), so the record_type clause itself
+    # cannot be isolated; these two only show that such a substitution is refused
     await refused("TERMINAL_EVIDENCE_REJECTED", "wrong kind: completion offered as outcome",
                   good["receipt"], good["completion"], good["completion"])
     await refused("TERMINAL_EVIDENCE_REJECTED", "wrong kind: receipt offered as completion",
                   good["receipt"], good["outcome"], good["receipt"])
 
-    # one outcome record that says mismatch: refused on this path (no FAILED_VERIFY is written by it)
-    for label, override in (("fields", {"outcome_fields_match": False}),
-                            ("movements", {"outcome_movements_match": False}),
-                            ("version", {"outcome_observed_version": "v3"})):
-        bad = await _register(w, (await _projections(w, cell, v, **override))["outcome"])
-        await refused("TERMINAL_EVIDENCE_REJECTED", f"mismatch {label}", good["receipt"], bad, good["completion"])
+    # one field at a time: every bad outcome is the accepted outcome with exactly one column changed
+    clean = await _register(w, _clone(records["outcome"]))
+    assert await _differing(w, good["outcome"], clean) == set()
+    await _accepted_then_rolled_back(w, cell, v, (good["receipt"], clean, good["completion"]))
+    for column, value in (
+            ("outcome_dispatch_receipt_id", str(uuid.uuid4())), ("outcome_observed_version", "v3"),
+            ("outcome_observation_complete", False), ("outcome_fields_match", False),
+            ("outcome_movements_match", False), ("outcome_reader_health", "DEGRADED"),
+            ("outcome_effect_presence", "ABSENT"), ("outcome_effect_identity", "UNKNOWN"),
+            ("outcome_attribution_result", "UNKNOWN"), ("outcome_observed_effect_digest", "b" * 64),
+            ("outcome_uncertainty_count", 1),
+            ("outcome_completion_proof_class", "INDEPENDENT_SESSION_AND_PROCESS_CLOSED")):
+        bad = await _register(w, _clone(records["outcome"], **{column: value}))
+        assert await _differing(w, clean, bad) == {column}
+        await refused("TERMINAL_EVIDENCE_REJECTED", f"only {column}={value}",
+                      good["receipt"], bad, good["completion"])
         assert await _halts(w, v) == 0
 
-    # unsigned / unknown signer and stale generation are refused at ingest, before any verdict
-    for label, patch in (("unknown signer key", {"signer_key_id": "s19-nobody"}),
-                         ("stale claim generation", {"claim_generation": 0}),
-                         ("stale trust revision", {"trust_registry_revision": 10_000})):
-        record = {**(await _projections(w, cell, v))["outcome"], **patch}
+    # ingest refusals, each one field away from an accepted record. Ingest verifies no signature
+    for label, patch, expected in (
+            ("unknown signer key", {"signer_key_id": "s19-nobody"}, "EVIDENCE_IDENTITY_CONFLICT"),
+            ("another claim generation", {"claim_generation": records["outcome"]["claim_generation"] + 1},
+             "EVIDENCE_IDENTITY_CONFLICT"),
+            ("stale trust revision", {"trust_registry_revision": 10_000}, "EVIDENCE_TRUST_REVISION_STALE")):
+        revision = await w.admin.fetchval(
+            "SELECT revision FROM change_ledger.private_writer_trust_registry_revision WHERE revision_id=1")
+        twin = _clone(records["outcome"], trust_registry_revision=revision)
+        assert await _register(w, twin) == twin["evidence_ref"]
+        record = _clone(twin, **patch)
+        assert {k for k in twin if twin[k] != record[k]} - OWN_BYTES == set(patch)
         before = await w.snapshot()
         with pytest.raises(asyncpg.PostgresError) as caught:
             await _register(w, record)
         print(f"REFUSED ingest {label}: {str(caught.value).splitlines()[0]}")
-        expected = "EVIDENCE_TRUST_REVISION_STALE" if "revision" in label else "EVIDENCE_IDENTITY_CONFLICT"
         assert str(caught.value).splitlines()[0] == expected, label
         assert await w.snapshot() == before
 
@@ -240,7 +310,7 @@ def _worker_key(cell):
     return f"s19-wrk-{cell[0]}-{cell[1]}".lower()
 
 
-async def _record_evidence(w, cell, v, kind, matches=True, *, key=None, signature=None, generation=None):
+async def _record_evidence(w, cell, v, kind, matches=True, *, key=None, signature=None, signed_by=None, generation=None):
     kid = _worker_key(cell)
     await w.admin.execute(
         "INSERT INTO change_ledger.verifier_keys(tenant_id,company_id,key_id,role_name,key_algorithm,key_material,"
@@ -252,7 +322,7 @@ async def _record_evidence(w, cell, v, kind, matches=True, *, key=None, signatur
     binding = await w.admin.fetchval("SELECT change_ledger.evidence_binding($1,$2,$3,$4,$5,$6)",
                                      v["cid"], kind, content_hash, at, gen, v["call_id"])
     return await _as(w, cell[:2], actor("wrk", cell[:2]), "record_evidence", v["cid"], kind, content_hash, at,
-                     content, key or kid, binding, signature or sign_hex(kid, binding), gen, v["call_id"])
+                     content, key or kid, binding, signature or sign_hex(signed_by or kid, binding), gen, v["call_id"])
 
 
 async def _applied(w, cell):
@@ -308,7 +378,7 @@ async def test_i11_decision_function_refuses_incomplete_foreign_unsigned_and_sta
     # refused at the worker's real entry (record_evidence), signature verified in SQL
     for label, kwargs, code in (
             ("unsigned", {"signature": "0" * 128}, "EVIDENCE_UNSIGNED"),
-            ("signed by another key", {"signature": sign_hex("s19-intruder", "x")}, "EVIDENCE_UNSIGNED"),
+            ("signed by another key", {"signed_by": "s19-intruder"}, "EVIDENCE_UNSIGNED"),
             ("unregistered key", {"key": "s19-nobody"}, "EVIDENCE_UNSIGNED"),
             ("another generation", {"generation": v["gen"] + 1}, "TICKET_SUPERSEDED")):
         before = await w.snapshot()
@@ -347,6 +417,9 @@ async def test_i11_one_mismatch_of_each_kind_is_failed_verify_and_halts_the_base
         assert await _verdict(w, cell, v, ids) == "FAILED_VERIFY", (kind, alone)
         assert await _record(w, v) == ("APPLIED", "FAILED_VERIFY")
         assert await _halts(w, v) == 1
+        assert [r["cause"] for r in await w.admin.fetch(
+            "SELECT cause FROM change_ledger.holds WHERE tenant_id=$1 AND company_id=$2 AND base_fingerprint=$3 "
+            "AND released_at IS NULL", *scope, FP[cell])] == ["FAILED_VERIFY_HALT"]
         # a later set of matching records cannot turn it into VERIFIED
         later = {k: await _record_evidence(w, cell, v, k) for k in KINDS}
         with pytest.raises(asyncpg.PostgresError, match="FORBIDDEN_TRANSITION"):
@@ -380,16 +453,20 @@ async def test_i11_runtime_verdict_grants_and_no_direct_write_of_a_verdict(world
     v = await _applied(w, cell)
     logins = [actor(k, cell[:2]) for k in ("req", "apr", "wri", "wrk", "chk", "aud", "ops")] + [pw_login(cell)]
     before = await w.snapshot()
-    sql = "UPDATE change_ledger.records SET verification_state='VERIFIED' WHERE change_id=$1"
+    # no WHERE: the statement needs the UPDATE privilege only, so a missing SELECT cannot be what refuses it
+    sql = "UPDATE change_ledger.records SET verification_state='VERIFIED'"
     for login in logins:
         with pytest.raises(asyncpg.InsufficientPrivilegeError):
-            await w.run(login, sql, v["cid"], scope=cell[:2], forged=cell[:2])
+            await w.run(login, sql, scope=cell[:2], forged=cell[:2])
     for role in RUNTIME_ROLES:
         with pytest.raises(asyncpg.InsufficientPrivilegeError):
             async with w.admin.transaction():
                 await w.admin.execute(f'SET LOCAL ROLE "{role}"')
-                await w.admin.execute(sql, v["cid"])
+                await w.admin.execute(sql)
     assert await w.snapshot() == before
+    for who in (*logins, *RUNTIME_ROLES):
+        assert await w.admin.fetchval(
+            "SELECT has_column_privilege($1,'change_ledger.records','verification_state','UPDATE')", who) is False, who
 
 
 # ============================================================ I10/E15 closed catalogue
@@ -424,10 +501,14 @@ async def test_i10_catalogue_is_closed_at_propose_and_at_the_tables(world):  # n
     logins = [actor(k, scope) for k in ("req", "apr", "wri", "wrk", "chk", "aud", "ops")] + [pw_login(cell)]
     tables = list(before)
     # one server-side block per caller: every statement must fail with insufficient_privilege (42501)
+    column = dict(await w.admin.fetch(
+        "SELECT c.relname,a.attname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace "
+        "JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum=1 WHERE n.nspname='change_ledger'"))
+    # UPDATE .. = DEFAULT reads no column, so it needs the UPDATE privilege only
     statements = ", ".join(
         f"'{sql}'" for table in tables for sql in (
             f"DELETE FROM change_ledger.{table}", f"INSERT INTO change_ledger.{table} DEFAULT VALUES",
-            f"TRUNCATE change_ledger.{table}"))
+            f'UPDATE change_ledger.{table} SET "{column[table]}"=DEFAULT', f"TRUNCATE change_ledger.{table}"))
     block = f"""DO $block$
     DECLARE statement text; refused int:=0;
     BEGIN
@@ -438,7 +519,7 @@ async def test_i10_catalogue_is_closed_at_propose_and_at_the_tables(world):  # n
       EXCEPTION WHEN insufficient_privilege THEN refused:=refused+1;
       END;
      END LOOP;
-     IF refused<>{3 * len(tables)} THEN RAISE EXCEPTION 'MISSING_REFUSALS %', refused; END IF;
+     IF refused<>{4 * len(tables)} THEN RAISE EXCEPTION 'MISSING_REFUSALS %', refused; END IF;
     END $block$"""
     for login in logins:
         await w.conns[login].execute(block)
@@ -447,6 +528,13 @@ async def test_i10_catalogue_is_closed_at_propose_and_at_the_tables(world):  # n
             await w.admin.execute(f'SET LOCAL ROLE "{role}"')
             await w.admin.execute(block)
     assert len(tables) > 20 and await w.snapshot() == before
+    # a role without schema USAGE is refused for that alone, so also read the table and column grants themselves
+    writable = await w.admin.fetch(
+        "SELECT w.who,c.relname FROM unnest($1::text[]) w(who) CROSS JOIN pg_class c "
+        "JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='change_ledger' AND c.relkind IN ('r','p') "
+        "AND (has_table_privilege(w.who,c.oid,'DELETE,TRUNCATE') "
+        "OR has_any_column_privilege(w.who,c.oid,'INSERT,UPDATE'))", [*logins, *RUNTIME_ROLES])
+    assert writable == [], writable
     print(f"DIRECT DML refused on {len(tables)} tables for {len(logins)} logins and {len(RUNTIME_ROLES)} roles")
 
 

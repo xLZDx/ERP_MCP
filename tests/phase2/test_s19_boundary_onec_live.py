@@ -1,8 +1,12 @@
 """S19-03 lane A-1C: boundary assertions for I1, I2, I10, I11, I12 and I13 against a real 1C clone.
 
-Writes go only to the clone admitted by ``ct14_common.guard`` and stay inside a transaction that is always rolled
-back. The one persistent change is the existing ``prepare_user`` reset of ``CT14_NARROW``. A second clone is opened
-for I12 and only queried. Missing 1C access is a test FAILURE here, never a skip.
+Document and register writes are made only inside a transaction that is always rolled back.
+Persistent writes, all to disposable bases:
+  guard clone (``ct14_common.guard``): the ``prepare_user`` reset of ``CT14_NARROW``; the enrollment record in that
+  account's common settings storage (I12 issues new ones; I13 creates one when the clone has none);
+  restored copy (``RESTORED_COPY``): the enrollment record, the enrolled-apart marker and the ``CT14_NARROW``
+  password (I12).
+Missing 1C access is a test FAILURE here, never a skip.
 """
 from __future__ import annotations
 
@@ -345,8 +349,10 @@ def test_i10_e42_live_row_in_a_forbidden_register_is_a_comparator_mismatch(onec,
     accounting rows from the document fields plus the one VAT accumulation row measured for this type (S11 row I6).
     Observed items are every row of every recorder register, unfiltered. The settlement register
     ``ПрочиеРасчеты`` is written for the same registrar inside the rolled-back transaction. GAP: ``src`` has no
-    reader of real 1C movements (``erp_mcp_s15/negative_controls.py:7-8``), so the reading is test code; a cash
-    register is not declared for this document type, so the platform allows no row of this registrar there."""
+    reader of real 1C movements (``erp_mcp_s15/negative_controls.py:7-8``), so the reading is test code. The forbidden
+    row is written by the ADMINISTRATOR session as a data-exchange load write (``ОбменДанными.Загрузка``), which skips
+    the configuration's write handlers: it shows that the comparator sees such a row, not that the writer account
+    could create one. No cash register is declared for this document type; a write to one was not tried."""
     admin = onec.admin
     totals = _register_totals(admin)
     number = TAG + uuid.uuid4().hex[:8]
@@ -585,6 +591,8 @@ def test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_cop
         assert _load_record(admin_copy, user) == current, "a fresh copy does not carry the guard clone's record"
     else:  # the copy was enrolled apart earlier; this run REPRODUCES the inheritance by writing the record
         _save_record(admin_copy, user, current)
+    # from here the two records may differ; a crash before the end must leave the next run able to reproduce
+    admin_copy.CommonSettingsStorage.Save(SETTINGS_OBJECT_KEY, APART_KEY, "apart", None, user)
     print("I12_STATE " + json.dumps({"inheritance": "file copy itself" if apart is None else "reproduced by test"}))
     inherited = fingerprint_of_record(current)
     assert _lane_attempt(copy, copy, copy_password, inherited) == (None, 1)  # the honest limit
@@ -593,7 +601,6 @@ def test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_cop
     epoch = json.loads(current)["epoch"]
     record_a = _enroll(admin, user, epoch + 1)
     record_b = _enroll(admin_copy, user, epoch + 2)
-    admin_copy.CommonSettingsStorage.Save(SETTINGS_OBJECT_KEY, APART_KEY, "apart", None, user)
     assert json.loads(record_a)["infobase_id"] == json.loads(record_b)["infobase_id"]  # only epoch/nonce differ
     assert _infobase_id(admin) == _infobase_id(admin_copy)
     pin_a, pin_b = fingerprint_of_record(record_a), fingerprint_of_record(record_b)
@@ -657,7 +664,8 @@ def test_i13_e30_live_rotation_refuses_old_password_and_secrets_stay_out_of_logs
         onec, bracket, tmp_path, caplog, capsys):  # noqa: F811
     """I13/E30: CT14_NARROW rotation at 1C and a canary read through the real file secret provider. Scans captured
     logs, stdout, error texts with tracebacks, files produced here and the user's denial events. It does not scan 1C
-    log files on disk, process memory, or OAuth credentials."""
+    log files on disk, process memory, or OAuth credentials.
+    PERSISTENT WRITE: besides the password rotation, it enrolls the guard clone when it has no enrollment record."""
     cc, ops = _modules()
     caplog.set_level(logging.DEBUG)
     admin, old = ops.prepare_user(ops.ROLES)
@@ -680,7 +688,7 @@ def test_i13_e30_live_rotation_refuses_old_password_and_secrets_stay_out_of_logs
             action()
         except Exception as exc:  # noqa: BLE001 - the error text is the artifact under scan
             errors.append(repr(exc) + "\n" + "".join(traceback.format_exception(exc)))
-            return
+            return exc
         pytest.fail("an error path succeeded", pytrace=False)
 
     must_fail(lambda: cc.connect(cc.NARROW_USER, old))      # old credential refused by 1C
@@ -692,21 +700,32 @@ def test_i13_e30_live_rotation_refuses_old_password_and_secrets_stay_out_of_logs
     assert _lane_attempt(guard, guard, new, pin) == (None, 1)  # twin: same lane, new password
     must_fail(lambda: cc.connect(cc.NARROW_USER, provided))
     must_fail(lambda: asyncio.run(FileSecrets(str(root)).get("missing")))
-    must_fail(lambda: asyncio.run(FileSecrets(str(root)).get("../canary")))
+    (tmp_path / "canary").write_text("outside", encoding="utf-8")  # the target exists: only the name is refused
+    escaped = must_fail(lambda: asyncio.run(FileSecrets(str(root)).get("../canary")))
+    assert type(escaped) is ValueError and str(escaped) == "secret file ref must be a basename"
 
     values, digest = draft_values(onec, TAG + uuid.uuid4().hex[:8])
     extra = ComValueAssignment("h.secret", "SetValue", "String", provided)
     with rolled_back_txn(onec.narrow):
-        must_fail(make_port(onec.narrow, (*values, extra), digest, str(uuid.uuid4())))
+        refused = must_fail(make_port(onec.narrow, (*values, extra), digest, str(uuid.uuid4())))
+        assert type(refused) is ExecutorRefusal and refused.code == "COM_EXECUTOR_DESTINATION_MISMATCH"
+
+    asked = []
+
+    def canary_target() -> str:
+        asked.append(1)
+        return f'File="{cc.guard()}";Usr="{cc.NARROW_USER}";Pwd="{provided}";'
 
     async def lane_with_wrong_password():
         lane = windows_com_sta_lane(
-            connection_string=lambda: f'File="{cc.guard()}";Usr="{cc.NARROW_USER}";Pwd="{provided}";',
+            connection_string=canary_target,
             expected_base_fingerprint="0" * 64, expected_user_name=cc.NARROW_USER,
             expected_file_database_path=cc.guard(), read_base_fingerprint=read_enrolled_base_fingerprint)
         await lane.start()
 
-    must_fail(lambda: asyncio.run(lane_with_wrong_password()))
+    lane_error = must_fail(lambda: asyncio.run(lane_with_wrong_password()))
+    # the lane took the canary password and 1C refused it (the same lane with the right one succeeds above)
+    assert type(lane_error) is ComLaneError and lane_error.code == "COM_CONNECT_FAILED" and asked == [1]
 
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()

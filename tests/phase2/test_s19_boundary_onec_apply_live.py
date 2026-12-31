@@ -38,6 +38,7 @@ from test_s19_boundary_scope_sql import (
     world,  # noqa: F401 - fixture: the full migration chain in an invocation-owned cluster
 )
 
+from business_ai_gateway.phase2.change.errors import ErrorCode
 from business_ai_gateway.phase2.change.proposal import payload_digest
 from business_ai_gateway.phase2.change.types import ChangeKind
 from erp_mcp_private_writer.com_base_identity import fingerprint_of_record, read_enrolled_base_fingerprint
@@ -189,7 +190,8 @@ def _count_invocations(monkeypatch) -> list:
                                    "currency_payment", "deletion_mark", "owner"])
 def test_i10_e42_port_refuses_forbidden_kinds_and_fields_with_zero_com_operations(monkeypatch, field):
     """I10: the product's own parsing and port refuse, with no lane call. No 1C base is opened. The field spellings
-    are this test's names for the contract fields excluded by the design row."""
+    are this test's names for the contract fields excluded by the design row. An unknown kind is refused twice over (the
+    S16 proposal adapter of ``erp_mcp_s16/fakes.py`` and the product parser behind it); this does not separate them."""
     refs = {k: str(uuid.uuid4()) for k in ("org", "cpt", "ctr", "item", "cur")}
     pin = "0" * 64
     env, snapshot = _approved_change(refs, pin)
@@ -205,16 +207,19 @@ def test_i10_e42_port_refuses_forbidden_kinds_and_fields_with_zero_com_operation
         (dirty if where == "header" else dirty["lines"][0])[field] = "x"
         with pytest.raises(ValueError, match="^COM_APPROVED_PAYLOAD_INVALID$"):
             draft_payload_from_write_port(dirty)
-    refused = env.change_service.propose(
-        env.requester, raw_create(request_id="s19-dirty", payload=dict(_payload(refs, "S19-2"), **{field: "x"})),
-        now=NOW)
-    assert refused.error is not None
+    def proposal_error(request_id: str, number: str, extra_fields: dict, **kind):
+        return env.change_service.propose(env.requester, raw_create(
+            request_id=request_id, payload=dict(_payload(refs, number), **extra_fields), **kind), now=NOW).error
+
+    assert proposal_error("s19-clean", "S19-2", {}) is None  # twin: this in-scope payload is admitted
+    assert proposal_error("s19-dirty", "S19-3", {field: "x"}) is ErrorCode.SCHEMA_INVALID
     for kind in (ChangeKind.POST, ChangeKind.UNPOST, ChangeKind.UPDATE_DRAFT):
         with pytest.raises(ValueError, match="^S16_COM_APPLY_SCOPE_OR_CLAIM_INVALID$"):
             port.apply(_forged(receipt, kind), _claim_for(receipt))
-    for kind in ("DELETE", "PAYMENT"):
-        assert env.change_service.propose(env.requester, raw_create(request_id="s19-" + kind, kind=kind),
-                                          now=NOW).error is not None
+    for kind in ("DELETE", "PAYMENT"):  # the kind is the only difference from the CREATE_DRAFT twin that follows
+        same = ("s19-" + kind, "S19-4" + kind, {})
+        assert proposal_error(*same, kind=kind) is ErrorCode.SCHEMA_INVALID
+        assert proposal_error(*same, kind="CREATE_DRAFT") is None
     extra = PayloadPropertyBinding(field, "h." + field, "SetValue", "String")
     with pytest.raises(ValueError, match="^COM_PAYLOAD_BINDING_COVERAGE_INVALID$"):
         _port(lane, pin, (*_bindings(refs), extra)).apply(receipt, _claim_for(receipt))
@@ -406,8 +411,9 @@ class OneCReceiptReader:
             raise ReadIncomplete from None
 
 
-def _write_draft_from_approved_payload(conn, refs):
-    """The product path: write-port parser, approved-payload values and manifest, the real executor."""
+def _write_draft_from_parsed_payload(conn, refs):
+    """Writer-port parser, then the product's values and manifest builders and the real executor. The payload is not
+    approved by anyone: the digest they require is computed here by the test."""
     number, change_id = TAG + uuid.uuid4().hex[:8], str(uuid.uuid4())
     raw = dict(_payload(refs, number), duplicate_override=None, expected_target_version=None)
     payload, bindings = draft_payload_from_write_port(raw), _bindings(refs)
@@ -418,7 +424,7 @@ def _write_draft_from_approved_payload(conn, refs):
     values = com_values_from_approved_payload(payload, bindings, approved_payload_digest=digest, target_version=None)
     result = execute_create_draft(conn, values, DEST, change_id=change_id, manifest_sha256=manifest,
                                   document_date=DOC_DATE, expected_total="20")
-    # the expectation comes from the APPROVED payload and the reviewed bindings, never from a read
+    # the expectation comes from the parsed payload and the reviewed bindings, never from a read
     flat = {**{k: v for k, v in raw.items() if k != "lines"}, **{f"lines[0].{k}": v for k, v in raw["lines"][0].items()}}
     expected = ExpectedReceipt(
         {ORACLE_PATHS[b.payload_path]: b.translate(flat[b.payload_path])
@@ -499,7 +505,7 @@ def _distort_stored(conn, kind: str, ref: str) -> None:
     ("document_date", "document.date"), ("posted", "document.posted")], ids=lambda v: v if "." not in v else "")
 def test_i11_e9_live_product_verifier_judges_the_stored_document(onec, bracket, kind, path):  # noqa: F811
     """I11/E9: ``erp_mcp_s15.verifier.verify_receipt`` decides. The draft is written by the real executor from the
-    approved payload; the clean stored document is VERIFIED; after one plain 1C write that changes it, the status is
+    payload parsed by the writer-port parser (digest computed by the test); the clean stored document is VERIFIED; after one plain 1C write that changes it, the status is
     not VERIFIED and a finding names the changed path. The reader is test code without comparisons. The verifier
     does not cover the comment, and its own reads are on the writing session (the draft is uncommitted). The session
     is CT14_NARROW; for the supplier number, supplier date and posted cases it is the administrator for draft, change
@@ -507,7 +513,7 @@ def test_i11_e9_live_product_verifier_judges_the_stored_document(onec, bracket, 
     # these three writes run a 1C handler that needs rights the writer account does not have
     conn = onec.admin if kind in ("supplier_number", "supplier_date", "posted") else onec.narrow
     with rolled_back_txn(conn):
-        ref, expected = _write_draft_from_approved_payload(conn, onec.refs)
+        ref, expected = _write_draft_from_parsed_payload(conn, onec.refs)
         clean = _verify(conn, ref, expected)
         assert clean.status is VerificationStatus.VERIFIED, (clean.status, clean.findings, clean.unverified_paths)
         _distort_stored(conn, kind, ref)
@@ -521,7 +527,7 @@ def test_i11_e9_live_incomplete_read_is_inconclusive_never_verified(onec, bracke
     """The draft is verified, then rolled back: reading the same reference fails in 1C and is INCONCLUSIVE."""
     narrow = onec.narrow
     with rolled_back_txn(narrow):
-        ref, expected = _write_draft_from_approved_payload(narrow, onec.refs)
+        ref, expected = _write_draft_from_parsed_payload(narrow, onec.refs)
         assert _verify(narrow, ref, expected).status is VerificationStatus.VERIFIED
     gone = _verify(narrow, ref, expected)
     assert gone.status is VerificationStatus.INCONCLUSIVE, gone.status
@@ -630,7 +636,8 @@ async def test_i7_e25_live_lost_reply_gives_one_document_and_no_second_permissio
       begin, new call    CALL_IDENTITY_CONFLICT  030:936-949 (token CONSUMED, call id differs)
       begin, STOP_ADMIT  KILL_SWITCH_ACTIVE      030:910 -> 004_change_ledger.sql:431 (before the token is read)
       second, same base  LOCK_BUSY               027:7695-7698 (writer lease of the base is taken)
-      OFF, past deadline RECOVERY_NOT_READY      027:8432
+      OFF                RECOVERY_NOT_READY      027:8432, because a record is still APPLYING
+                                                 (has_unresolved, 027:10511-10516); the passed deadline changes nothing
     """
     w, admin = world, world.admin
     narrow = onec.narrow
@@ -783,11 +790,14 @@ async def test_i7_e25_live_lost_reply_gives_one_document_and_no_second_permissio
             assert counting.creates == 2 and count_receipts(narrow) == before + 2
             assert read_one(narrow, str(twin["cid"]))["marker"] == str(twin["cid"])
 
+            # control first: OFF already refuses before the deadline moves, so the deadline is NOT the reason
+            ops_login = actor("ops", scope)
+            await _as(w, scope, ops_login, "kill_switch", "STOP_ADMIT")
+            with pytest.raises(asyncpg.PostgresError, match="^RECOVERY_NOT_READY"):
+                await _as(w, scope, ops_login, "kill_switch", "OFF")
             moved = await admin.execute("UPDATE change_ledger.call_deadlines SET hard_deadline_at="
                                         "clock_timestamp()-interval '1 second' WHERE change_id=$1", cid)
             assert moved == "UPDATE 1"
-            ops_login = actor("ops", scope)
-            await _as(w, scope, ops_login, "kill_switch", "STOP_ADMIT")
             with pytest.raises(asyncpg.PostgresError, match="^RECOVERY_NOT_READY"):
                 await _as(w, scope, ops_login, "kill_switch", "OFF")
             assert await admin.fetchval(record_state, cid) == "APPLYING"
