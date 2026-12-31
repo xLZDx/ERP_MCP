@@ -4254,3 +4254,7 @@ Decision: the entry conditions of the canary recipe require an independent obser
 ## 2026-12-31 - RBF-02 closeout correction
 
 Decision: the audit counted 68 local branches but gave no commit disposition for four of them: `codex/erp-mcp-autonomous-2026-10-21` (`c8f986bc`), `codex/s11-lf-pointer-fix-20261109` (`89e7a498`), `codex/s11-only-s1-1` (`9454d904`) and `codex/v2-s12-01-20261108` (`7e1e732e`). `git merge-base --is-ancestor` returned 0 for each against `7916d16e`, the `origin/main` of the audit, so they hold no unique commits. The rows are added; no ref or worktree was changed or deleted.
+
+## 2026-12-31 - RBF-03 closeout correction
+
+Decision: the queue in `PROJECT_PLAN.md` still described finished work as open: order 9 (UTIL-01) read as future work, and the closing paragraph called R2-US-047 deferred and S17-06 partial while the rows above say superseded and accepted. The text now agrees with the rows, orders 10-22 have the explicit disposition `OPEN_CANDIDATE`, and the 2026-11-20 Git figures and the S19-01 manifest digest are labelled as snapshots. No accepted task was reopened and no candidate was scheduled.
