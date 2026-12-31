@@ -3,6 +3,11 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Items that engineering cannot close without the operator, and engineering follow-ups that say "no operator action is needed". G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
+## Open - Engineering Command Center copies differ in page language (2026-12-31)
+
+- Owner: engineering; no operator action is needed. Source: sprint S19-RBF-CLOSEOUT (`core/DECISION_LOG.md`, 2026-12-31).
+- `ERP_MCP_ENGINEERING_COMMAND_CENTER.html` has an English page shell and `docs/ERP_MCP_ENGINEERING_COMMAND_CENTER.html` a Russian one, so `scripts/sync_dashboard_documents.py` stops with `DASHBOARD_COPIES_DIFFER`. Decide whether the copies must be identical, then change either the copies or the script. The embedded documents in both copies are current.
+
 ## Open - S19-01 manifest builder follow-ups from the closeout review (2026-12-31)
 
 - Owner: engineering; no operator action is needed. Source: code-reviewer on the S19/RBF closeout (`core/DECISION_LOG.md`, 2026-12-31).

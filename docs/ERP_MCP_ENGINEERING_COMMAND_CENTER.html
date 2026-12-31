@@ -190,33 +190,34 @@ ASSURANCE: Real Reference 1C + Ferma Synthetic → Native reconciliation → ERP
 <button class="doc-link" data-target="doc-vendor-upstreams" data-cat="adapter">Pinned Upstreams</button>
 <button class="doc-link" data-target="doc-package-manifest" data-cat="core">Package Manifest</button><button class="doc-link" data-target="doc-scope-freeze" data-cat="core">SCOPE FREEZE BASELINE 2026-10-06</button><button class="doc-link" data-target="doc-dad-coverage" data-cat="core">DAD 1C MCP REQUIREMENTS COVERAGE</button><button class="doc-link" data-target="doc-ferma-blueprint" data-cat="core">FERMA 1C SYNTHETIC TESTBED IMPLEMENTATION</button><button class="doc-link" data-target="doc-rsv-runbook" data-cat="core">RSV DATA BRIDGE</button><button class="doc-link" data-target="doc-pilot-evidence" data-cat="core">PILOT EVIDENCE GATE</button><button class="doc-link" data-target="doc-vendor-intake" data-cat="core">intake</button><button class="doc-link" data-target="doc-adr-0007" data-cat="core">ADR-0007-admin-control-center</button><button class="doc-link" data-target="doc-adr-0008" data-cat="core">ADR-0008-hybrid-odata-com-analytics-balance</button><button class="doc-link" data-target="doc-adr-0009" data-cat="core">ADR-0009-private-test-writer</button></aside><main><article class="doc-card searchable" id="doc-document-index" data-cat="core" data-title="Индекс документов">
       <div class="doc-head"><div><span class="eyebrow">Документы</span><h2>Индекс документов</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/DOCUMENT_INDEX.md DOC_SOURCE_SHA256=f2569a7df80a2311e0cc884e1d67da11d248e6118c02daf9c172f895fc10af27 DOC_RENDER_SHA256=5b7d60f192d4628077486dd29d815aa5b9cc1e6c35dd9ff54eb62c08c8fccd09 -->
+      <div class="md"><!-- DOC_SOURCE=docs/DOCUMENT_INDEX.md DOC_SOURCE_SHA256=d8e1012502ca6378ab9813a7f96fe5ac29e7226ce356f0cc44fb78e00a90cec4 DOC_RENDER_SHA256=e37be8d81a9f63e4acbd3ca0837941882f8c6a3fdd60e069f86a3fc5b935eba7 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP — Normative Documentation Index</h1>
 <h2>Current program rebaseline — 2026-11-28</h2>
 <p>The operator authorized a full evidence-based program rebaseline across source,
 architecture, plans, reports, commits and branches. Current execution order is
 in <code>../PROJECT_PLAN.md</code>. The bounded REBASELINE, MAIN_CONSOLIDATION and
-REBASELINE_FOLLOWUP work is recorded closed. S16-04 is resumed as the current
-bounded task under the operator's 2026-11-22 authorization to wire a separate
-private TEST gateway/listener; the existing R1/public gateway remains read-only.
-The latest audit snapshot is
-<code>rebaseline/2026-11-20_BRANCH_AUDIT.md</code>; current worktree path/status data is in
-<code>rebaseline/2026-11-20_WORKTREE_CENSUS.json</code>, and the source-restricted
+REBASELINE_FOLLOWUP work is recorded closed. S16-04 (a separate private TEST
+gateway/listener) is <code>ACCEPTED_BOUNDED</code> since 2026-11-22; the existing R1/public
+gateway remains read-only. The detailed branch audit is
+<code>rebaseline/2026-11-20_BRANCH_AUDIT.md</code>, refreshed by
+<code>rebaseline/2026-11-21_BRANCH_AUDIT_ADDENDUM.md</code>; the latest recorded worktree
+path/status snapshot is <code>rebaseline/2026-11-21_WORKTREE_CENSUS_POST_RBF01.json</code>, and the source-restricted
 decision-log comparison is in
 <code>rebaseline/2026-11-20_DECISION_LOG_DIFF_DIGESTS.json</code>. These records state
 evidence limits and do not imply that every unique branch delta has been
 semantically cleared.</p>
 <p>The initial project-document reconciliation recorded 107/112 baseline tasks as
-<code>ACCEPTED_BOUNDED</code>. As of 2026-11-23, the live 119-task registry records 115/119
+<code>ACCEPTED_BOUNDED</code>. The 2026-11-23 snapshot, taken before S17-06 was accepted on
+2026-11-25, had 119 tasks (the live ledger has grown since) and recorded 115/119
 project-document acceptances, one superseded task outside ERP_MCP scope, and
 57/119 native-harness completions; these are separate measures. The remaining
-ERP_MCP product obligations are FIN-S1.2 (deferred to final project verification),
-S17-06 and S19-03 (<code>PARTIAL</code>).
+ERP_MCP product obligations are FIN-S1.2 (deferred to final project verification)
+and S19-03 (<code>PARTIAL</code>). S17-06 is <code>ACCEPTED_BOUNDED</code> for its test-lane scope.
 <code>REBASELINE_FOLLOWUP</code> closed bounded after PR #73 merged as
 <code>b991658159634553a48f7d21d4e0bd9b293aa1a4</code>. Restricted to the original 112-task
-baseline, project acceptance remains 107/112 and native-harness completion
-remains 55/112; keep the two measures distinct.
+baseline, that snapshot had project acceptance 107/112 and native-harness
+completion 55/112; keep the two measures distinct.
 Historical bounded acceptance does not establish runtime, product or production
 readiness.</p>
 <p>The operator explicitly rebaselined a remote L2 qualification installation wizard on 2026-11-28.
@@ -511,7 +512,7 @@ an existing frozen requirement is scope-preserving.
     </article>
 <article class="doc-card searchable" id="doc-tdd" data-cat="core" data-title="TDD">
       <div class="doc-head"><div><span class="eyebrow">Требования</span><h2>TDD</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/TDD.md DOC_SOURCE_SHA256=81680f80702618a8d0334206b133a295a1fbb1b07a2b590ed8f7d872ddae12ff DOC_RENDER_SHA256=8223e667e7a1d8fcfa95485b926ec3720c0a9feb93674e422889adc180b9a345 -->
+      <div class="md"><!-- DOC_SOURCE=docs/TDD.md DOC_SOURCE_SHA256=2ded19481aa0965bb07822b44d73a7d5c74eab07c53192f989caac01ad7b0522 DOC_RENDER_SHA256=eca80e842a1858218344357a7f0670bb96afb801dd66a29d8c870e1f980986b4 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>Technical Design Document — ERP_MCP 1C-first Production MVP</h1>
 <p><strong>Version:</strong> 1.2
@@ -850,7 +851,7 @@ blind-replay provisioning. See <code>docs/sdlc/REMOTE_QUALIFICATION_WIZARD_UI_SP
 scope defined in <code>SCOPE_FREEZE_BASELINE_2026-10-06.md</code> must reach its declared acceptance level
 before new product scope is admitted.</p>
 <h2>Current implementation and evidence status — 2026-11-23</h2>
-<p>The 2026-10-23 frozen design above remains the normative product boundary. Later bounded engineering slices are tracked separately in <code>PROJECT_PLAN.md</code>; they do not amend the read-only production boundary or imply runtime qualification. As of 2026-11-23, <code>REBASELINE_FOLLOWUP</code> and S20 are closed; the live registry has 115/119 project-document acceptances, one superseded task outside ERP_MCP scope, and 57/119 native harness-done tasks. The original 112-task project baseline remains 107 accepted and 55 harness-done. Three product residuals remain: <code>FIN-S1.2</code> is deferred to final verification, while <code>S17-06</code> and <code>S19-03</code> remain partial.</p>
+<p>The 2026-10-23 frozen design above remains the normative product boundary. Later bounded engineering slices are tracked separately in <code>PROJECT_PLAN.md</code>; they do not amend the read-only production boundary or imply runtime qualification. As of 2026-11-23, <code>REBASELINE_FOLLOWUP</code> and S20 are closed; the registry snapshot of that date (before S17-06 was accepted on 2026-11-25) had 115/119 project-document acceptances, one superseded task outside ERP_MCP scope, and 57/119 native harness-done tasks. At that snapshot the original 112-task project baseline stood at 107 accepted and 55 harness-done. Two product obligations remain: <code>FIN-S1.2</code> is deferred to final verification and <code>S19-03</code> remains partial. <code>S17-06</code> is <code>ACCEPTED_BOUNDED</code> since 2026-11-25 for its test-lane scope only (synthetic-generated sources, no production invoice claim).</p>
 <p>Release 2 remains <code>NO_GO</code>; production authorization remains <code>NONE</code>; G8 is not passed. In particular, do not infer 1C period closure from synthetic data, writer deployment from fake/private-ingress tests, H3 N=30 acceptance from deterministic verifier tests, or I1–I15 runtime coverage from the synthetic contract checker. The dated project plan and linked sprint evidence are the acceptance source for those slices.</p>
 <!-- NORMATIVE_SOURCE_END --></div>
     </article>
@@ -957,7 +958,7 @@ before new product scope is admitted.</p>
 </tbody>
 </table>
 </div>
-<!-- DOC_SOURCE=docs/MASTER_PLAN.md DOC_SOURCE_SHA256=8cf9613d5b36b05240fbf75c3337fc01e8cc9bb7abd995cc0a0be7d32b0b4712 DOC_RENDER_SHA256=acea3721bf04c2494fc9c972067eed32d40cf7900d1d6136249826ac64c89df6 -->
+<!-- DOC_SOURCE=docs/MASTER_PLAN.md DOC_SOURCE_SHA256=aad97cae1c916816b3f3ba2f529343ebbdf5d057e6bfb006e0009df76d5086f4 DOC_RENDER_SHA256=82d512ca633a743966f66b39f2862ad3b0eec7aa8c7e236edb664dd0423dd7c8 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Master Plan</h1>
 <p><strong>Version:</strong> 1.1
@@ -1292,7 +1293,7 @@ environment evidence and accountable release approval remain external gates.</p>
 <p>This does not defer Ferma's already accepted P5-B test/oracle role; P5-B is active committed test
 scope, not a production Ferma adapter.</p>
 <h2>Current program disposition — 2026-11-23</h2>
-<p>The roadmap's engineering slices through S20 are recorded as bounded sprint outcomes in <code>PROJECT_PLAN.md</code>; <code>REBASELINE_FOLLOWUP</code> and S20 are closed. The live registry contains 119 task IDs: 115 project-document acceptances, one task superseded outside ERP_MCP scope, and 57 native-harness tasks in <code>done</code>. On the original 112-task baseline, project acceptance remains 107/112 and native-harness completion remains 55/112. Three product residuals remain: <code>FIN-S1.2</code> (deferred to final project verification), <code>S17-06</code> (N=30/external-receipt qualification partial), and <code>S19-03</code> (exact-head I1–I15 runtime/G8 evidence partial). <code>S16-04</code> is accepted bounded; <code>R2-US-047</code> is superseded as unrelated PDCC scope.</p>
+<p>The roadmap's engineering slices through S20 are recorded as bounded sprint outcomes in <code>PROJECT_PLAN.md</code>; <code>REBASELINE_FOLLOWUP</code> and S20 are closed. The 2026-11-23 registry snapshot (before S17-06 was accepted on 2026-11-25) contained 119 task IDs: 115 project-document acceptances, one task superseded outside ERP_MCP scope, and 57 native-harness tasks in <code>done</code>. On the original 112-task baseline, that snapshot had project acceptance 107/112 and native-harness completion 55/112. Two product obligations remain: <code>FIN-S1.2</code> (deferred to final project verification) and <code>S19-03</code> (exact-head I1–I15 runtime/G8 evidence partial). <code>S17-06</code> is <code>ACCEPTED_BOUNDED</code> since 2026-11-25 for its test-lane scope only (synthetic-generated sources, no production invoice claim). <code>S16-04</code> is accepted bounded; <code>R2-US-047</code> is superseded as unrelated PDCC scope.</p>
 <p>These engineering outcomes do not satisfy the release gates. Release 2 remains <code>NO_GO</code>, production authorization is <code>NONE</code>, and G8 has not passed. P8's remaining observability/operations qualification and P9's real pilot, accounting reconciliation, and release-owner evidence remain required under <code>DEFINITION_OF_DONE.md</code>; no production deployment or 1C write is claimed.</p>
 <h2>Dependency graph</h2>
 <pre><code>P0
@@ -2173,7 +2174,7 @@ pre-pilot mandatory gates satisfied.</p>
     </article>
 <article class="doc-card searchable" id="doc-architecture" data-cat="architecture" data-title="Architecture">
       <div class="doc-head"><div><span class="eyebrow">Архитектура</span><h2>Architecture</h2></div><a class="toplink" href="#top">↑ вверх</a></div>
-      <div class="md"><!-- DOC_SOURCE=docs/ARCHITECTURE.md DOC_SOURCE_SHA256=116182a8aa6d1e319b5286798b7be86a42bb6ef66c46b979851d53ca5065bfb1 DOC_RENDER_SHA256=2f9784ab080031e2ba21258e83c262919ade8c4ed8fb96a1c34fa59b292cda35 -->
+      <div class="md"><!-- DOC_SOURCE=docs/ARCHITECTURE.md DOC_SOURCE_SHA256=5f813fe924447a0237b2479d288b1fb0c1339cbc17c2cc771b86fe306b244ab4 DOC_RENDER_SHA256=084736fed173dafd8a6ba5de5c949da92cb6a32a7845d7665fc18742222719d6 -->
 <!-- NORMATIVE_SOURCE_BEGIN -->
 <h1>ERP_MCP Architecture</h1>
 <p><strong>Version:</strong> 1.2
@@ -2585,8 +2586,8 @@ grant evidence entries per company; all matching grants still determine deny pre
 Group membership uses verified caller claims or a future trusted directory. Other subjects'
 memberships remain unknown. Company navigation expansion is unavailable until separately proven.</p>
 <h2>14. Current as-built qualification boundary — 2026-11-22</h2>
-<p>The frozen architecture above remains the design authority. Since its 2026-10-23 baseline, separately reviewed bounded engineering work has been integrated through S20, including isolated S16 approval/MCP code, S17 intake/workbench, S18 recovery, S19 residual-checking, and S20 bounded operation-duration metrics. The S16-04 implementation now composes its private MCP and approval routes separately from public R1, and the named test has exercised request authentication, request-scoped identity, exact tool schemas, and an ephemeral loopback HTTPS listener. Independent code reviews are in progress. This bounded test does not claim a deployed listener, real 1C write, or production readiness.</p>
-<p>Current unresolved architecture evidence is tracked in <code>PROJECT_PLAN.md</code>: S16-04 is accepted within its bounded private TEST composition; S17-06 lacks a qualified external verifier, fixed N=30 dataset and authenticated lane receipt; S19-03 lacks exact-head I1–I15 runtime results and G8 evidence. FIN-S1.2 remains deferred to final project verification. The full program also remains <code>NO_GO</code> for production. See the task rows for the evidence boundary and next action; do not treat test doubles or code presence as runtime qualification.</p>
+<p>The frozen architecture above remains the design authority. Since its 2026-10-23 baseline, separately reviewed bounded engineering work has been integrated through S20, including isolated S16 approval/MCP code, S17 intake/workbench, S18 recovery, S19 residual-checking, and S20 bounded operation-duration metrics. The S16-04 implementation now composes its private MCP and approval routes separately from public R1, and the named test has exercised request authentication, request-scoped identity, exact tool schemas, and an ephemeral loopback HTTPS listener. Three independent code reviews are recorded and S16-04 is <code>ACCEPTED_BOUNDED</code> since 2026-11-22 (see <code>PROJECT_PLAN.md</code>). This bounded test does not claim a deployed listener, real 1C write, or production readiness.</p>
+<p>Current unresolved architecture evidence is tracked in <code>PROJECT_PLAN.md</code>: S16-04 is accepted within its bounded private TEST composition; S17-06 is <code>ACCEPTED_BOUNDED</code> since 2026-11-25 for its test-lane scope only (synthetic-generated sources, no production invoice claim); S19-03 lacks exact-head I1–I15 runtime results and G8 evidence. FIN-S1.2 remains deferred to final project verification. The full program also remains <code>NO_GO</code> for production. See the task rows for the evidence boundary and next action; do not treat test doubles or code presence as runtime qualification.</p>
 <!-- NORMATIVE_SOURCE_END --></div>
     </article>
 <article class="doc-card searchable" id="doc-integration" data-cat="architecture" data-title="Integration Contract">
