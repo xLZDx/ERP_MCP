@@ -4264,4 +4264,10 @@ Decision: the queue in `PROJECT_PLAN.md` still described finished work as open: 
 ## 2026-12-31 - RBF-04 closeout correction
 
 Decision: `docs/DOCUMENT_INDEX.md`, the first file a new developer reads, called S16-04 the current task and S17-06 partial, while `PROJECT_PLAN.md` records both as `ACCEPTED_BOUNDED`; it also pointed to the 2026-11-20 snapshots only. It now agrees with the plan and points to the 2026-11-21 addendum and census. Two minor S19-01 findings (junction containment, schema check) went to the backlog: they do not affect the accepted manifest, and a code change would need its own sprint. S19-03 stays open as `PARTIAL`; it is not closed or blocked, because part of its remaining work can be done on the test lane.
+
+## 2026-12-31 - RBF-02 worktree mapping correction and closeout test evidence
+
+Decision: functional-test-reviewer returned FAIL for RBF-02 because two clean detached worktrees had no written disposition and one census digest was malformed. The facts were checked with `git merge-base --is-ancestor`, `git patch-id --stable` and `sha256sum`, and the dated addendum now records them. The tester&#x27;s fourth remark (3 commits ahead for `codex/rebaseline-status-20261120`) was rejected: the audit compares with `origin/main` at `7916d16e`, where `git rev-list --count` gives 3; 2 is the count against local `main`.
+
+Evidence for the other tasks, at `720d1103`: the two named S19 files passed 45 of 45 cases in five concurrent groups (9, 6, 8, 8 and 14 passed, exit 0 each); the committed manifest matched 88 of 88 recorded artifacts and rebuilt byte-equal; 50 of 50 file digests cited by the S19-04 register matched; the two rebaseline test files gave `14 passed, 18 subtests passed`. I1-I15 runtime results stay `NOT_RUN` at exact head and S19-03 stays `PARTIAL`.
 </pre></main></body></html>

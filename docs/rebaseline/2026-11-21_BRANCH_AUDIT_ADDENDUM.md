@@ -48,3 +48,21 @@ A fresh `git worktree list --porcelain` plus `git status --porcelain=v1 --untrac
 The old `core/DECISION_LOG.md` blob `9faa925f34360762185c256722a795c9900cbb4a` (511 lines) was structurally cross-reconciled against the exact comparison blob `59cc4d40f32b2a85a847fe5627af1b9b776f1851` (3,045 lines): all 47 old section headings and all extracted task/PR/commit references appear in the current blob, and all 387 nonblank old lines appear verbatim after whitespace normalization. The bounded secret-pattern scan emitted no values and found no matches for the checked token/key and password-assignment patterns. This resolves the historical missing-content concern for the exact compared blobs; it does not claim every historical decision is currently active, nor does it replace current plan/status precedence.
 
 Disposition: branch/worktree and historical decision-log reconciliation is complete for the captured refs and exact blobs above. Preserve the current user/root changes and all refs. The local `39b762f` documentation commit is still not on `origin/main`; delivery review/approval is a separate step.
+
+## Closeout correction - 2026-12-31
+
+Two registered worktrees appeared only in the census JSON. Both had a detached HEAD and zero dirty paths in that census:
+
+| Worktree | HEAD | Disposition |
+|---|---|---|
+| `.worktrees/s0-r2-us-001` | `c67de52f5ef1b203b2c0835b291fb1f2540cd896` | Ancestor of `origin/main` at the audit base `7916d16e`; no unique commit. |
+| `.worktrees/s9-us044-verification-e2eb-20261107` | `a6351cd29e32aab75ec4380807556fbe8176846a` | No branch contains this commit; only the worktree keeps it reachable. Its patch ID equals that of `0e4bb017ce26cc187b16cb6caf5293712fc137b5` (R2-US-044), which is dispositioned in the 2026-11-20 audit. Preserve the worktree; there is no additional patch to port. |
+
+Census digests: the SHA-256 given above for `2026-11-21_WORKTREE_CENSUS_POST_RBF01.json` lost one character. The digest depends on line endings, so both forms are recorded:
+
+| File | Committed blob (LF) | Windows checkout (CRLF) |
+|---|---|---|
+| `2026-11-21_WORKTREE_CENSUS_POST_RBF01.json` | `bd50b86d85450fe75dcf3f58af274781ee7a6416481c4994a38a363a862a1a0c` | `a0510eae6ff13a96a333a02947e79515e524b5a24cf463ddbff0e4a5829aba65` |
+| `2026-11-21_WORKTREE_CENSUS.json` | `e59e755ad708da8488f39f5b4ed5747a3564809b8ecc8a7c833fc8572aa6a163` | `93ced893fbca66878a979cd0987b5c3393334762ee1bf2b672330bf10ce788b5` |
+
+The digest `fbb3d216...` recorded elsewhere for `2026-11-21_WORKTREE_CENSUS.json` matches neither form and must not be used. No ref, worktree or census file was changed.
