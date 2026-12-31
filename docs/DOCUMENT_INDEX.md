@@ -22,7 +22,7 @@ The initial project-document reconciliation recorded 107/112 baseline tasks as
 project-document acceptances, one superseded task outside ERP_MCP scope, and
 57/119 native-harness completions; these are separate measures. The remaining
 ERP_MCP product obligation is FIN-S1.2 (deferred to final project verification).
-S19-03 is `ACCEPTED_BOUNDED` since 2026-12-31. S17-06 is `ACCEPTED_BOUNDED` for its test-lane scope.
+S19-03 is `ACCEPTED_BOUNDED` since 2026-12-31, effective with the GPT-PM approval of its sprint head. S17-06 is `ACCEPTED_BOUNDED` for its test-lane scope.
 `REBASELINE_FOLLOWUP` closed bounded after PR #73 merged as
 `b991658159634553a48f7d21d4e0bd9b293aa1a4`. Restricted to the original 112-task
 baseline, that snapshot had project acceptance 107/112 and native-harness

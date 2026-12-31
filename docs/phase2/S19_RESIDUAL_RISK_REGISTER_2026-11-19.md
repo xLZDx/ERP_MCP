@@ -210,6 +210,26 @@ assertion"; the table stays as the history of component evidence. Sprint `S19-03
 uses that file. The judgement is PASS_WITH_LIMIT for all 15 rows. After that head only comments and docstrings changed in
 two test files.
 
+Run lines, 2026-12-31, functional-test-reviewer. Command for each file: `python -m pytest -v -rs -p no:cacheprovider
+tests/phase2/<file>`; the PostgreSQL files also had `ERP_PHASE2_CHANGE_LEDGER_DISPOSABLE=1`,
+`ERP_PHASE2_ENABLE_G1_CLUSTER_TESTS=1` and `ERP_PHASE2_REQUIRE_PG=1`.
+
+| File | Exit code | Result line |
+|---|---|---|
+| `test_s19_boundary_onec_live.py` | 0 | 21 passed in 269.38s |
+| `test_s19_boundary_onec_apply_live.py` | 0 | 23 passed in 171.33s |
+| `test_com_base_identity.py` | 0 | 34 passed in 0.82s |
+| `test_s19_boundary_network.py` | 0 | 3 passed in 33.90s |
+| `test_s19_boundary_scope_sql.py` | 0 | 11 passed in 304.85s |
+| `test_s19_boundary_verdict_sql.py` | 0 | 14 passed in 103.55s |
+| `test_change_ledger_sql.py::test_m039_approver_epoch_rotation_after_permit_refuses_dispatch` | 0 | 1 passed in 10.80s |
+| `test_s13_recovery_barrier_full_chain.py` | 0 | 10 passed in 138.28s |
+| `test_s13_recovery_guard_full_chain.py`, first run | 1 | 1 failed, 1 passed, 23 errors in 314.99s (Docker Desktop stopped) |
+| `test_s13_recovery_guard_full_chain.py`, rerun | 0 | 25 passed in 386.08s |
+
+The program report `reports/ERP_MCP_PROGRAM_STATUS_LIVE.ru.html` takes the status of S19-03 from the plan of the main
+checkout, so it shows `PARTIAL` until this sprint is merged and `ledger.py reconcile-project` has run.
+
 | Inv | Scenario and assertion | Limit |
 |---|---|---|
 | I1 | E17 `test_i1_e17_live_write_account_is_refused_by_1c_for_payment_add_and_receipt_delete`; E17 `test_i1_write_audience_token_is_refused_by_the_v1_app_before_any_tool_runs` | listed payment documents and one receipt delete; local signing keys |
@@ -218,15 +238,15 @@ two test files.
 | I4 | E29 `test_i4_approval_needs_another_person_and_a_single_use_bound_nonce_on_the_full_chain` | database only; forged session and CSRF not covered |
 | I5 | E36 `test_i5_recomputed_chain_is_caught_by_the_retained_head_and_blocks_claim_on_the_full_chain` | the test retains the head; no external checkpoint store, unavailable sink not tested |
 | I6 | E14 `test_i6_e14_live_draft_port_leaves_unposted_and_refuses_post_and_unpost_without_com` | 1C itself allows the writer account to post, the port refuses; in-memory registries |
-| I7 | E25 `test_i7_e25_live_lost_reply_gives_one_document_and_no_second_permission` | `APPLY_UNKNOWN` not reached; ledger and 1C payloads are joined by the change id only |
+| I7 | E25 `test_i7_e25_live_lost_reply_gives_one_document_and_no_second_permission` | `APPLY_UNKNOWN` not reached; ledger and 1C payloads are joined by the change id only; the dispatcher that writes only on a new permission is test code, so "one document" is not a property of a product dispatcher |
 | I8 | E40 `test_i8_hostile_links_reach_no_canary_and_leave_the_linked_sentinel_unchanged` | external links only; not an operating-system sandbox |
 | I9 | E38 `test_i9_parallel_claims_never_reserve_more_than_the_grant_on_the_full_chain` | budget only; does not isolate the grant row lock; kill switch not covered here |
-| I10 | E15 `test_i10_catalogue_is_closed_at_propose_and_at_the_tables`; E42 `test_i10_e42_port_refuses_forbidden_kinds_and_fields_with_zero_com_operations` | the ledger accepts a forbidden payload key and only the writer refuses it; one document type; no end-to-end `FAILED_VERIFY` and base halt |
-| I11 | E43 `test_i11_writer_entry_records_verified_only_with_every_matching_evidence`; E9 `test_i11_e9_live_product_verifier_judges_the_stored_document` | synthetic evidence keys; ingest verifies no signature; the 1C reader is test code; a mismatch has no runtime verdict |
+| I10 | E15 `test_i10_catalogue_is_closed_at_propose_and_at_the_tables`; E42 `test_i10_e42_port_refuses_forbidden_kinds_and_fields_with_zero_com_operations` | the ledger accepts a forbidden payload key and only the writer refuses it; one document type; the writer's payload-key refusal runs with stubbed collaborators; no end-to-end `FAILED_VERIFY` and base halt |
+| I11 | E43 `test_i11_writer_entry_records_verified_only_with_every_matching_evidence`; E9 `test_i11_e9_live_product_verifier_judges_the_stored_document` | synthetic evidence keys; ingest verifies no signature; the 1C reader is test code; a mismatch has no runtime verdict; receipt and completion columns have no one-field refusal case; `verify_receipt` does not check movements or the comment |
 | I12 | E35 `test_i12_e35_live_com_lane_admits_enrolled_base_and_refuses_its_restored_copy` | a copy not enrolled again passes the fingerprint and only the path pin refuses it; no product code composes the lane yet |
 | I13 | E30 `test_i13_e30_live_rotation_refuses_old_password_and_secrets_stay_out_of_logs_errors_and_artifacts` | 1C log files, process memory and OAuth not covered; the leak scan covers the exercised flows only |
 | I14 | E16 `test_i14_private_listener_is_local_only_and_refuses_relayed_requests` | loopback configuration; no public tunnel, proxy, redirect or SSRF case |
-| I15 | E32 `test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds`; E32 `test_i15_every_granted_entry_is_refused_across_scopes` | seven granted entries take no scope and are exempt; 18 have no legitimate twin in the file |
+| I15 | E32 `test_i15_every_off_diagonal_call_is_refused_and_the_diagonal_succeeds`; E32 `test_i15_every_granted_entry_is_refused_across_scopes` | seven granted entries take no scope and are exempt; 18 have no legitimate twin in the file; for four writer entries the cross-writer refusal comes from the evidence lookup and does not test the service-binding guard |
 
 S19-03 is `ACCEPTED_BOUNDED` against its written criterion, effective with the GPT-PM approval of the sprint head. Not
 changed: G8 `NOT_PASSED` (46 scenarios on both lanes are not adjudicated), C1 `NOT_ESTABLISHED`, release `NO_GO`, production
