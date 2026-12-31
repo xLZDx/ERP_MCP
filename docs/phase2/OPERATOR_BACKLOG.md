@@ -2215,3 +2215,10 @@ Historical combined designated run on 2026-11-21: the same two RBF-06 nodes and 
 - The cross-scope test names the granted entries whose successful call is not proven (`TWIN_NOT_PROVEN` in `tests/phase2/test_s19_boundary_scope_sql.py`). Most need signed writer evidence or a two-person registry change.
 - Base recovery can strand an open barrier: `begin_base_recovery` (migration 036) raises the scope epoch, after which `private_writer_finish_barrier_v1` returns `STALE_EPOCH`, the barrier stays `CLOSED_WITH_HOLD` and the base slot stays closed. Decide the order of the two operations, or let base recovery take over an open barrier, before recovery is enabled.
 - The binding check of four writer-evidence entries (`EVIDENCE_FIRST` in the cross-scope test) is not isolated: without ingested evidence they stop earlier with `RECOVERY_EVIDENCE_REJECTED`. It needs a fixture with ingested signed evidence.
+
+## Live 1C follow-ups of S19-03 (2026-12-31)
+
+- `read_enrolled_base_fingerprint` has no caller: no product code composes `windows_com_sta_lane` with a real base yet. The composition that enables the writer must pass it, and the target registry must hold the digest of the enrollment record. Issue a new record at enrollment, after every restore and for every copy.
+- A lost write reply leaves the ledger record in `APPLYING`: after the call deadline `kill_switch OFF` raises `RECOVERY_NOT_READY` and rolls back the sweep that would set `APPLY_UNKNOWN`, and the sweep functions are not granted to a runtime role. No second effect was possible in the test, but the unknown outcome could not be recorded by a runtime role. Decide the recovery entry before the writer is enabled.
+- The product writer creates drafts only. It cannot update, post or unpost, so compare-and-write for an existing document rests on the 1C platform check.
+- The deactivated extension `CT14Ext` on the guard clone writes `ConfigExtensionApplyError` at session start; it can be removed from the disposable clone.
