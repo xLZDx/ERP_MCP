@@ -4242,3 +4242,7 @@ OBS-SMALL records fix (2026-12-11): GPT-PM approved `2dfd16f1` (request `d8f2a5b
 - The restart section of the backlog said "The engineering follow-up below stays open" under a "Fixed" heading. It now says the follow-up was fixed later in sprint OBS-SMALL.
 - The review-round entry pointed to "the first bullet" for the regression results. It now says "the functional regression bullet".
 - The SUCCESS lesson of the sprint claimed that the checks were strengthened so that the round would fail on the old code. The log shows no red run on the old code. The lesson text now says only that the check was added after the 27-check run found the defect.
+
+## 2026-12-31 - S19-04 closeout correction
+
+Decision: code-reviewer returned CHANGES on the current register. The table showed `PASS_BOUNDED` for I1, I6 and I8 under the heading "S19 exact-head state", while the text of the same file says no exact-head artifact adjudicates any invariant; two passages still said GPT-PM approval was pending although it was given at `1e359e3b`. The overall state of the three rows is now `PARTIAL` with the bounded component named, the approval text is dated, the Python run file is called a summary, and the completed R7 company-scope run is recorded. No test was run and no invariant, gate or authorization changed. Rejected: closing the task on its 2026-11 acceptance without reading the current file. The digest `5d63d8e2...` in the 2026-11-19 entry of this log lost one digit; the correct value is `5d63d8e2a5229fba544b78d7479df35584650d4dd0bbf07441ca355a17b87380`.
