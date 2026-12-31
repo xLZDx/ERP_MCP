@@ -34,6 +34,8 @@ and the separate operator `PRODUCTION_GO` decision; this recipe grants neither.
 | Window and expiry | UTC start/end and permission expiry | `UNSET` |
 | Purpose and expected effect | Specific business outcome and independent read-back | `UNSET` |
 | Rollback owner and route | Named person and reachable escalation path | `UNSET` |
+| Independent observer | Named person who is neither the operator of the change nor the rollback owner | `UNSET` |
+| Notification route | Tested channel that reaches the observer and the rollback owner | `UNSET` |
 | Operator signature | Signature over the exact scope and expiry | `NOT_PROVIDED` |
 
 Do not fill these placeholders from a model suggestion or environment label. The authorization
