@@ -290,8 +290,11 @@ _DEFINITION = "def test_assertion_01(): pass\n"
     pytest.param("test_assertion_01", "# test_assertion_01\n", id="comment-only"),
     pytest.param("test_assertion_01", 'NOTE = "test_assertion_01"\n', id="string-only"),
     pytest.param("test_assertion_01", '"""test_assertion_01"""\n', id="docstring-only"),
+    pytest.param("helper_assertion_01", "def helper_assertion_01(): pass\n", id="helper-name"),
+    pytest.param("test_assertion_01", f"def test_outer():\n    {_DEFINITION}", id="nested-function"),
+    pytest.param("test_assertion_01", f"class Boundary:\n    {_DEFINITION}", id="non-test-class"),
 ])
-def test_cli_requires_assertion_id_to_name_a_defined_function(
+def test_cli_requires_assertion_id_to_name_a_collectable_test(
     tmp_path: Path, assertion_id: str, first_line: str,
 ) -> None:
     source = _test_source()
@@ -308,6 +311,22 @@ def test_cli_requires_assertion_id_to_name_a_defined_function(
         "result row 1: assertion_id is not present in the exact tested-head test source",
         "invariants without a verified-digest PASS claim: I1",
     ]
+
+
+@pytest.mark.parametrize("first_line", [
+    pytest.param(f"async {_DEFINITION}", id="async-module-function"),
+    pytest.param(f"class TestBoundary:\n    {_DEFINITION}", id="test-class-method"),
+])
+def test_cli_accepts_async_and_test_class_assertion_ids(tmp_path: Path, first_line: str) -> None:
+    source = _test_source()
+    assert source.startswith(_DEFINITION)
+
+    result = _run_checker(_fixture(tmp_path, source_text=source.replace(_DEFINITION, first_line)))
+    output = _output(result)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert output["missing_pass_invariants"] == []
+    assert output["findings"] == []
 
 
 def test_cli_rejects_test_source_that_is_not_valid_python(tmp_path: Path) -> None:

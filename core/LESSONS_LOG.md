@@ -1370,3 +1370,5 @@ A claim may be released only while failure is still before durable `BEGIN_APPLY`
 2026-12-31 — FAILURE: a checker looked for a test name as text, so a prefix or a comment passed, and its own fixture used comments and hid it. Missed by the author and by earlier reviews, found by a negative control with a truncated name. Rule: a checker that proves a named test exists must parse the source, and its tests must include a name that is almost right.
 
 2027-01-01 — SUCCESS: the slow checker tests, each of which creates a Git repository, ran as four disjoint groups at once (about 210 s of wall time for about 790 s of tests), and the union of the groups was compared with the collected list, so the split lost no case.
+
+2027-01-01 — SHORTCOMING: three reviewers noted that the checker accepts a helper function, and it was filed as a known limit; GPT-PM then raised it as a finding and it cost a round. Rule: a small gap in the tool that decides the acceptance criterion is fixed when the first reviewer names it. Second rule: a review request for a replaced SQL function carries its previous body and its grants, because the diff shows neither.
