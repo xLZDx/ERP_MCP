@@ -1382,3 +1382,5 @@ A claim may be released only while failure is still before durable `BEGIN_APPLY`
 2027-01-01 — SHORTCOMING: the file search for the trial balance kept the first 60 matches of each folder, and copies of unrelated reports used them up, so its empty result proved nothing until it was repeated without them. Rule: a search that is meant to prove absence has no result limit, or reports that the limit was reached.
 
 2027-01-01 — SHORTCOMING: `test_gateway_never_imports_the_bridge` had been red since the private writer was added, and nobody saw it, because only the named files of each sprint run. Rule: when a package is added under `src`, run the named tests that scan all of `src`.
+
+2027-01-01 — SHORTCOMING: a wrong result was corrected in the change record but not in the plan row that repeated it. Rule: before a correction is committed, search all current documents for the wrong value.
