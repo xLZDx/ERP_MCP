@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 from unittest.mock import Mock
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -292,9 +293,48 @@ def test_generate_fills_the_period_parameters_of_a_spec():
     finally:
         ner._call = real_call
     values = {str(i.Parameter): (i.Value, i.Use) for i in seen.values()}
-    assert values["НачалоПериода"] == (ner.REFERENCE_PERIOD[0], True)
-    assert values["КонецПериода"] == (ner.REFERENCE_PERIOD[1], True)
+    for name, wall in zip(("НачалоПериода", "КонецПериода"), ner.REFERENCE_PERIOD, strict=True):
+        value, use = values[name]
+        assert (value.replace(tzinfo=None), value.utcoffset(), use) == (wall, dt.timedelta(0), True)
     assert values["Other"] == (None, False) and values["Период"] == (None, False)
+
+
+def _onec_sees(value):
+    """Model of the pywin32 COM border on a non-UTC machine, independent of the generator: naive means local time."""
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=ZoneInfo("Europe/Chisinau"))
+    return value.astimezone(dt.UTC).replace(tzinfo=None)
+
+
+@pytest.mark.parametrize("start,end,naive_arrival", [
+    (dt.datetime(2026, 1, 1), dt.datetime(2026, 1, 31, 23, 59, 59), dt.datetime(2025, 12, 31, 22, 0)),
+    (dt.datetime(2026, 8, 1), dt.datetime(2026, 8, 31, 23, 59, 59), dt.datetime(2026, 7, 31, 21, 0)),
+], ids=["winter", "summer"])
+def test_the_period_reaches_1c_as_the_requested_wall_clock(monkeypatch, start, end, naive_arrival):
+    assert _onec_sees(start) == naive_arrival  # the border model reproduces the arrival measured on a real 1C
+    reports = []
+    real_create = FakeManager.Create
+
+    def create(manager):
+        reports.append(real_create(manager))
+        return reports[-1]
+
+    monkeypatch.setattr(FakeManager, "Create", create)
+    ner.generate(FakeConn(), "ДоходыРасходы", start, end)
+    items = reports[0].SettingsComposer.Settings.DataParameters.Items.items
+    seen = {item.Parameter: _onec_sees(item.Value) for item in items if item.Use}
+    assert (seen["НачалоПериода"], seen["КонецПериода"]) == (start, end)
+
+
+@pytest.mark.parametrize("zone", [dt.UTC, ZoneInfo("Europe/Chisinau")], ids=["utc", "local"])
+@pytest.mark.parametrize("aware_index", [0, 1], ids=["start", "end"])
+def test_a_period_with_a_time_zone_is_refused_before_anything_is_composed(zone, aware_index):
+    period = list(ner.REFERENCE_PERIOD)
+    period[aware_index] = period[aware_index].replace(tzinfo=zone)
+    conn = FakeConn()
+    with pytest.raises(ner.GeneratorRefused, match="time zone"):
+        ner.generate(conn, "ДоходыРасходы", *period)
+    assert conn.created == [] and conn.new_types == [] and not hasattr(conn, "doc")
 
 
 # ---------------------------------------------------------------- outputs stay outside Git

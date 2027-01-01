@@ -3,6 +3,11 @@
 Date: 2026-10-08. Branch: `phase2/living-model-connectors-reconciliation`. Release 2 status: **NO-GO**.
 Items that engineering cannot close without the operator, and engineering follow-ups that say "no operator action is needed". G1-specific blockers stay in `G1_OPERATOR_BACKLOG.md`.
 
+## Open - engine report runs made with a shifted period (2027-01-01)
+
+- The runs `run_20261007_131435`, `run_20261007_160412` and `run_20261008_011059` of `scripts/real1c/native_engine_reports.py` asked 1C for 31 July 21:00 to 31 August 20:59:59 instead of August, because of the date defect fixed in DATE-SHIFT-01. Their files are comparison-only. Repeat them with the fixed generator before anyone compares figures with them; the probe clone they were copied from no longer has a database file and must be prepared again. Owner: engineering.
+- Account 221.1: all six figures of the gateway equal the register query and the composition from the standard report's schema. The report as shown in the 1C client is still not compared. It is needed only to validate the profile, not for the figures. Owner: operator, optional.
+
 ## Open - permit replay after an approver epoch change (2026-12-31)
 
 - Owner: engineering; no operator action is needed. Source: code-reviewer on RBF-06 (`core/DECISION_LOG.md`, 2026-12-31). The private writer is test-only and absent from the public gateway.

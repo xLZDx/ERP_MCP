@@ -1373,5 +1373,9 @@ A claim may be released only while failure is still before durable `BEGIN_APPLY`
 
 2027-01-01 — SUCCESS: the slow checker tests, each of which creates a Git repository, ran as four disjoint groups at once (about 210 s of wall time for about 790 s of tests), and the union of the groups was compared with the collected list, so the split lost no case.
 
-2027-01-01 — SHORTCOMING: three reviewers noted that the checker accepts a helper function, and it was filed as a known limit; GPT-PM then raised it as a finding and it cost a round. Rule: a small gap in the tool that decides the acceptance criterion is fixed when the first reviewer names it. Second rule: a review request for a replaced SQL function carries its previous body and its grants, because the diff shows neither.
+2027-01-01 — SHORTCOMING: two reviewers (functional-test-reviewer and silent-failure-hunter) noted that the checker accepts a helper function, and it was filed as a known limit; GPT-PM then raised it as a finding and it cost a round. Rule: a small gap in the tool that decides the acceptance criterion is fixed when the first reviewer names it. Second rule: a review request for a replaced SQL function carries its previous body and its grants, because the diff shows neither.
+
+2027-01-01 — FAILURE: `generate()` in `scripts/real1c/native_engine_reports.py` passed naive Python dates to 1C, and pywin32 converted them from local time, so a report for August started on 31 July 21:00. The writer code had measured and avoided this, the report generator had not, and its test compared the Python value with itself. Missed by the author, the tests and the reviews; found when a report total for account 221.1 differed by 1996.26. Rule: a date that crosses the COM border is checked as 1C sees it, and a known border defect is searched for in every module that crosses that border.
+
+2027-01-01 — SUCCESS: a difference between two figures was explained by a measurement (two entries of 31 December 23:59:59 worth 1996.26) before anything was called a match or a mismatch.
 </pre></main></body></html>

@@ -293,8 +293,20 @@ class Sheet:
     cols: int
 
 
+def _onec_moment(value: dt.datetime) -> dt.datetime:
+    """Label a 1C wall-clock value as UTC, so pywin32 passes it unchanged.
+
+    pywin32 treats a naive datetime as local time and converts it. Measured at UTC+2/+3: 2026-01-01 00:00 reached 1C as
+    2025-12-31 22:00, so a period report took in the last hours of the day before.
+    """
+    if value.tzinfo is not None:
+        raise GeneratorRefused("a report period is a 1C local value and must not carry a time zone")
+    return value.replace(tzinfo=dt.UTC)
+
+
 def generate(conn: Any, name: str, start: dt.datetime, end: dt.datetime) -> Sheet:
     spec = _spec(name)
+    start, end = _onec_moment(start), _onec_moment(end)
     report = _call(getattr(_get(conn, "Reports"), spec.name), "Create")
     schema = _get(report, "DataCompositionSchema")
     composer = _get(report, "SettingsComposer")
