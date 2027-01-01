@@ -24,6 +24,8 @@ The native engine reports (three runs) cover the allowlisted data-composition re
 
 Verified internal consistency: all 16 report digests in the three engine manifests equal the sha256 of the files on disk; for every one of the 10 machine cases both `artifact_sha256` values in `machine_evidence.json` equal the sha256 of the current `artifacts/case-N/side_{a,b}.json`.
 
+Note 2027-01-01: the three `native_engine_reports` runs below asked 1C for a period that started and ended three hours early (31 July 21:00 to 31 August 20:59:59); see `docs/phase2/OPERATOR_BACKLOG.md`, "engine report runs made with a shifted period".
+
 | Relative private path | sha256 | Size (bytes) | Date | Class | Verdict / note |
 |---|---|---|---|---|---|
 | `native_engine_reports/run_20261007_131435/manifest.json` | `c02b937a7b0f26560bf95acb5efd8e3fbcdc216bac4b7900a209e850f9d9ab2d` | 2839 | 2026-10-07 | NATIVE_ENGINE_REPORT (non-validating) | manifest; evidence_valid=true, write probe PASS_WRITE_DENIED, pre/post fingerprint equal (875 readable / 309 unreadable tables) |

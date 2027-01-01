@@ -80,8 +80,9 @@ class AnalyticsBalanceQuery:
         for key in account_keys:
             accounts.Add(self._ref(conn, ACCOUNT_REF_TYPE, key))
         company = self._ref(conn, COMPANY_REF_TYPE, company_ref)
-        # 1C dates are timezone-naive wall-clock values; the offset of ``as_of`` is dropped, the wall clock is kept.
-        period = as_of.replace(tzinfo=None)
+        # 1C dates are wall-clock values: the offset of ``as_of`` is dropped, the wall clock is kept. The UTC label keeps it:
+        # pywin32 converts a naive datetime from local time (measured at UTC+2: 2026-01-01 00:00 arrived as 22:00 the day before).
+        period = as_of.replace(tzinfo=dt.UTC)
 
         query = conn.NewObject("Query")
         query.Text = BALANCE_QUERY_TEMPLATE

@@ -185,6 +185,8 @@ code, which was outside the scoped S1.1 review. Later evidence reconciliation wa
 - A second read-only search for `Регламентная` also returned an empty EntitySet list. The current registered OData catalog therefore exposes neither a discovered month-close status set nor a discovered scheduled-operation set; this does not prove those objects are absent from the 1C configuration itself.
 - FIN-S1.2 remains open. Remaining AC-1 evidence is a supported authenticated close-status operation on the registered source, tied to the source/company/base/version/freshness binding, plus a qualified mapping from that result to accounting-period closed/open. No test, check, write, posting, or production call was made for this follow-up.
 
+> Correction 2027-01-01: the month reached 1C hours early (naive date over COM), so this run described November 2025. With the exact date, 2025-12 has one blocking required operation and `close_flow_ready=false`; 2026-06 below is unchanged. See `core/DECISION_LOG.md`, DATE-SHIFT-01.
+
 ## FIN-S1.2 registered-source catalog retry — 2026-11-16
 
 - Read-only source lists on both `ERP_MCP_Razer` and `ERP_MCP_Ivan` returned the same three registered sources, each tagged and marked `read_only=true`: `onec-818ha-reference`, `onec-818ha-drift`, and `onec-818ha-down`.

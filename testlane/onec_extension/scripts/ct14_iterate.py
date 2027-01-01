@@ -101,7 +101,7 @@ def denied_events():
     c = connect_admin()
     tbl = c.NewObject("ТаблицаЗначений")
     flt = c.NewObject("Структура")
-    flt.Вставить("ДатаНачала", datetime.datetime.now() - datetime.timedelta(hours=6))
+    flt.Вставить("ДатаНачала", datetime.datetime.now().replace(tzinfo=datetime.UTC) - datetime.timedelta(hours=6))
     c.ВыгрузитьЖурналРегистрации(tbl, flt)
     found = []
     for row in tbl:
