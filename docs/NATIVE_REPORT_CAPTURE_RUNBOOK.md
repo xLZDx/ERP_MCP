@@ -69,6 +69,9 @@ python -m scripts.real1c.native_engine_reports [--report <name>]
 - Module-driven standard reports (trial balance, account card, account turnovers, `КнигаПокупок_МД`) return an empty sheet when
   executed through an external connection because their composition lives in an interactive form. They are recorded
   `EMPTY` or `UNAVAILABLE`, not retried and not elevated; the accountant produces them in the 1C client.
+  For one account the report's schema can still be composed directly with explicit settings (done for 221.1 on 2027-01-01, see
+  `core/DECISION_LOG.md`); the result is comparison-only.
+- Report periods are 1C local values without a time zone; the generator labels them so that pywin32 does not shift them.
 - Output: `D:\ERP_MCP_Testbed\real1c_e2e\private_evidence\native_engine_reports\run_<timestamp>\*.xlsx` and `manifest.json`
   (class `NATIVE_ENGINE_REPORT`, `validating: false`). The generator refuses to write inside the repository.
 

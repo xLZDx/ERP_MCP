@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 from scripts.real1c.com_fingerprint import metadata_names
 from scripts.real1c.com_oracle import Oracle
@@ -42,7 +42,8 @@ ORGANIZATIONS_QUERY = """ВЫБРАТЬ ПЕРВЫЕ 101
 
 def _period_date(value: str) -> datetime:
     try:
-        return datetime.strptime(value + "-01", "%Y-%m-%d")
+        # labelled UTC: pywin32 would convert a naive value from local time, and 1C would get the previous month
+        return datetime.strptime(value + "-01", "%Y-%m-%d").replace(tzinfo=UTC)
     except ValueError as exc:
         raise ValueError("PERIOD_MONTH_INVALID") from exc
 

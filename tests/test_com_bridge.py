@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import datetime as dt
 import hashlib
 import json
 import threading
 import time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
@@ -204,10 +206,31 @@ async def test_success_wire_shape_and_parameters_only():
     for value in (COMPANY, ACCOUNT_A, ACCOUNT_B, "2026", "100"):
         assert value not in text
     assert set(params) == {"Период", "Счета", "Организация"}
-    assert params["Период"].year == 2026 and params["Период"].tzinfo is None
+    # the requested wall clock (2026-08-31T23:59:59+03:00), labelled with a zero offset
+    assert params["Период"].replace(tzinfo=None) == dt.datetime(2026, 8, 31, 23, 59, 59)
+    assert params["Период"].utcoffset() == dt.timedelta(0)
     assert [r.guid for r in params["Счета"]] == [ACCOUNT_A, ACCOUNT_B]
     assert params["Организация"].guid == COMPANY
     assert runtime.conns[0].new_objects == ["Array", "TypeDescription", "TypeDescription", "TypeDescription", "Query"]
+
+
+def _onec_sees(value):
+    """Model of the pywin32 COM border on a non-UTC machine, independent of the bridge: naive means local time."""
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=ZoneInfo("Europe/Chisinau"))
+    return value.astimezone(dt.UTC).replace(tzinfo=None)
+
+
+@pytest.mark.parametrize("offset", ["+02:00", "+00:00", "-05:00"])
+async def test_as_of_reaches_1c_as_the_requested_wall_clock(offset):
+    # the border model reproduces the arrival measured on a real 1C
+    assert _onec_sees(dt.datetime(2026, 1, 1)) == dt.datetime(2025, 12, 31, 22, 0)
+    runtime = FakeRuntime(rows=[make_row()])
+    async with client(runtime) as c:
+        response = await post(c, good_request(as_of=f"2026-01-01T00:00:00{offset}"))
+    assert response.status_code == 200
+    _, params = runtime.conns[0].executed[0]
+    assert _onec_sees(params["Период"]) == dt.datetime(2026, 1, 1)
 
 
 async def test_row_cap_sets_truncated_and_connection_is_reused():
@@ -425,10 +448,17 @@ def test_query_text_is_only_ever_the_constant():
 
 
 def test_gateway_never_imports_the_bridge():
+    # the one exception: the private writer's COM lane, a separate package that loads pywin32 inside its lane callbacks
+    com_lane = ROOT / "src" / "erp_mcp_private_writer" / "windows_com_lane.py"
+    com_users = set()
     for path in (ROOT / "src").rglob("*.py"):
         text = path.read_text(encoding="utf-8")
         assert "onec_com_bridge" not in text, path
-        assert "win32com" not in text and "pythoncom" not in text, path
+        if "win32com" in text or "pythoncom" in text:
+            com_users.add(path)
+        if path.is_relative_to(ROOT / "src" / "business_ai_gateway"):
+            assert "windows_com_lane" not in text, path
+    assert com_users == {com_lane}  # no other file, and a stale exception is noticed
     assert "pywin32" not in (ROOT / "pyproject.toml").read_text(encoding="utf-8").lower()
 
 

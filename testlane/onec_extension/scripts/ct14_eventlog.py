@@ -5,7 +5,7 @@ from ct14_common import connect_admin
 
 c = connect_admin()
 tbl = c.NewObject("ТаблицаЗначений")
-start = datetime.datetime.now() - datetime.timedelta(minutes=int(sys.argv[1]) if len(sys.argv) > 1 else 60)
+start = datetime.datetime.now().replace(tzinfo=datetime.UTC) - datetime.timedelta(minutes=int(sys.argv[1]) if len(sys.argv) > 1 else 60)
 flt = c.NewObject("Структура")
 flt.Вставить("ДатаНачала", start)
 c.ВыгрузитьЖурналРегистрации(tbl, flt)

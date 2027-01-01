@@ -7,7 +7,7 @@ c = connect_admin()
 tbl = c.NewObject("ТаблицаЗначений")
 minutes = int(sys.argv[1]) if len(sys.argv) > 1 else 5
 flt = c.NewObject("Структура")
-flt.Вставить("ДатаНачала", datetime.datetime.now() - datetime.timedelta(minutes=minutes))
+flt.Вставить("ДатаНачала", datetime.datetime.now().replace(tzinfo=datetime.UTC) - datetime.timedelta(minutes=minutes))
 c.ВыгрузитьЖурналРегистрации(tbl, flt)
 cols = [str(col.Имя) for col in tbl.Колонки]
 if "--cols" in sys.argv:
